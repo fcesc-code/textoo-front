@@ -69,7 +69,7 @@ export class InvitePlayerComponent implements OnInit {
     this.uninvitedUsers = this.uninvitedUsers.filter(
       (player: PublicUser) => player.userId !== user.userId
     );
-    this.players.push(user);
+    this.players = [...this.players, user];
     this.emit();
   }
 
@@ -77,19 +77,19 @@ export class InvitePlayerComponent implements OnInit {
     this.players = this.players.filter(
       (player: PublicUser) => player.userId !== user.userId
     );
-    this.uninvitedUsers.push(user);
+    this.uninvitedUsers = [...this.uninvitedUsers, user];
     this.emit();
   }
 
   inviteAll() {
-    this.players = this.users;
+    this.players = [...this.users];
     this.uninvitedUsers = [];
     this.emit();
   }
 
   reset() {
     this.players = [];
-    this.uninvitedUsers = this.users;
+    this.uninvitedUsers = [...this.users];
     this.emit();
   }
 }

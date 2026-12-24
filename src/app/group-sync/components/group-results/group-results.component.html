@@ -20,7 +20,7 @@
         >
         <span class="w-[6rem] text-left">Mitjana encerts</span>
         <span class="w-[4rem] text-right"
-          >{{ groupScores.average.correct | number: "2.1-1" }} %</span
+          >{{ groupScores.average.correct | number: "1.1-1" }} %</span
           >
         </p>
         <p
@@ -28,7 +28,7 @@
           >
           <span class="w-[6rem] text-left">Mitjana errors</span>
           <span class="w-[4rem] text-right"
-            >{{ groupScores.average.incorrect | number: "2.1-1" }} %</span
+            >{{ groupScores.average.incorrect | number: "1.1-1" }} %</span
             >
           </p>
           <p
@@ -36,7 +36,7 @@
             >
             <span class="w-[6rem] text-left">Mitjana contestades</span>
             <span class="w-[4rem] text-right"
-              >{{ groupScores.average.answered | number: "2.1-1" }} %</span
+              >{{ groupScores.average.answered | number: "1.1-1" }} %</span
               >
             </p>
             <p
@@ -44,7 +44,7 @@
               >
               <span class="w-[6rem] text-left">Mitjana omeses</span>
               <span class="w-[4rem] text-right"
-                >{{ groupScores.average.answered | number: "2.1-1" }} %</span
+                >{{ groupScores.average.unanswered | number: "1.1-1" }} %</span
                 >
               </p>
               <p
@@ -52,7 +52,7 @@
                 >
                 <span class="w-[6rem] text-left">Mitjana Puntuació</span>
                 <span class="w-[6rem] text-right"
-                  >{{ groupScores.points.average | number: "2.1-1" }}
+                  >{{ groupScores.points.average | number: "1.1-1" }}
                 </span>
               </p>
             </div>
@@ -64,7 +64,7 @@
             @for (player of groupScores.leaderboard; track player) {
               <li>
                 <span>{{ player.userAlias }}</span>
-                <span>{{ player.points | number: "2.1-1" }}</span>
+                <span>{{ player.points | number: "1.1-1" }}</span>
               </li>
             }
           </ul>

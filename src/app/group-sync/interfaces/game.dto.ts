@@ -34,6 +34,8 @@ export interface newGame {
 
 export interface Game extends newGame {
   id: string;
+  /** Last sign of life of each player, by user id. */
+  seen?: Record<string, number>;
 }
 
 export interface GroupScore {

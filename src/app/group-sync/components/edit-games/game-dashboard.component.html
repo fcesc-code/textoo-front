@@ -1,5 +1,11 @@
 <div style="margin-left: auto; margin-right: auto">
-  <p id="gameDashboardFeedback"></p>
+  <p
+    id="gameDashboardFeedback"
+    class="text-center text-red-700"
+    aria-live="polite"
+  >
+    {{ feedback }}
+  </p>
 </div>
 <div class="my-4">
   <div
@@ -106,7 +112,6 @@
             matInput
             type="datetime-local"
             [formControl]="start"
-            [value]="start.value"
             aria-required="true"
             id="gameForm-start"
             />

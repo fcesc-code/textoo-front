@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, OnDestroy } from '@angular/core';
-import { DocumentData } from 'firebase/firestore';
-import { from, Subscription } from 'rxjs';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { AuthService } from 'src/app/auth/services/auth.service';
+import { SharedService } from 'src/app/shared/services/shared.service';
 import { Game } from '../../interfaces/game.dto';
 import { GroupGameService } from '../../services/group-game.service';
 
@@ -12,38 +11,29 @@ import { GroupGameService } from '../../services/group-game.service';
   templateUrl: './user-games.component.html',
   styleUrls: ['./user-games.component.sass'],
 })
-export class UserGamesComponent implements OnDestroy {
+export class UserGamesComponent {
   filteredUserGames: any[];
   userGames: Game[];
-  userGamesSubscription!: Subscription;
 
-  constructor(private authService: AuthService, private db: GroupGameService) {
+  constructor(
+    private authService: AuthService,
+    private sharedService: SharedService,
+    private db: GroupGameService
+  ) {
     this.filteredUserGames = [];
     this.userGames = [];
     this.loadGames();
   }
 
-  ngOnDestroy(): void {
-    if (this.userGamesSubscription) this.userGamesSubscription.unsubscribe();
-  }
-
   async loadGames(): Promise<void> {
     const { userId } = this.authService.getUser();
-    if (userId) {
-      const promiseSource = from(
-        this.db.refs.gamesColByUser(userId).then((snapshot: DocumentData) => {
-          let receivedGames: Game[] = [];
-          snapshot['docs'].forEach((doc: DocumentData) => {
-            receivedGames.push({ ...doc['data'](), id: doc['id'] });
-          });
-          return receivedGames;
-        })
-      );
-      this.userGamesSubscription = promiseSource.subscribe((data: any) => {
-        this.userGames = data;
-        this.filteredUserGames = [...this.userGames];
-        this.filterByNotClosed();
-      });
+    if (!userId) return;
+    try {
+      this.userGames = await this.db.getGamesByUser(userId);
+      this.filteredUserGames = [...this.userGames];
+      this.filterByNotClosed();
+    } catch (error: any) {
+      this.sharedService.errorLog(error);
     }
   }
 
@@ -75,8 +65,7 @@ export class UserGamesComponent implements OnDestroy {
     const NOW = new Date();
     const CURRENT_TIME = NOW.getTime();
     this.filteredUserGames = [...this.userGames].filter((game: Game) => {
-      const START = new Date(game.status.start).getTime();
-      return CURRENT_TIME < START;
+      return CURRENT_TIME < game.status.start.getTime();
     });
   }
 
@@ -90,8 +79,12 @@ export class UserGamesComponent implements OnDestroy {
       : false;
   }
 
-  deleteGame(gameId: string): void {
-    this.db.deleteGame(gameId);
-    this.loadGames();
+  async deleteGame(gameId: string): Promise<void> {
+    try {
+      await this.db.deleteGame(gameId);
+      await this.loadGames();
+    } catch (error: any) {
+      this.sharedService.errorLog(error);
+    }
   }
 }
