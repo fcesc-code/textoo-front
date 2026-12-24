@@ -1,10 +1,12 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { map, Subscription } from 'rxjs';
 import { UserService } from 'src/app/user/services/user.service';
 import { PublicUser } from '../../interfaces/player.dto';
 import { UserDto } from 'src/app/user/models/user.dto';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-invite-player',
   templateUrl: './invite-player.component.html',
   styleUrls: ['./invite-player.component.sass'],

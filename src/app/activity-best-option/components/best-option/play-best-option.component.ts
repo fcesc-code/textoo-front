@@ -1,11 +1,9 @@
-import {
-  Component,
+import { ChangeDetectionStrategy, Component,
   EventEmitter,
   Input,
   OnDestroy,
   OnInit,
-  Output,
-} from '@angular/core';
+  Output } from '@angular/core';
 import { ActivitiesSharedService } from 'src/app/activities-shared/services/activities-shared.service';
 import {
   ActivityBestOption,
@@ -24,6 +22,8 @@ import {
 import { AuthService } from 'src/app/auth/services/auth.service';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-play-best-option',
   templateUrl: './play-best-option.component.html',
   styleUrls: ['./play-best-option.component.sass'],

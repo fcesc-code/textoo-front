@@ -1,12 +1,5 @@
-import { createMock } from 'ts-auto-mock';
 import { TextSelection } from '../../models/ActivitySelectText.dto';
-import {
-  textSelection,
-  deconstructText,
-  findWhitespaces,
-  Whitespaces,
-  Piece,
-} from './play-select-text.get-selection-utils';
+import { textSelection } from './play-select-text.get-selection-utils';
 
 describe('activity > components > select-text > get-selection-utils', () => {
   const TITLE = 'test';
@@ -30,14 +23,16 @@ Foll d'una dolça metzina.`;
       endParent: 'activitySecondaryText-0',
     };
 
-    const MOCK_SELECTION: Selection = createMock<Selection>({
-      anchorOffset: 0,
-      focusOffset: 8,
-      isCollapsed: false,
-      type: 'Caret',
-      rangeCount: 1,
+    const MOCK_NODE = {
+      parentElement: { id: 'activitySecondaryText-0', innerText: '' },
+    } as Node;
+    const MOCK_SELECTION = {
+      anchorNode: MOCK_NODE,
+      anchorOffset: 3,
+      focusNode: MOCK_NODE,
+      focusOffset: 13,
       toString: () => 'quan dormo',
-    });
+    } as Selection;
     const RESULT: TextSelection = textSelection(MOCK_SELECTION, MOCK_TEXT);
 
     expect(RESULT).toEqual(EXPECTED);

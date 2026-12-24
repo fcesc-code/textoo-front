@@ -1,7 +1,9 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, Output, EventEmitter } from '@angular/core';
 import { EditorChangeContent, EditorChangeSelection } from 'ngx-quill';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-editor',
   templateUrl: './editor.component.html',
   styleUrls: ['./editor.component.sass'],
@@ -35,7 +37,7 @@ export class EditorComponent {
   @Output() editorResponse: EventEmitter<string> = new EventEmitter();
 
   created(event: any) {
-    event.pasteHTML(this.text);
+    event.clipboard.dangerouslyPasteHTML(this.text);
   }
 
   changedEditor(event: EditorChangeContent | EditorChangeSelection) {

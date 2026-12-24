@@ -5,82 +5,87 @@
   <section class="w-[90%] sm:w-[85%] md:w-[75%] lg:w-screen-md">
     <nav>
       <ul class="w-full">
-        <li
-          *ngIf="filtersApplied()"
-          class="mx-auto px-2 py-1 my-2 rounded-md drop-shadow-lg bg-gray-50 hover:bg-teal-700 hover:text-white hover:font-semibold hover:tracking-wide hover:shadow-md hover:shadow-teal-100"
-          (click)="removeFilters()"
-        >
-          Borrar filtres
-        </li>
+        @if (filtersApplied()) {
+          <li
+            class="mx-auto px-2 py-1 my-2 rounded-md drop-shadow-lg bg-gray-50 hover:bg-teal-700 hover:text-white hover:font-semibold hover:tracking-wide hover:shadow-md hover:shadow-teal-100"
+            (click)="removeFilters()"
+            >
+            Borrar filtres
+          </li>
+        }
       </ul>
     </nav>
     <ul class="w-full">
-      <li
-        *ngFor="let activity of this.filteredActivities"
-        class="my-4 mx-4 border-2 border-slate-100 rounded-lg px-6 py-4 bg-white shadow-lg shadow-gray-200 hover:shadow-emerald-300/20 hover:border-emerald-100"
-      >
-        <div class="flex flex-row justify-between items-center h-full">
-          <section class="">
-            <h3 class="leading-18 font-semibold text-2xl text-black my-3">
-              {{ activity.title }}
-            </h3>
-            <p>{{ activity.task }}</p>
-            <p *ngIf="activity.font.author">
-              Basat en: {{ activity.font.author }}
-            </p>
-          </section>
-          <section class="flex flex-col justify-between items-end h-[100%]">
-            <div class="">
-              <mat-icon
+      @for (activity of this.filteredActivities; track activity) {
+        <li
+          class="my-4 mx-4 border-2 border-slate-100 rounded-lg px-6 py-4 bg-white shadow-lg shadow-gray-200 hover:shadow-emerald-300/20 hover:border-emerald-100"
+          >
+          <div class="flex flex-row justify-between items-center h-full">
+            <section class="">
+              <h3 class="leading-18 font-semibold text-2xl text-black my-3">
+                {{ activity.title }}
+              </h3>
+              <p>{{ activity.task }}</p>
+              @if (activity.font.author) {
+                <p>
+                  Basat en: {{ activity.font.author }}
+                </p>
+              }
+            </section>
+            <section class="flex flex-col justify-between items-end h-[100%]">
+              <div class="">
+                <mat-icon
                 [routerLink]="[
                   '/activity/' + activity.type + '/play/' + activity._id
                 ]"
-                class="leading-12 align-middle ml-3 hover:text-teal-600"
-                title="juga"
-                >play_circle_outline</mat-icon
-              >
-              <mat-icon
+                  class="leading-12 align-middle ml-3 hover:text-teal-600"
+                  title="juga"
+                  >play_circle_outline</mat-icon
+                  >
+                  <mat-icon
                 [routerLink]="[
                   '/activity/' + activity.type + '/edit/' + activity._id
                 ]"
-                class="leading-12 align-middle ml-3 hover:text-teal-600"
-                title="edita"
-                >edit</mat-icon
-              >
-              <mat-icon
-                class="leading-12 align-middle ml-3 hover:text-red-600"
-                title="esborra"
-                >delete</mat-icon
-              >
-            </div>
-            <p>creada: {{ activity.timestamps.created | date: "d.M.y" }}</p>
-            <p>
-              modificada: {{ activity.timestamps.modified | date: "d.M.y" }}
-            </p>
-          </section>
-        </div>
-        <ul class="flex flex-row flex-wrap justify-center items-center my-3">
-          <li
-            class="px-6 py-2 mx-3 my-2 rounded-md shadow-md shadow-gray-100 bg-green-200 hover:bg-green-300 hover:shadow-green-200/80 hover:font-semibold"
-            (click)="filterByLanguage(activity.language)"
-          >
-            {{ activity.language | getLanguage }}
-          </li>
-          <li
-            class="px-6 py-2 mx-3 my-2 rounded-md shadow-md shadow-gray-100 bg-lime-100 hover:bg-lime-200 hover:shadow-lime-200/80 hover:font-semibold"
-            (click)="filterByType(activity.type)"
-          >
-            {{ activity.type }}
-          </li>
-          <li
-            *ngFor="let keyword of activity.keywords"
-            class="px-6 py-2 mx-3 my-2 rounded-md shadow-md shadow-gray-100 bg-emerald-100 hover:bg-emerald-200 hover:shadow-emerald-200/80 hover:font-semibold"
-            (click)="filterByKeyword(keyword)"
-          >
-            {{ keyword }}
-          </li>
-        </ul>
-      </li>
-    </ul>
-  </section>
-</div>
+                    class="leading-12 align-middle ml-3 hover:text-teal-600"
+                    title="edita"
+                    >edit</mat-icon
+                    >
+                    <mat-icon
+                      class="leading-12 align-middle ml-3 hover:text-red-600"
+                      title="esborra"
+                      >delete</mat-icon
+                      >
+                    </div>
+                    <p>creada: {{ activity.timestamps.created | date: "d.M.y" }}</p>
+                    <p>
+                      modificada: {{ activity.timestamps.modified | date: "d.M.y" }}
+                    </p>
+                  </section>
+                </div>
+                <ul class="flex flex-row flex-wrap justify-center items-center my-3">
+                  <li
+                    class="px-6 py-2 mx-3 my-2 rounded-md shadow-md shadow-gray-100 bg-green-200 hover:bg-green-300 hover:shadow-green-200/80 hover:font-semibold"
+                    (click)="filterByLanguage(activity.language)"
+                    >
+                    {{ activity.language | getLanguage }}
+                  </li>
+                  <li
+                    class="px-6 py-2 mx-3 my-2 rounded-md shadow-md shadow-gray-100 bg-lime-100 hover:bg-lime-200 hover:shadow-lime-200/80 hover:font-semibold"
+                    (click)="filterByType(activity.type)"
+                    >
+                    {{ activity.type }}
+                  </li>
+                  @for (keyword of activity.keywords; track keyword) {
+                    <li
+                      class="px-6 py-2 mx-3 my-2 rounded-md shadow-md shadow-gray-100 bg-emerald-100 hover:bg-emerald-200 hover:shadow-emerald-200/80 hover:font-semibold"
+                      (click)="filterByKeyword(keyword)"
+                      >
+                      {{ keyword }}
+                    </li>
+                  }
+                </ul>
+              </li>
+            }
+          </ul>
+        </section>
+      </div>

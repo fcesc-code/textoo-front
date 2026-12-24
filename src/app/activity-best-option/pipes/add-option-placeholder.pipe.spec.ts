@@ -1,4 +1,5 @@
 import { AddPlaceholderPipe } from './add-option-placeholder.pipe';
+import { PLACEHOLDER } from './add-option.marks';
 import { Question_ActivityBestOption } from '../models/ActivityBestOption.dto';
 
 describe('activity-best-option > pipes > AddPlaceholder', () => {
@@ -67,7 +68,7 @@ describe('activity-best-option > pipes > AddPlaceholder', () => {
 
   // TEST2: pipe should return a parsed text
   it(`${TEST} 2 > should return a parsed text`, () => {
-    const TEXT = `<p>Duia pantalons curts, és a dir, que no <strong style="background-color: yellow;">PREGUNTA N. 1</strong> encara els dotze anys.</p><p>S'han suspès tots els vols <strong style="background-color: yellow;">PREGUNTA N. 2</strong> la boira.</p><p>Proposem un enfocament <strong style="background-color: yellow;">PREGUNTA N. 3</strong> les polítiques de mercat.</p><p>A la nit podríem fer peix <strong style="background-color: yellow;">PREGUNTA N. 4</strong> de carn.</p><p><strong style="background-color: yellow;">PREGUNTA N. 5</strong> plovia, vam jugar el partit.</p><p><strong style="background-color: yellow;">PREGUNTA N. 6</strong> estalviat, ara no té més diners que el sou.</p>`;
+    const TEXT = `<p>Duia pantalons curts, és a dir, que no${PLACEHOLDER.PREFIX}1${PLACEHOLDER.SUFFIX} encara els dotze anys.</p><p>S'han suspès tots els vols${PLACEHOLDER.PREFIX}2${PLACEHOLDER.SUFFIX} la boira.</p><p>Proposem un enfocament${PLACEHOLDER.PREFIX}3${PLACEHOLDER.SUFFIX} les polítiques de mercat.</p><p>A la nit podríem fer peix${PLACEHOLDER.PREFIX}4${PLACEHOLDER.SUFFIX} de carn.</p><p>${PLACEHOLDER.PREFIX}5${PLACEHOLDER.SUFFIX} plovia, vam jugar el partit.</p><p>${PLACEHOLDER.PREFIX}6${PLACEHOLDER.SUFFIX} estalviat, ara no té més diners que el sou.</p>`;
 
     const EXPECTED = TEXT.trim();
     const RESULT = pipe.transform(MOCK_TEXT, MOCK_QUESTIONS);

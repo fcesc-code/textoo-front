@@ -1,3 +1,4 @@
+import { SecurityContext } from '@angular/core';
 import { SanitizePipe } from './sanitize.pipe';
 import { DomSanitizer } from '@angular/platform-browser';
 import { TestBed } from '@angular/core/testing';
@@ -26,10 +27,10 @@ describe('activity-best-option > pipes > SanitizePipe', () => {
 
     const EXPECTED = TEXT.trim();
     const RESULT = pipe.transform(TEXT);
-    const STRINGIFIED_RESULT = RESULT.toString()
-      .replace('SafeValue must use [property]=binding: ', '')
-      .replace('(see https://g.co/ng/security#xss)', '')
-      .trim();
+    const STRINGIFIED_RESULT = sanitizer.sanitize(
+      SecurityContext.HTML,
+      RESULT
+    )?.trim();
 
     expect(STRINGIFIED_RESULT).toEqual(EXPECTED);
   });
@@ -39,10 +40,10 @@ describe('activity-best-option > pipes > SanitizePipe', () => {
     const TEXT = `<script>alert('xss');</script>`;
     const EXPECTED = '';
     const RESULT = pipe.transform(TEXT);
-    const STRINGIFIED_RESULT = RESULT.toString()
-      .replace('SafeValue must use [property]=binding: ', '')
-      .replace('(see https://g.co/ng/security#xss)', '')
-      .trim();
+    const STRINGIFIED_RESULT = sanitizer.sanitize(
+      SecurityContext.HTML,
+      RESULT
+    )?.trim();
 
     expect(STRINGIFIED_RESULT).toEqual(EXPECTED);
   });
@@ -99,10 +100,10 @@ describe('activity-best-option > pipes > SanitizePipe', () => {
 
     for (let test of TESTS) {
       const RESULT = pipe.transform(test.test);
-      const STRINGIFIED_RESULT = RESULT.toString()
-        .replace('SafeValue must use [property]=binding: ', '')
-        .replace('(see https://g.co/ng/security#xss)', '')
-        .trim();
+      const STRINGIFIED_RESULT = sanitizer.sanitize(
+      SecurityContext.HTML,
+      RESULT
+    )?.trim();
       expect(STRINGIFIED_RESULT).toEqual(test.result);
     }
   });

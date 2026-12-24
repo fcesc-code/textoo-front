@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy } from '@angular/core';
 import { DocumentData } from 'firebase/firestore';
 import { from, Subscription } from 'rxjs';
 import { AuthService } from 'src/app/auth/services/auth.service';
@@ -6,6 +6,8 @@ import { Game } from '../../interfaces/game.dto';
 import { GroupGameService } from '../../services/group-game.service';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-user-games',
   templateUrl: './user-games.component.html',
   styleUrls: ['./user-games.component.sass'],

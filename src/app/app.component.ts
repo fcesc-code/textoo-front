@@ -1,4 +1,4 @@
-import { AfterContentInit, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, AfterContentInit, Component, OnDestroy, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { SpinnerService } from './shared/services/spinner.service';
 import { Router } from '@angular/router';
@@ -11,6 +11,8 @@ import { AUTH_ACTIONS } from './auth/actions/auth.actions';
 import { AuthService } from './auth/services/auth.service';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.sass'],

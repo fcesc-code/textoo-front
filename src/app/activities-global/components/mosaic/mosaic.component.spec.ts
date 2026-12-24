@@ -1,3 +1,5 @@
+import { MatIconModule } from '@angular/material/icon';
+import { RouterTestingModule } from '@angular/router/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivitiesGlobalService } from './../../services/activities-global.service';
 import { SharedService } from 'src/app/shared/services/shared.service';
@@ -38,7 +40,7 @@ describe('activities-global > components > mosaic > mosaicComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [HttpClientTestingModule, RouterTestingModule, MatIconModule],
       declarations: [MosaicComponent, GetLanguagePipe],
       providers: [
         {

@@ -1,11 +1,9 @@
-import {
-  Component,
+import { ChangeDetectionStrategy, Component,
   EventEmitter,
   Input,
   OnDestroy,
   OnInit,
-  Output,
-} from '@angular/core';
+  Output } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { debounce, map, Subject, Subscription, tap, timer } from 'rxjs';
 import {
@@ -16,6 +14,8 @@ import {
 } from '../../../activity-best-option/models/ActivityBestOption.dto';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-edit-question-best-option',
   templateUrl: './edit-question-best-option.component.html',
   styleUrls: ['./edit-question-best-option.component.sass'],

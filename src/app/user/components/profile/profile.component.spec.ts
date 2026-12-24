@@ -60,13 +60,14 @@ describe('user > components > profile > profileComponent', () => {
   });
 
   beforeEach(() => {
+    localStorage.clear();
     store = TestBed.inject(MockStore);
     authService = TestBed.inject(AuthService);
     sharedService = TestBed.inject(SharedService);
     fixture = TestBed.createComponent(ProfileComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    spyOn(store, 'dispatch').and.callFake(() => {});
+    spyOn(store, 'dispatch');
   });
 
   it(`${TITLE} 1 > should be created`, () => {
@@ -114,11 +115,7 @@ describe('user > components > profile > profileComponent', () => {
     expect(component.profileForm.valid).toBe(true);
     component.updateUser();
     expect(spy).toHaveBeenCalled();
-    expect(spy).toHaveBeenCalledWith(
-      'postFeedback',
-      initialState.user.loaded,
-      undefined
-    );
+    expect(spy).toHaveBeenCalledWith('postFeedback', initialState.user.loaded);
   });
 
   it(`${TITLE} 7 > updateUser should call sharedService if a error exists`, async () => {
@@ -140,11 +137,12 @@ describe('user > components > profile > profileComponent', () => {
       },
     };
     const spy = spyOn(sharedService, 'managementToast');
-    store.setState({ ...newState });
     authService.setUser(mockAuthToken);
     component.ngOnInit();
     await fixture.whenStable();
     expect(component.profileForm.valid).toBe(true);
+    store.setState({ ...newState });
+    store.refreshState();
     component.updateUser();
     expect(spy).toHaveBeenCalled();
     expect(spy).toHaveBeenCalledWith(

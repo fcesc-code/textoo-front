@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -10,6 +10,8 @@ import { LANGUAGES } from 'src/app/shared/constants/globals';
 import { CommonData } from 'src/app/activities-shared/models/Activity.dto';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-edit-common',
   templateUrl: './edit-common.component.html',
   styleUrls: ['./edit-common.component.sass'],

@@ -21,7 +21,7 @@ describe('group-sync > pipes > addLeadingZero', () => {
 
   it(`${TITLE} 3 > should use 00 whenever number 0 is the input`, () => {
     const NUMBER = 0;
-    const EXPECTED = '--';
+    const EXPECTED = '00';
     const RESULT = pipe.transform(NUMBER);
     expect(RESULT).toEqual(EXPECTED);
   });

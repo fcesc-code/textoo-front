@@ -34,7 +34,7 @@ Foll d'una dolça metzina.`;
   // TEST2: should return a text with span elements for the selection
   it(`${TEST}:2 > should add <span> tags for a single selection`, () => {
     const expected = `És quan dormo que hi veig clar
-Foll d'una <span class="bg-yellow-300">dolça metzina</span>,
+Foll d'una <span id="activityHighlightedText" class="bg-yellow-300">dolça metzina</span>,
 Amb perles a cada mà
 Visc al cor d'una petxina,
 Só la font del comellar
@@ -49,8 +49,8 @@ Foll d'una dolça metzina.`;
 
   // TEST3: should return a text with span elements for all selections
   it(`${TEST}:3 > should add <span> tags for each selection`, () => {
-    const expected = `<span class="bg-yellow-300">És</span> quan dormo que hi veig clar
-Foll d'una <span class="bg-yellow-300">dolça metzina</span>,
+    const expected = `<span id="activityHighlightedText" class="bg-yellow-300">És</span> quan dormo que hi veig clar
+Foll d'una <span id="activityHighlightedText" class="bg-yellow-300">dolça metzina</span>,
 Amb perles a cada mà
 Visc al cor d'una petxina,
 Só la font del comellar

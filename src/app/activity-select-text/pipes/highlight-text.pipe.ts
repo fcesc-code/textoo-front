@@ -3,6 +3,7 @@ import { TextSelection } from '../models/ActivitySelectText.dto';
 import { PREFIX, SUFIX } from './highlight-text.marks';
 
 @Pipe({
+  standalone: false,
   name: 'highlightText',
 })
 export class HighlightTextPipe implements PipeTransform {

@@ -2,6 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 import { PREFIX, SUFIX } from './highlight-text.marks';
 
 @Pipe({
+  standalone: false,
   name: 'improveBreaklines',
 })
 export class ImproveBreaklinesPipe implements PipeTransform {

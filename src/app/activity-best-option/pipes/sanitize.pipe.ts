@@ -1,8 +1,9 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import * as DOMPurify from 'dompurify';
+import DOMPurify from 'dompurify';
 
 @Pipe({
+  standalone: false,
   name: 'sanitize',
 })
 export class SanitizePipe implements PipeTransform {

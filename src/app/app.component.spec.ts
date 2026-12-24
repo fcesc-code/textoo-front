@@ -15,10 +15,10 @@ describe('Root > AppComponent', () => {
   });
 
   beforeEach(async () => {
-    @Component({ selector: 'app-header', template: '' })
+    @Component({ standalone: false, selector: 'app-header', template: '' })
     class HeaderStubComponent {}
 
-    @Component({ selector: 'app-footer', template: '' })
+    @Component({ standalone: false, selector: 'app-footer', template: '' })
     class FooterStubComponent {}
 
     await TestBed.configureTestingModule({

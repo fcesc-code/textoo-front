@@ -3,13 +3,13 @@
   [formGroup]="keywordsForm"
   (ngSubmit)="save()"
   aria-label="keywords form"
->
-  <div class="w-56">
+  >
+  <div class="w-72">
     <mat-form-field
-      appearance="standard"
-      style="width: 12rem"
-      floatLabel="never"
-    >
+
+      style="width: 15rem"
+      floatLabel="auto"
+      >
       <mat-label>Afegir nova paraula clau</mat-label>
       <input
         matInput
@@ -18,33 +18,36 @@
         [formControl]="newKeyword"
         aria-required="true"
         id="keywordsForm-text"
-      />
-      <mat-error *ngIf="newKeyword.dirty && newKeyword.hasError('pattern')">
-        Les paraules clau només poden contenir text.
-      </mat-error>
+        />
+      @if (newKeyword.dirty && newKeyword.hasError('pattern')) {
+        <mat-error>
+          Les paraules clau només poden contenir text.
+        </mat-error>
+      }
     </mat-form-field>
     <mat-icon
       (click)="addKeyword()"
       title="afegir paraula clau"
       class="cursor-pointer align-baseline"
       >add</mat-icon
-    >
-  </div>
-  <ul
-    class="flex flex-col sm:flex-row sm:flex-wrap justify-start sm:justify-end items-center w-[65%] sm:ml-4"
-  >
-    <li
-      *ngFor="let keyword of keywords"
-      class="px-2 py-1 mr-2 rounded-md drop-shadow-lg bg-emerald-200 leading-6 flex flex-row justify-center items-center"
-    >
-      <span>{{ keyword }}</span>
-      <span class="pl-3 leading-6" (click)="removeKeyword(keyword)"
-        ><mat-icon
-          class="leading-6 align-middle cursor-pointer"
-          title="esborrar paraula"
-          >delete</mat-icon
-        ></span
       >
-    </li>
-  </ul>
-</form>
+    </div>
+    <ul
+      class="flex flex-col sm:flex-row sm:flex-wrap justify-start sm:justify-end items-center w-[65%] sm:ml-4"
+      >
+      @for (keyword of keywords; track keyword) {
+        <li
+          class="px-2 py-1 mr-2 rounded-md drop-shadow-lg bg-emerald-200 leading-6 flex flex-row justify-center items-center"
+          >
+          <span>{{ keyword }}</span>
+          <span class="pl-3 leading-6" (click)="removeKeyword(keyword)"
+            ><mat-icon
+            class="leading-6 align-middle cursor-pointer"
+            title="esborrar paraula"
+            >delete</mat-icon
+            ></span
+            >
+          </li>
+        }
+      </ul>
+    </form>
