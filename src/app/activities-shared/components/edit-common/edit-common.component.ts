@@ -83,6 +83,16 @@ export class EditCommonComponent implements OnInit {
   }
 
   emit() {
-    this.commonResponse.emit(this.commonForm.value);
+    const { title, task, language, scorePerQuestion, timeToComplete } =
+      this.commonForm.value;
+    this.commonResponse.emit({
+      title,
+      task,
+      language,
+      scores: {
+        scorePerQuestion: Number(scorePerQuestion),
+        timeToComplete: Number(timeToComplete),
+      },
+    });
   }
 }
