@@ -1,110 +1,65 @@
 import { TestBed } from '@angular/core/testing';
-import { SharedService } from 'src/app/shared/services/shared.service';
-import { GroupGameService } from './group-game.service';
+import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
 import {
-  deleteDoc,
-  addDoc,
-  updateDoc,
-  Firestore,
+  disableNetwork,
+  getFirestore,
+  provideFirestore,
 } from '@angular/fire/firestore';
+import { filter, firstValueFrom } from 'rxjs';
+import { environment } from 'src/environments/environment';
+import { emptyGroupScore } from '../utils/game.utils';
+import { GroupGameService } from './group-game.service';
 
+/* Firestore works on its local copy: the tests never reach the database */
 describe('group-sync > services > groupGameService', () => {
-  const TITLE = 'test';
   let service: GroupGameService;
-  const MOCK = {
-    id: '',
+  const newGame = (organizer: string): any => ({
+    title: 'A game',
+    info: {},
+    status: { organizer, start: '2030-01-01T10:00:00.000Z', maxTime: 60 },
+    players: [],
+    scores: [],
+    groupScores: emptyGroupScore(),
+  });
+  const create = async (organizer: string) => {
+    // Without network the promise is pending, but the local copy is ready.
+    service.createGame(newGame(organizer));
+    return (await service.getGamesByUser(organizer))[0];
   };
-  const stub = {
-    called: false,
-    arguments: [],
-  };
-  let deleteDocStub = (args: any) =>
-    setTimeout(() => {
-      stub.called = true;
-      stub.arguments = args;
-    }, 0);
-  let updateDocStub = (args: any) =>
-    setTimeout(
-      () => ({
-        called: true,
-        arguments: args,
-      }),
-      0
-    );
-  let addDocStub = (args: any) =>
-    setTimeout(
-      () => ({
-        called: true,
-        arguments: args,
-      }),
-      0
-    );
-  let firestoreStub = {} as Firestore;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     TestBed.configureTestingModule({
       providers: [
-        GroupGameService,
-        SharedService,
-        {
-          provide: deleteDoc,
-          useValue: deleteDocStub,
-        },
-        {
-          provide: updateDoc,
-          useValue: updateDocStub,
-        },
-        {
-          provide: addDoc,
-          useValue: addDocStub,
-        },
-        {
-          provide: Firestore,
-          useValue: firestoreStub,
-        },
+        provideFirebaseApp(() => initializeApp(environment.firebase)),
+        provideFirestore(() => {
+          const db = getFirestore();
+          disableNetwork(db);
+          return db;
+        }),
       ],
     });
     service = TestBed.inject(GroupGameService);
-    stub.called = false;
-    stub.arguments = [];
   });
 
-  xit(`${TITLE} 1 > should be created`, () => {
-    expect(service).toBeTruthy();
+  it('should return the games of the organizer, with id and dates', async () => {
+    const game = await create('organizer-1');
+    expect(game.id.length).toBe(20);
+    expect(game.status.start).toEqual(new Date('2030-01-01T10:00:00.000Z'));
+    expect(await service.getGamesByUser('somebody else')).toEqual([]);
   });
 
-  xit(`${TITLE} 2 > service exports references to db collections`, () => {
-    const REFS = service.refs;
-    expect(REFS.gamesCol).toBeTruthy();
-    expect(typeof REFS.gamesCol).toBe('function');
-    expect(REFS.gamesColByUser).toBeTruthy();
-    expect(typeof REFS.gamesColByUser).toBe('function');
-    expect(REFS.gameDoc).toBeTruthy();
-    expect(typeof REFS.gameDoc).toBe('function');
-    expect(REFS.gameUsersCol).toBeTruthy();
-    expect(typeof REFS.gameUsersCol).toBe('function');
-    expect(REFS.gameScoresCol).toBeTruthy();
-    expect(typeof REFS.gameScoresCol).toBe('function');
+  it('should tell the changes of the game to those who watch it', async () => {
+    const { id } = await create('organizer-2');
+    const changed = firstValueFrom(
+      service.watchGame(id).pipe(filter((game) => game?.title === 'Changed'))
+    );
+    service.updateGame(id, { title: 'Changed' });
+    expect((await changed)?.id).toBe(id);
   });
 
-  xit(`${TITLE} 3 > delete game galls a method (delete) from the db`, () => {
-    const MOCK_ID = 'randomId';
-    service.deleteGame('randomId');
-    expect(stub.called).toBeTrue();
-    expect(stub.arguments[0]).toEqual(MOCK_ID);
-  });
-
-  xit(`${TITLE} 4 > delete game galls a method (update) from the db`, () => {
-    const MOCK_GAME = { id: 'randomId', info: {}, status: {}, title: 'title' };
-    service.deleteGame('randomId');
-    expect(stub.called).toBeTrue();
-    expect(stub.arguments[0]).toEqual(MOCK_GAME);
-  });
-
-  xit(`${TITLE} 5 > create game galls a method (add) from the db`, () => {
-    const MOCK_GAME = { id: 'randomId', info: {}, status: {}, title: 'title' };
-    service.deleteGame('randomId');
-    expect(stub.called).toBeTrue();
-    expect(stub.arguments[0]).toEqual(MOCK_GAME);
+  it('should delete the game', async () => {
+    const { id } = await create('organizer-3');
+    service.deleteGame(id);
+    expect(await service.getGamesByUser('organizer-3')).toEqual([]);
   });
 });

@@ -1,23 +1,28 @@
 <article class="my-6 flex flex-col justify-start items-center">
-  <section>
-    @if (game && game.status.start && !hasStarted()) {
+  @if (notFound) {
+    <p class="my-6 text-center" id="gameNotFound">
+      Aquesta partida no existeix. Revisa el codi.
+    </p>
+  }
+  @if (feedback) {
+    <p class="my-6 text-center text-red-700" role="alert">{{ feedback }}</p>
+  }
+  @if (game && !hasStarted()) {
+    <section>
       <app-countdown
         [targetDate]="getStartDate()"
         [title]="'La partida començarà en'"
       ></app-countdown>
-    }
-    <nav
-      class="flex flex-col justify-start items-center sm:flex-row sm:justify-center sm:items-start"
-      >
-      @if (game && game.status.start && !hasStarted()) {
+      <nav
+        class="flex flex-col justify-start items-center sm:flex-row sm:justify-center sm:items-start"
+        >
         <img
           class="max-w-[80vw] sm:max-h-[40vw] sm:max-w-[40vw] my-6"
           src="../../../../assets/illustrations/undraw_a_moment_to_relax_re_v5gv.svg"
           alt=""
           />
-      }
       <div>
-        @if (lessThanTwoMinutesToStart() && !hasStarted()) {
+        @if (lessThanTwoMinutesToStart()) {
           <div>
             <h3
               class="pt-3 text-2xl font-medium text-center sm:text-left tracking-wide"
@@ -41,51 +46,48 @@
             </p>
           </div>
         }
-        @if (!hasStarted()) {
-          <ul
-            class="flex flex-col justify-start items-center sm:items-start mx-6 sm:ml-0"
+        <ul
+          class="flex flex-col justify-start items-center sm:items-start mx-6 sm:ml-0"
+          >
+          <li
+            class="my-1 py-2 px-4 w-48 text-center md:text-left hover:bg-emerald-100 hover:rounded-lg border-2 cursor-pointer rounded-md"
+            [routerLink]="'/home'"
             >
-            <li
-              class="my-1 py-2 px-4 w-48 text-center md:text-left hover:bg-emerald-100 hover:rounded-lg border-2 cursor-pointer rounded-md"
-              [routerLink]="'/home'"
-              >
-              Fer activitats
-            </li>
-            <li
-              class="my-1 py-2 px-4 w-48 text-center md:text-left hover:bg-emerald-100 hover:rounded-lg border-2 cursor-pointer rounded-md"
-              [routerLink]="'/games/dashboard'"
-              >
-              Altres partides
-            </li>
-            <li
-              class="my-1 py-2 px-4 w-48 text-center md:text-left hover:bg-emerald-100 hover:rounded-lg border-2 cursor-pointer rounded-md"
-              [routerLink]="'/groups'"
-              >
-              Veure grups
-            </li>
-            <li
-              class="my-1 py-2 px-4 w-48 text-center md:text-left hover:bg-emerald-100 hover:rounded-lg border-2 cursor-pointer rounded-md"
-              [routerLink]="'/activities/dashboard'"
-              >
-              Crear activitats
-            </li>
-          </ul>
-        }
+            Fer activitats
+          </li>
+          <li
+            class="my-1 py-2 px-4 w-48 text-center md:text-left hover:bg-emerald-100 hover:rounded-lg border-2 cursor-pointer rounded-md"
+            [routerLink]="'/games/dashboard'"
+            >
+            Altres partides
+          </li>
+          <li
+            class="my-1 py-2 px-4 w-48 text-center md:text-left hover:bg-emerald-100 hover:rounded-lg border-2 cursor-pointer rounded-md"
+            [routerLink]="'/groups'"
+            >
+            Veure grups
+          </li>
+          <li
+            class="my-1 py-2 px-4 w-48 text-center md:text-left hover:bg-emerald-100 hover:rounded-lg border-2 cursor-pointer rounded-md"
+            [routerLink]="'/activities/dashboard'"
+            >
+            Crear activitats
+          </li>
+        </ul>
       </div>
-    </nav>
-  </section>
+      </nav>
+    </section>
+  }
   @if (game) {
     <header>
       <h1 class="text-center text-2xl font-medium">{{ game.title }}</h1>
     </header>
   }
-  @if (hasStarted()) {
+  @if (game && hasStarted()) {
     <section
       class="flex flex-col justify-start items-center sm:flex-row sm:justify-center sm:items-start"
       >
-      @if (
-        game && game.info.type === activityTypes.BEST_OPTION && !hasEnded()
-        ) {
+      @if (game.info.type === activityTypes.BEST_OPTION && !hasEnded()) {
         <app-play-best-option
           [multiplayer]="multiplayer"
           [game]="game.info.activityId"
@@ -93,9 +95,7 @@
           >
         </app-play-best-option>
       }
-      @if (
-        game && game.info.type === activityTypes.SELECT_TEXT && !hasEnded()
-        ) {
+      @if (game.info.type === activityTypes.SELECT_TEXT && !hasEnded()) {
         <app-play-select-text
           [multiplayer]="multiplayer"
           [game]="game.info.activityId"
@@ -103,24 +103,24 @@
           >
         </app-play-select-text>
       }
-      @if (
-        game && game.info.type === activityTypes.TRANSFORM_ASPECT && !hasEnded()
-        ) {
+      @if (game.info.type === activityTypes.TRANSFORM_ASPECT && !hasEnded()) {
         <p
           >
           Ho sento, encara no hem implementat aquest tipus d'activitat. Textoo.
         </p>
       }
-      <app-group-results
-        [answers]="game.scores"
-        [groupScores]="game.groupScores"
-      ></app-group-results>
+      @if (hasEnded() && game.status.closed) {
+        <app-group-results
+          [answers]="game.scores"
+          [groupScores]="game.groupScores"
+        ></app-group-results>
+      }
       <aside class="w-[18rem]">
         @if (!hasEnded()) {
           <div
             class="w-full my-4 border-2 border-slate-100 rounded-lg py-4 bg-white shadow-lg shadow-gray-200 hover:shadow-emerald-300/20 hover:border-emerald-100"
             >
-            @if (game && game.status.start && hasStarted()) {
+            @if (game.status.maxTime) {
               <app-countdown
                 [targetDate]="getEndDate()"
                 [title]="'Temps restant'"
@@ -129,7 +129,7 @@
           </div>
         }
         <app-users-online
-          [players]="game?.players || []"
+          [players]="game.players || []"
           class="w-full"
         ></app-users-online>
         <div
@@ -146,7 +146,7 @@
             </p>
           }
           @if (!hasEnded()) {
-            <p class="px-6 text-center">{{ game?.id }}</p>
+            <p class="px-6 text-center">{{ game.id }}</p>
           }
         </div>
       </aside>

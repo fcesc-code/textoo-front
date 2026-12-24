@@ -1,21 +1,33 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
-import { from, Subscription } from 'rxjs';
-import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  OnDestroy,
+  OnInit,
+} from '@angular/core';
+import { interval, Subscription } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from 'src/app/auth/services/auth.service';
-import { Game, gameScore, GroupScore } from '../../interfaces/game.dto';
+import { UserService } from 'src/app/user/services/user.service';
+import { Game } from '../../interfaces/game.dto';
+import { PublicUser } from '../../interfaces/player.dto';
 import { GroupGameService } from '../../services/group-game.service';
 import { SharedService } from 'src/app/shared/services/shared.service';
-import {
-  DocumentData,
-  DocumentReference,
-  DocumentSnapshot,
-  FirestoreError,
-  onSnapshot,
-} from 'firebase/firestore';
 import { ActivityType } from 'src/app/activities-shared/models/Activity.dto';
-import { Player } from '../../interfaces/player.dto';
-import { Unsubscribe } from '@firebase/util';
 import { Answer } from 'src/app/activities-shared/models/Answer.dto';
+import {
+  addScore,
+  calculateGroupScores,
+  connectPlayer,
+  disconnectIfSilent,
+  disconnectPlayer,
+  hasEnded,
+  hasStarted,
+} from '../../utils/game.utils';
+
+/* Browsers run the timers of hidden tabs only once a minute */
+const SIGN_OF_LIFE_EVERY = 20_000;
+const SILENT_AFTER = 90_000;
 
 @Component({
   standalone: false,
@@ -25,242 +37,180 @@ import { Answer } from 'src/app/activities-shared/models/Answer.dto';
   styleUrls: ['./game.component.sass'],
 })
 export class GameComponent implements OnInit, OnDestroy {
-  game$!: Subscription;
-  game!: Game;
-  protected gameId: string;
-  protected userId: string;
+  game: Game | null = null;
+  notFound = false;
+  feedback = '';
   activityTypes = ActivityType;
-  unsubscribeGame!: Unsubscribe;
-  playersInGame: Player[] = [];
-  routeSubscription!: Subscription;
-  multiplayer: boolean = true;
+  multiplayer = true;
+  protected gameId = '';
+  protected user: PublicUser | null = null;
+  private subscriptions = new Subscription();
+  private connecting = false;
+  private closing = false;
+  private signs = new Map<string, { seen?: number; at: number }>();
 
   constructor(
     private authService: AuthService,
+    private userService: UserService,
     private activatedRoute: ActivatedRoute,
     private sharedService: SharedService,
     private db: GroupGameService,
     private router: Router
-  ) {
-    this.gameId = '';
-    this.userId = '';
-  }
+  ) {}
 
   ngOnInit(): void {
     this.gameId = this.activatedRoute.snapshot.paramMap.get('id') || '';
     const { userId } = this.authService.getUser();
-    this.userId = userId;
-    if (this.gameId) {
-      const promiseSource = from(
-        this.db.refs.gameDocOnce(this.gameId).then((snapshot: DocumentData) => {
-          return snapshot['data']();
-        })
-      );
-      this.game$ = promiseSource.subscribe((data: any) => {
-        this.game = data;
-        this.connectUser();
-        this.listenToGame();
-      });
-      this.routeSubscription = this.router.events.subscribe((event) => {
-        if (event instanceof NavigationStart) {
-          this.ngOnDestroy();
-        }
-      });
+    if (!userId) {
+      this.router.navigateByUrl('/login');
+      return;
     }
+    if (!this.gameId) return;
+
+    this.subscriptions.add(
+      this.userService.getUSerById(userId).subscribe({
+        next: (user) => {
+          this.user = {
+            userId,
+            userAlias: user.alias,
+            userAvatar: user.avatar,
+          };
+          this.connectUser();
+        },
+        error: (error) => this.sharedService.errorLog(error),
+      })
+    );
+    this.subscriptions.add(
+      this.db.watchGame(this.gameId).subscribe({
+        next: (game) => {
+          this.game = game;
+          this.notFound = !game;
+          this.readSignsOfLife();
+          this.connectUser();
+        },
+        error: (error) => this.sharedService.errorLog(error),
+      })
+    );
+    this.subscriptions.add(
+      interval(1000).subscribe(() => this.closeWhenEnded())
+    );
+    this.subscriptions.add(
+      interval(SIGN_OF_LIFE_EVERY).subscribe(() => {
+        this.giveSignOfLife();
+        this.disconnectSilentPlayers();
+      })
+    );
   }
 
+  // Closing the tab does not destroy the component.
+  @HostListener('window:pagehide')
   ngOnDestroy(): void {
-    if (this.game) this.game$.unsubscribe();
+    this.subscriptions.unsubscribe();
     this.disconnectUser();
-    this.unsubscribeGame();
-    this.routeSubscription.unsubscribe();
-  }
-
-  getTime(date: string | Date): number {
-    return new Date(date).getTime();
-  }
-
-  getTwoMinutesFromNow(): number {
-    return new Date().getTime() + 2 * 60 * 1000;
-  }
-
-  getCurrentTime(): number {
-    return this.getTime(new Date());
-  }
-
-  getStartTime(): number {
-    let result = 0;
-    if (this.game?.status?.start) {
-      result = this.getTime(this.game.status.start);
-    }
-    return result;
-  }
-
-  getEndTime(): number {
-    return this.getTime(this.getEndDate());
-  }
-
-  getStartDate(): Date {
-    return new Date(this.game.status.start);
-  }
-
-  getEndDate(): Date {
-    const start = this.getStartTime();
-    const lag = this.game.status.maxTime * 1000;
-    return new Date(start + lag);
   }
 
   hasStarted(): boolean {
-    return this.getStartTime() <= this.getCurrentTime();
+    return !!this.game && hasStarted(this.game);
   }
 
   hasEnded(): boolean {
-    return this.getEndTime() <= this.getCurrentTime();
+    return !!this.game && hasEnded(this.game);
+  }
+
+  getStartDate(): Date {
+    return this.game!.status.start;
+  }
+
+  getEndDate(): Date {
+    const { start, maxTime } = this.game!.status;
+    return new Date(start.getTime() + maxTime * 1000);
   }
 
   lessThanTwoMinutesToStart(): boolean {
-    return this.getStartTime() <= this.getTwoMinutesFromNow();
+    return this.getStartDate().getTime() <= Date.now() + 2 * 60 * 1000;
   }
 
-  listenToGame(): void {
-    // const CLREF: CollectionReference = this.db.refs.gameUsersCol(this.game.id);
-    // const ORDER: QueryConstraint = orderBy('teamAlias', 'asc');
-    // const LIMIT: QueryConstraint = limit(10);
-    // const QUERY: Query<DocumentData> = query(DBREF, ORDER, LIMIT);
-    const DBREF: DocumentReference = this.db.refs.gameDoc(this.game.id);
-
-    this.unsubscribeGame = onSnapshot(DBREF, {
-      next: (snapshot: DocumentSnapshot<DocumentData>) => {
-        const DOC = snapshot.data();
-        if (DOC) {
-          this.game = DOC as Game;
-        }
-        this.allOnlineUsersHaveAnswered();
-      },
-      error: (error: FirestoreError) => {
-        console.error(`${error.code}: ${error.message}`);
-      },
-    });
+  /** Joins the game, also those who have the code but were not invited. */
+  connectUser(): void {
+    const user = this.user;
+    if (!user || !this.game || this.connecting || this.hasEnded()) return;
+    if (!connectPlayer(this.game, user)) return;
+    this.connecting = true;
+    this.change((game) => connectPlayer(game, user)).then(
+      () => (this.connecting = false)
+    );
   }
 
-  connectUser() {
-    if (this.game) {
-      let changes = false;
-      this.game.players.map((player) => {
-        if (player.userId === this.userId && !player.online) {
-          player.online = true;
-          changes = true;
-        }
-        return player;
-      });
-      if (changes) this.updateGame();
+  disconnectUser(): void {
+    const user = this.user;
+    if (!user || !this.game) return;
+    // There is no time for a transaction while the page is closing.
+    const changes = disconnectPlayer(this.game, user.userId);
+    if (changes) {
+      this.db
+        .updateGame(this.gameId, changes)
+        .catch((error) => this.sharedService.errorLog(error));
     }
   }
 
-  disconnectUser() {
-    if (this.game) {
-      let changes = false;
-      this.game.players.map((player) => {
-        if (player.userId === this.userId && player.online) {
-          player.online = false;
-          changes = true;
-        }
-        return player;
-      });
-      if (changes) this.updateGame();
-    }
-  }
-  updateGame() {
+  giveSignOfLife(): void {
+    if (!this.user || !this.game || this.hasEnded()) return;
     this.db
-      .updateGame(this.game.id, this.game)
-      .then(() => {
-        this.success(`El joc ${this.game.id} s'ha actualitzat correctament`);
-      })
-      .catch((error: any) => {
-        this.failure(`El joc ${this.game.id}no ha pogut ser eliminat`, error);
+      .updateGame(this.gameId, {
+        [`seen.${this.user.userId}`]: Date.now(),
+      } as Partial<Game>)
+      .catch((error) => this.sharedService.errorLog(error));
+  }
+
+  /* The clocks of the players may differ: what counts is when it arrives here */
+  readSignsOfLife(now = Date.now()): void {
+    for (const { userId, online } of this.game?.players || []) {
+      const seen = this.game?.seen?.[userId];
+      const last = this.signs.get(userId);
+      if (!online) this.signs.delete(userId);
+      else if (!last || last.seen !== seen)
+        this.signs.set(userId, { seen, at: now });
+    }
+  }
+
+  /** Closing a tab or losing the connection may leave a player online. */
+  disconnectSilentPlayers(now = Date.now()): void {
+    if (this.hasEnded()) return;
+    for (const [userId, { seen, at }] of this.signs) {
+      if (userId === this.user?.userId || now - at < SILENT_AFTER) continue;
+      this.change((game) => disconnectIfSilent(game, userId, seen));
+    }
+  }
+
+  onAnswerEvent(answer: Answer): void {
+    this.db
+      .changeGame(this.gameId, (game) => addScore(game, answer.basicData))
+      .catch((error) => {
+        this.feedback = "No s'ha pogut desar la teva resposta.";
+        this.sharedService.errorLog(error);
       });
   }
 
-  success(_message: string) {}
-
-  failure(_message: string, error: any) {
-    this.sharedService.errorLog(error);
+  /** The first player who sees the end of the game saves the results. */
+  closeWhenEnded(): void {
+    if (!this.game || this.closing || this.game.status.closed) return;
+    if (!this.hasEnded()) return;
+    this.closing = true;
+    this.change((game) =>
+      game.status.closed || !hasEnded(game)
+        ? null
+        : ({
+            'status.closed': true,
+            groupScores: calculateGroupScores(game),
+          } as Partial<Game>)
+    ).then(() => (this.closing = false));
   }
 
-  onAnswerEvent(eventData: Answer) {
-    const userHasAnswered = this.game.scores.find(
-      (score) => score.userId === this.userId
-    );
-    if (!userHasAnswered) {
-      this.game.scores.push({ ...eventData.basicData, id: '' } as gameScore);
-      this.updateGame();
-    }
-  }
-
-  allOnlineUsersHaveAnswered(): boolean {
-    const ONLINE_PLAYERS = this.game.players
-      .filter((player) => player.online)
-      .map((player) => player.userId);
-    for (let playerId of ONLINE_PLAYERS) {
-      const playerAnswer = this.game.scores.find(
-        (score) => score.userId === playerId
-      );
-      if (!playerAnswer) return false;
-    }
-    this.calculateGroupScores();
-    this.updateGame();
-    return true;
-  }
-
-  calculateGroupScores() {
-    const GROUP_SCORES: GroupScore = {
-      average: {
-        correct: 0,
-        incorrect: 0,
-        answered: 0,
-        unanswered: 0,
-      },
-      points: {
-        average: 0,
-        highest: 0,
-      },
-      participants: 0,
-      leaderboard: [],
-    };
-
-    const REDUCER = (accumulator: any, currentValue: any): GroupScore => {
-      const SCORES = currentValue.scores;
-      accumulator.average.correct += SCORES.rates.correct;
-      accumulator.average.incorrect += SCORES.rates.incorrect;
-      accumulator.average.answered += SCORES.rates.answered;
-      accumulator.average.unanswered += 1 - SCORES.rates.answered;
-      accumulator.points.average += SCORES.points.percent;
-      accumulator.points.highest =
-        accumulator.points.highest >= SCORES.points.total
-          ? accumulator.points.highest
-          : SCORES.points.total;
-      accumulator.participants += 1;
-      return accumulator;
-    };
-
-    [...this.game.scores].reduce(REDUCER, GROUP_SCORES);
-
-    GROUP_SCORES.participants = this.game.players.length;
-    GROUP_SCORES.leaderboard = [...this.game.scores]
-      .map((score) => ({
-        userId: score.userId,
-        userAlias: this.getPlayerName(score.userId),
-        points: score.correct * score.pointsPerQuestion,
-      }))
-      .sort((a, b) => b.points - a.points);
-
-    this.game.groupScores = GROUP_SCORES;
-  }
-
-  getPlayerName(id: string): string {
-    const player = this.game.players.find(
-      (playerFromList) => playerFromList.userId === id
-    );
-    return player ? player.userAlias : '';
+  private change(
+    change: (game: Game) => Partial<Game> | null
+  ): Promise<void> {
+    return this.db
+      .changeGame(this.gameId, change)
+      .catch((error) => this.sharedService.errorLog(error));
   }
 }
