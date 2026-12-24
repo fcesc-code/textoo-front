@@ -17,7 +17,7 @@ import {
   ParamMap,
   Params,
 } from '@angular/router';
-import { ReplaySubject } from 'rxjs';
+import { of, ReplaySubject } from 'rxjs';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { ActivitiesSharedModule } from '../../../activities-shared/activities-shared.module';
 import { By } from '@angular/platform-browser';
@@ -89,6 +89,9 @@ describe('PlaySelectTextComponent', () => {
 
   beforeEach(() => {
     activitiesSharedService = TestBed.inject(ActivitiesSharedService);
+    spyOn(activitiesSharedService, 'getActivityById').and.returnValue(
+      of(MOCK_ACTIVITY_SELECT_TEXT)
+    );
     fixture = TestBed.createComponent(PlaySelectTextComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

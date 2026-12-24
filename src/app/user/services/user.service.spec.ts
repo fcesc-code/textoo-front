@@ -10,14 +10,15 @@ import {
   SupportedLanguages,
   UserRoles,
 } from 'src/app/shared/interfaces/global.interfaces';
+import { API_CONTROLLERS, API_ROUTES } from 'src/routes/API_ROUTES';
 
 describe(`User > Services > User`, () => {
   const TITLE = 'test';
   let service: UserService;
   let httpMock: HttpTestingController;
   const API = {
-    URL: 'http://localhost:3000',
-    userController: 'users',
+    URL: API_ROUTES.production,
+    userController: API_CONTROLLERS.users,
   };
   const mockUserId = 'b3e7a302-0052-4622-8781-dc7934e7bac5';
   const mockUser: UserDto = new UserDto({

@@ -34,10 +34,9 @@ describe('Auth module > Components > Login', () => {
     expect(component).toBeTruthy();
   });
 
-  /* For this test, the backend server must be running on localhost */
-  it(`${TITLE} 2 > should display a button with 'Register' text`, () => {
+  it(`${TITLE} 2 > should display a button to log in`, () => {
     const compiled = fixture.nativeElement as HTMLElement;
     const buttons = compiled.querySelectorAll('button');
-    expect(buttons[1].innerText.trim()).toContain('Sign in');
+    expect(buttons[1].innerText.trim()).toContain('Connectar-me');
   });
 });

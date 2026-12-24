@@ -17,7 +17,7 @@ import {
   ParamMap,
   Params,
 } from '@angular/router';
-import { ReplaySubject } from 'rxjs';
+import { of, ReplaySubject } from 'rxjs';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { ActivityBestOptionModule } from '../../activity-best-option.module';
 import { By } from '@angular/platform-browser';
@@ -81,6 +81,9 @@ describe('PlayBestOptionComponent', () => {
 
   beforeEach(() => {
     activitiesSharedService = TestBed.inject(ActivitiesSharedService);
+    spyOn(activitiesSharedService, 'getActivityById').and.returnValue(
+      of(MOCK_ACTIVITY_BEST_OPTION)
+    );
     fixture = TestBed.createComponent(PlayBestOptionComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

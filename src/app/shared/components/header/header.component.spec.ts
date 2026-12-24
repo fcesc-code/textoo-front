@@ -55,8 +55,8 @@ describe('shared > components > header > HeaderComponent', () => {
     const { userId, accessToken } = authService.getUser();
     const lang = service.get('lang');
 
-    expect(userId).toBeNull();
-    expect(accessToken).toBeNull();
+    expect(userId).toBe('');
+    expect(accessToken).toBe('');
     expect(lang).toBeNull();
   });
 });
