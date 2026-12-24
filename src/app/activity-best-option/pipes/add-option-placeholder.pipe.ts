@@ -3,6 +3,7 @@ import { Question_ActivityBestOption } from '../models/ActivityBestOption.dto';
 import { PLACEHOLDER } from './add-option.marks';
 
 @Pipe({
+  standalone: false,
   name: 'addPlaceholderSelector',
 })
 export class AddPlaceholderPipe implements PipeTransform {

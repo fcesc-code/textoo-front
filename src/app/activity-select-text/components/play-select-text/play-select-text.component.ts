@@ -39,10 +39,11 @@ import {
 import { AuthService } from 'src/app/auth/services/auth.service';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-play-select-text',
   templateUrl: './play-select-text.component.html',
   styleUrls: ['./play-select-text.component.sass'],
-  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class PlaySelectTextComponent
   implements OnInit, OnChanges, OnDestroy, AfterViewInit

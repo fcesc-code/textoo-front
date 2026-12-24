@@ -2,6 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 import { LANGUAGES } from 'src/app/shared/constants/globals';
 
 @Pipe({
+  standalone: false,
   name: 'getLanguage',
 })
 export class GetLanguagePipe implements PipeTransform {

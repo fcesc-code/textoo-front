@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -9,6 +9,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { GameIdValidator } from '../../validators/game-id.validator';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-connect',
   templateUrl: './connect.component.html',
   styleUrls: ['./connect.component.sass'],

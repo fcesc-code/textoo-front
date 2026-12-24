@@ -66,7 +66,7 @@ describe('user > components > register > registerComponent', () => {
     fixture = TestBed.createComponent(RegisterComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    spyOn(store, 'dispatch').and.callFake(() => {});
+    spyOn(store, 'dispatch');
   });
 
   it(`${TITLE} 1 > should be created`, () => {

@@ -1,84 +1,92 @@
 <div class="flex flex-wrap justify-between items-center">
   <div class="flex flex-wrap justify-start items-center">
-    <button
-      *ngIf="showAuthSection"
-      type="button"
-      class="hidden md:block px-4 hover:text-emerald-600 hover:font-semibold"
-      aria-label="Les meves activitats"
-      [routerLink]="['/activities/dashboard']"
-    >
-      activitats
-    </button>
-    <button
-      *ngIf="showAuthSection"
-      type="button"
-      class="hidden md:block px-4 hover:text-emerald-600 hover:font-semibold"
-      aria-label="Grups"
-      [routerLink]="['/groups']"
-    >
-      grups
-    </button>
-    <button
-      *ngIf="showAuthSection"
-      type="button"
-      class="hidden md:block px-4 hover:text-emerald-600 hover:font-semibold"
-      aria-label="Veure els meus jocs"
-      [routerLink]="['/games/dashboard']"
-    >
-      partides
-    </button>
-    <button
-      *ngIf="showAuthSection"
-      type="button"
-      class="hidden md:block px-4 hover:text-emerald-600 hover:font-semibold"
-      aria-label="començar joc"
-      [routerLink]="['/games/join']"
-    >
-      jugar
-    </button>
+    @if (showAuthSection) {
+      <button
+        type="button"
+        class="hidden md:block px-4 hover:text-emerald-600 hover:font-semibold"
+        aria-label="Les meves activitats"
+        [routerLink]="['/activities/dashboard']"
+        >
+        activitats
+      </button>
+    }
+    @if (showAuthSection) {
+      <button
+        type="button"
+        class="hidden md:block px-4 hover:text-emerald-600 hover:font-semibold"
+        aria-label="Grups"
+        [routerLink]="['/groups']"
+        >
+        grups
+      </button>
+    }
+    @if (showAuthSection) {
+      <button
+        type="button"
+        class="hidden md:block px-4 hover:text-emerald-600 hover:font-semibold"
+        aria-label="Veure els meus jocs"
+        [routerLink]="['/games/dashboard']"
+        >
+        partides
+      </button>
+    }
+    @if (showAuthSection) {
+      <button
+        type="button"
+        class="hidden md:block px-4 hover:text-emerald-600 hover:font-semibold"
+        aria-label="començar joc"
+        [routerLink]="['/games/join']"
+        >
+        jugar
+      </button>
+    }
   </div>
   <div class="flex flex-wrap justify-end items-center">
-    <button
-      *ngIf="showAuthSection"
-      type="button"
-      class="hidden md:block px-4 hover:text-emerald-600 hover:font-semibold"
-      aria-label="Gestionar perfil"
-      [routerLink]="['/user/profile']"
-    >
-      <mat-icon class="leading-12 align-middle" title="perfil"
-        >account_circle</mat-icon
-      >
-    </button>
-    <button
-      *ngIf="showAuthSection"
-      type="button"
-      class="hidden md:block px-4 hover:text-emerald-600 hover:font-semibold"
-      aria-label="Desconnexió"
-      (click)="logout()"
-    >
-      <mat-icon class="leading-12 align-middle" title="desconnexió"
-        >power_settings_new</mat-icon
-      >
-    </button>
-    <button
-      *ngIf="showNoAuthSection"
-      type="button"
-      class="hidden md:block px-4 hover:text-emerald-600 hover:font-semibold"
-      aria-label="Inscriure'm"
-      [routerLink]="['/user/register']"
-    >
-      registre
-    </button>
-    <button
-      *ngIf="showNoAuthSection"
-      type="button"
-      class="hidden md:block px-4 hover:text-emerald-600 hover:font-semibold"
-      aria-label="Connectar-me"
-      [routerLink]="['/login']"
-    >
-      <mat-icon class="leading-12 align-middle" title="connexió"
-        >login</mat-icon
-      >
-    </button>
-  </div>
-</div>
+    @if (showAuthSection) {
+      <button
+        type="button"
+        class="hidden md:block px-4 hover:text-emerald-600 hover:font-semibold"
+        aria-label="Gestionar perfil"
+        [routerLink]="['/user/profile']"
+        >
+        <mat-icon class="leading-12 align-middle" title="perfil"
+          >account_circle</mat-icon
+          >
+        </button>
+      }
+      @if (showAuthSection) {
+        <button
+          type="button"
+          class="hidden md:block px-4 hover:text-emerald-600 hover:font-semibold"
+          aria-label="Desconnexió"
+          (click)="logout()"
+          >
+          <mat-icon class="leading-12 align-middle" title="desconnexió"
+            >power_settings_new</mat-icon
+            >
+          </button>
+        }
+        @if (showNoAuthSection) {
+          <button
+            type="button"
+            class="hidden md:block px-4 hover:text-emerald-600 hover:font-semibold"
+            aria-label="Inscriure'm"
+            [routerLink]="['/user/register']"
+            >
+            registre
+          </button>
+        }
+        @if (showNoAuthSection) {
+          <button
+            type="button"
+            class="hidden md:block px-4 hover:text-emerald-600 hover:font-semibold"
+            aria-label="Connectar-me"
+            [routerLink]="['/login']"
+            >
+            <mat-icon class="leading-12 align-middle" title="connexió"
+              >login</mat-icon
+              >
+            </button>
+          }
+        </div>
+      </div>

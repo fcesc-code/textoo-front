@@ -13,10 +13,14 @@ import { GetLanguagePipe } from 'src/app/activities-global/pipes/get-language-na
 import { of } from 'rxjs';
 import { Firestore } from '@angular/fire/firestore';
 import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
-import { provideFirestore, getFirestore } from '@angular/fire/firestore';
+import {
+  provideFirestore,
+  getFirestore,
+  disableNetwork,
+} from '@angular/fire/firestore';
 import { environment } from 'src/environments/environment';
-import { AngularFireModule } from '@angular/fire/compat';
-import { GroupSyncModule } from '../../group-sync.module';
+import { MatIconModule } from '@angular/material/icon';
+import { RouterTestingModule } from '@angular/router/testing';
 import { GroupGameService } from '../../services/group-game.service';
 import { BooleanLocalePipe } from '../../pipes/booleanLocale.pipe';
 import { FriendlyTimePipe } from '../../pipes/friendlyTime.pipe';
@@ -41,8 +45,8 @@ describe('group-sync > components > manage-games > userGamesComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
-        provideFirebaseApp(() => initializeApp(environment.firebase)),
-        provideFirestore(() => getFirestore()),
+        RouterTestingModule,
+        MatIconModule,
       ],
       declarations: [
         UserGamesComponent,
@@ -51,6 +55,13 @@ describe('group-sync > components > manage-games > userGamesComponent', () => {
         FriendlyTimePipe,
       ],
       providers: [
+        provideFirebaseApp(() => initializeApp(environment.firebase)),
+        provideFirestore(() => {
+          const db = getFirestore();
+          // The tests must never reach the real database.
+          disableNetwork(db);
+          return db;
+        }),
         // {
         //   provide: Firestore,
         //   useValue: mockFirestore,

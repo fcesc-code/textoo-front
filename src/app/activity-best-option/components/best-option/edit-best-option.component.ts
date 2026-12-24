@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivitiesSharedService } from 'src/app/activities-shared/services/activities-shared.service';
 import {
   ActivityBestOption,
@@ -16,6 +16,8 @@ import { CustomArrayMethods } from 'src/app/shared/utils/arrays';
 import { LANGUAGES } from 'src/app/shared/constants/globals';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-edit-best-option',
   templateUrl: './edit-best-option.component.html',
   styleUrls: ['./edit-best-option.component.sass'],

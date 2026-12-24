@@ -1,7 +1,9 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { Player } from '../../interfaces/player.dto';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-users-online',
   templateUrl: './users-online.component.html',
   styleUrls: ['./users-online.component.sass'],

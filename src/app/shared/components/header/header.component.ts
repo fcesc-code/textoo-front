@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { HeaderMenus } from '../../models/header-menus.dto';
 import { HeaderMenusService } from '../../services/header-menus.service';
@@ -9,6 +9,8 @@ import { AUTH_ACTIONS } from 'src/app/auth/actions/auth.actions';
 import { AuthService } from 'src/app/auth/services/auth.service';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-header',
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.sass'],

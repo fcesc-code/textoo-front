@@ -1,4 +1,8 @@
-import { Injectable } from '@angular/core';
+import {
+  EnvironmentInjector,
+  Injectable,
+  runInInjectionContext,
+} from '@angular/core';
 import { Game, newGame } from '../interfaces/game.dto';
 import {
   addDoc,
@@ -20,35 +24,53 @@ export class GroupGameService {
   private collection = 'games';
   refs: any;
 
-  constructor(private db: Firestore) {
+  constructor(private db: Firestore, private injector: EnvironmentInjector) {
     this.refs = {
       gamesCol: collection(this.db, `${this.collection}`),
       gamesColByUser: (userId: string) =>
-        getDocs(
-          query(
-            collection(this.db, `${this.collection}`),
-            where('status.organizer', '==', userId)
+        this.run(() =>
+          getDocs(
+            query(
+              collection(this.db, `${this.collection}`),
+              where('status.organizer', '==', userId)
+            )
           )
         ),
       gameDocOnce: async (gameId: string) =>
-        await getDoc(doc(this.db, `${this.collection}/${gameId}`)),
+        await this.run(() =>
+          getDoc(doc(this.db, `${this.collection}/${gameId}`))
+        ),
       gameUsersCol: (gameId: string) =>
-        collection(this.db, `${this.collection}/${gameId}/users`),
+        this.run(() =>
+          collection(this.db, `${this.collection}/${gameId}/users`)
+        ),
       gameScoresCol: (gameId: string) =>
-        collection(this.db, `${this.collection}/${gameId}/scores`),
-      gameDoc: (gameId: string) => doc(this.db, `${this.collection}/${gameId}`),
+        this.run(() =>
+          collection(this.db, `${this.collection}/${gameId}/scores`)
+        ),
+      gameDoc: (gameId: string) =>
+        this.run(() => doc(this.db, `${this.collection}/${gameId}`)),
     };
   }
 
+  // AngularFire needs the injection context to run change detection afterwards.
+  private run<T>(action: () => T): T {
+    return runInInjectionContext(this.injector, action);
+  }
+
   deleteGame(gameId: string): any {
-    return deleteDoc(doc(this.db, `${this.collection}/${gameId}`));
+    return this.run(() =>
+      deleteDoc(doc(this.db, `${this.collection}/${gameId}`))
+    );
   }
 
   createGame(game: newGame): any {
-    return addDoc(this.refs.gamesCol, game);
+    return this.run(() => addDoc(this.refs.gamesCol, game));
   }
 
   updateGame(gameId: string, data: Partial<Game>): any {
-    return updateDoc(doc(this.db, `${this.collection}/${gameId}`), data);
+    return this.run(() =>
+      updateDoc(doc(this.db, `${this.collection}/${gameId}`), data)
+    );
   }
 }

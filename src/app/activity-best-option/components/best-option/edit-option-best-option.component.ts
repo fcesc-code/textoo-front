@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import {
   FormBuilder,
   FormControl,
@@ -11,6 +11,8 @@ import {
 } from '../../models/ActivityBestOption.dto';
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-edit-option-best-option',
   templateUrl: './edit-option-best-option.component.html',
   styleUrls: ['./edit-option-best-option.component.sass'],

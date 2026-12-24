@@ -1,12 +1,10 @@
-import {
-  AfterViewInit,
+import { ChangeDetectionStrategy, AfterViewInit,
   Component,
   EventEmitter,
   Input,
   OnChanges,
   OnDestroy,
-  Output,
-} from '@angular/core';
+  Output } from '@angular/core';
 import { SharedService } from 'src/app/shared/services/shared.service';
 import { ActivitiesGlobalService } from 'src/app/activities-global/services/activities-global.service';
 
@@ -16,6 +14,8 @@ interface PickedActivity {
 }
 
 @Component({
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-activities-picker',
   templateUrl: './activities-picker.component.html',
   styleUrls: ['./activities-picker.component.sass'],

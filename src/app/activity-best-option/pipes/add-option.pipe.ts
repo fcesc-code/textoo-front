@@ -3,6 +3,7 @@ import { Question_ActivityBestOption } from '../models/ActivityBestOption.dto';
 import { SELECT, OPTION, QUESTION } from './add-option.marks';
 
 @Pipe({
+  standalone: false,
   name: 'addOptionSelector',
 })
 export class AddOptionPipe implements PipeTransform {

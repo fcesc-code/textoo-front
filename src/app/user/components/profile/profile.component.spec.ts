@@ -67,7 +67,7 @@ describe('user > components > profile > profileComponent', () => {
     fixture = TestBed.createComponent(ProfileComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    spyOn(store, 'dispatch').and.callFake(() => {});
+    spyOn(store, 'dispatch');
   });
 
   it(`${TITLE} 1 > should be created`, () => {
