@@ -1,0 +1,37 @@
+<section class="mt-12 mb-6 mx-6 text-center">
+  <h2 class="font-bold text-lg pb-4">Esborrar el compte</h2>
+  <p class="mx-auto mb-4 max-w-prose">
+    S'esborraran les teves dades i el teu historial de partides. Les activitats
+    que has creat es conservaran sense autor, perquè altres persones hi puguin
+    continuar jugant. Si en vols esborrar alguna, fes-ho abans.
+  </p>
+  <form
+    class="flex flex-col items-center gap-4"
+    [formGroup]="deleteForm"
+    (ngSubmit)="deleteAccount()"
+    aria-label="esborrar el compte"
+    >
+    <mat-form-field class="w-72" appearance="fill" subscriptSizing="dynamic">
+      <mat-label>Clau actual</mat-label>
+      <input
+        matInput
+        type="password"
+        [formControl]="currentPassword"
+        aria-required="true"
+        autocomplete="current-password"
+        id="deleteForm-current"
+        />
+      @if (currentPassword.hasError('required')) {
+        <mat-error>Escriu la teva clau per confirmar que ets tu.</mat-error>
+      }
+    </mat-form-field>
+    <button
+      class="px-8 py-2 rounded-md drop-shadow-lg bg-red-100 text-red-900 hover:bg-red-700 hover:text-white"
+      type="submit"
+      [disabled]="busy"
+      >
+      {{ deleting ? 'Esborrant...' : 'Esborrar el compte' }}
+    </button>
+    <p class="text-red-700" role="alert">{{ error }}</p>
+  </form>
+</section>

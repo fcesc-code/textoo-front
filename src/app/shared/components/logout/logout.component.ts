@@ -9,6 +9,8 @@ import { Router } from '@angular/router';
   styleUrls: ['./logout.component.sass'],
 })
 export class LogoutComponent {
+  accountDeleted = !!history.state?.accountDeleted;
+
   constructor(private router: Router) {
     setTimeout(() => {
       this.router.navigateByUrl('home');
