@@ -24,6 +24,12 @@ describe('activities-shared > components > EditFontComponent', () => {
     expect(emit).toHaveBeenCalledOnceWith(FONT as any);
   });
 
+  it('should send no year when it is empty', () => {
+    const emit = spyOn(component.fontResponse, 'emit');
+    component.year.setValue('');
+    expect(emit.calls.mostRecent().args[0]?.year).toBeNull();
+  });
+
   it('should disable the fields when the source is hidden', () => {
     expect(component.disabled).toBeFalse();
     component.display.setValue(false);

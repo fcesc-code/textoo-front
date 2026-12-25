@@ -81,6 +81,6 @@ export class EditFontComponent implements OnInit {
 
   emit() {
     const { year, ...font } = this.fontForm.value;
-    this.fontResponse.emit({ ...font, year: Number(year) });
+    this.fontResponse.emit({ ...font, year: year ? Number(year) : null });
   }
 }

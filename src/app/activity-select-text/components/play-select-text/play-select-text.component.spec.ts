@@ -102,6 +102,17 @@ describe('PlaySelectTextComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should let finish an activity that does not show its source', () => {
+    component.activity = {
+      ...MOCK_ACTIVITY_SELECT_TEXT,
+      font: { ...MOCK_ACTIVITY_SELECT_TEXT.font, display: false },
+    } as any;
+    fixture.detectChanges();
+    const page = fixture.nativeElement;
+    expect(page.querySelector('#showResults')).not.toBeNull();
+    expect(page.textContent).not.toContain(MOCK_ACTIVITY_SELECT_TEXT.font.author);
+  });
+
   it(`${TITLE} 2 > should set completed to true if validate button is triggered`, () => {
     const validateButton = debugElement.query(By.css('#showResults'));
     validateButton.triggerEventHandler('click', null);

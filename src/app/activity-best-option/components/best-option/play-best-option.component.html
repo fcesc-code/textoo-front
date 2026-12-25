@@ -31,21 +31,25 @@
       ></app-activity-results>
     </div>
   }
-  @if (this.activity?.font?.display) {
+  @if (this.activity) {
     <footer
       class="mx-auto w-[95%] sm:w-[90%] md:w-[85%] my-4 flex flex-col justify-start items-center sm:flex-row sm:justify-between"
       >
       <section class="w-[35%] mr-6">
-        <p class="italic text-left">{{ this.activity.font.author }}</p>
-        <p class="text-left">
-          <a href="{{ this.activity.font.reference }}">{{
-            this.activity.font.work
-            }}</a
-            ><time [dateTime]="this.activity.font.year"
-            >, {{ this.activity.font.year }}</time
-            >
+        @if (this.activity.font?.display) {
+          <p class="italic text-left">{{ this.activity.font.author }}</p>
+          <p class="text-left">
+            <a [attr.href]="this.activity.font.reference || null">{{
+              this.activity.font.work
+            }}</a>
+            @if (this.activity.font.year) {
+              <time [dateTime]="this.activity.font.year"
+                >, {{ this.activity.font.year }}</time
+              >
+            }
           </p>
-        </section>
+        }
+      </section>
         <section
           class="ml-6 flex flex-col justify-start items-center sm:flex-row sm:flex-wrap sm:justify-end lg:flex-nowrap"
           >

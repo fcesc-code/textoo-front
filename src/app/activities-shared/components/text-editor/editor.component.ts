@@ -64,7 +64,10 @@ export class EditorComponent {
 
   created(event: any) {
     this.ids = new Set(this.marks.map(({ id }) => id));
-    event.clipboard.dangerouslyPasteHTML(addMarks(this.text, this.marks));
+    // Loading a text moves the focus here. A new activity starts at the title.
+    if (this.text) {
+      event.clipboard.dangerouslyPasteHTML(addMarks(this.text, this.marks));
+    }
     this.quill = event;
     this.tell(this.loaded);
   }
@@ -78,6 +81,14 @@ export class EditorComponent {
   /** The editor works outside the zone, where the page is not refreshed. */
   private tell(output: EventEmitter<MarkedText>): void {
     this.zone.run(() => output.emit(readMarks(this.quill.root)));
+  }
+
+  /** Where the cursor is, or was before pressing a button. */
+  addMark(id: string): void {
+    this.ids.add(id);
+    const { index, length } = this.quill.getSelection(true);
+    this.quill.insertEmbed(index + length, 'question', id, 'user');
+    this.quill.setSelection(index + length + 1, 0, 'user');
   }
 
   /** For a question that is deleted. */
