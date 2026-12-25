@@ -129,13 +129,10 @@ export class PlaySelectTextComponent
           return isMainSelector || isSecondarySelector || isHighlightedSelector;
         }),
         filter((selection: Selection) => !selection.isCollapsed),
-        map(
-          (selection: Selection): TextSelection =>
-            this.getTextSelection(selection)
-        )
+        map((selection: Selection) => this.getTextSelection(selection))
       )
-      .subscribe((selection: TextSelection) => {
-        this.updateSelectionArray(selection);
+      .subscribe((selection) => {
+        if (selection) this.updateSelectionArray(selection);
       });
   }
 
@@ -150,8 +147,9 @@ export class PlaySelectTextComponent
     ) as ActivitySelectText;
   }
 
-  getTextSelection(selection: Selection): TextSelection {
-    return textSelection(selection, this.activity?.text);
+  getTextSelection(selection: Selection): TextSelection | null {
+    const page = document.getElementById(this.idMainSelector);
+    return page && textSelection(selection, page, this.getText());
   }
 
   updateSelectionArray(newSelection: TextSelection): void {

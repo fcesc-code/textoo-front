@@ -19,8 +19,8 @@ export class ImproveBreaklinesPipe implements PipeTransform {
     for (let match of matches) {
       count++;
       const index = match.index;
-      const newString = text.slice(previous, index).trimStart();
-      previous = Number(match.index);
+      const newString = text.slice(previous, index);
+      previous = Number(index) + 1;
       let { conditionalPrefix, conditionalSufix } = this.detectOpenTags(
         result,
         newString
@@ -28,8 +28,7 @@ export class ImproveBreaklinesPipe implements PipeTransform {
 
       result = `${result}${newString}${conditionalSufix}${END}${START_PRE}${count}${START_POST}${conditionalPrefix}`;
     }
-    const offset = matches.length === 0 ? 0 : 1;
-    const finalString = text.slice(previous + offset, text.length);
+    const finalString = text.slice(previous);
     return `${result}${finalString}${END}`;
   }
 
