@@ -4,6 +4,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { AuthToken } from 'src/app/auth/models/Auth.dto';
+import { ChangePasswordComponent } from '../change-password/change-password.component';
 import { ProfileComponent } from './profile.component';
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { MOCK_USERS } from 'mockdata/user.mock';
@@ -42,7 +43,7 @@ describe('user > components > profile > profileComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ProfileComponent],
+      declarations: [ProfileComponent, ChangePasswordComponent],
       imports: [
         RouterTestingModule,
         ReactiveFormsModule,

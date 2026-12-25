@@ -58,8 +58,8 @@ export class AuthInterceptorService implements HttpInterceptor {
   }
 
   private isLogin(request: HttpRequest<any>): boolean {
-    return request.url.startsWith(
-      `${API_ROUTES.production}/${API_CONTROLLERS.auth}`
+    return (
+      request.url === `${API_ROUTES.production}/${API_CONTROLLERS.auth}/`
     );
   }
 
