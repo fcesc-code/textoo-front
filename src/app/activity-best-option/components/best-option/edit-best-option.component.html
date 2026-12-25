@@ -1,43 +1,4 @@
-@if (openingError) {
-  <p class="py-10 px-4 text-center text-lg" role="alert">{{ openingError }}</p>
-} @else {
-<article>
-  <h2 class="font-bold text-xl py-3 text-center">
-    {{ activity && !activity._id ? 'Nova activitat' : "Editor de l'activitat" }}
-  </h2>
-  <section
-    class="mb-6 border-2 border-slate-100 rounded-lg px-6 pt-6 bg-white drop-shadow-lg hover:drop-shadow-xl hover:shadow-emerald-300 hover:border-emerald-300 lg:max-w-screen-lg mx-auto"
-    >
-    <h3
-      class="font-semibold text-lg pb-3 text-center sm:text-left text-emerald-900"
-      >
-      Dades principals
-    </h3>
-    @if (this.activity) {
-      <div class="my-3">
-        <app-edit-common
-          [common]="this.common"
-          [questions]="this.questions.length"
-          (commonResponse)="commonResponse($event)"
-        ></app-edit-common>
-      </div>
-    }
-  </section>
-  <section
-    class="mb-6 border-2 border-slate-100 rounded-lg px-6 pt-6 bg-white drop-shadow-lg hover:drop-shadow-xl hover:shadow-emerald-300 hover:border-emerald-300 lg:max-w-screen-lg mx-auto"
-    >
-    <h3
-      class="font-semibold text-lg pb-3 text-center sm:text-left text-emerald-900"
-      >
-      Paraules clau
-    </h3>
-    @if (this.activity) {
-      <app-keywords-editor
-        [keywords]="this.keywords"
-        (keywordsResponse)="keywordsResponse($event)"
-      ></app-keywords-editor>
-    }
-  </section>
+<app-edit-activity [editor]="this">
   <section
     class="mb-6 border-2 border-slate-100 rounded-lg px-6 py-6 bg-white drop-shadow-lg hover:drop-shadow-xl hover:shadow-emerald-300 hover:border-emerald-300 lg:max-w-screen-lg mx-auto"
     >
@@ -93,38 +54,4 @@
       </div>
     }
   </section>
-  <section
-    class="mb-6 border-2 border-slate-100 rounded-lg px-6 pt-6 bg-white drop-shadow-lg hover:drop-shadow-xl hover:shadow-emerald-300 hover:border-emerald-300 lg:max-w-screen-lg mx-auto"
-    >
-    @if (this.activity) {
-      <app-edit-font
-        [font]="this.font"
-        (fontResponse)="fontResponse($event)"
-      ></app-edit-font>
-    }
-  </section>
-  <section
-    class="mb-6 border-2 border-slate-100 rounded-lg px-6 py-6 bg-white drop-shadow-lg hover:drop-shadow-xl hover:shadow-emerald-300 hover:border-emerald-300 lg:max-w-screen-lg mx-auto"
-    >
-    <app-button
-      id="saveActivity"
-      (click)="this.save()"
-      [disabled]="this.saving"
-      [text]="this.saving ? 'desant...' : 'guardar'"
-    ></app-button>
-    @if (activity && !activity._id) {
-      <p class="pt-4 text-center">
-        Quan la desis, sortirà a la pàgina d'inici i tothom la podrà veure.
-      </p>
-    }
-    <p class="pt-4 text-center text-red-700" role="alert">{{ saveError }}</p>
-    <p class="text-center text-emerald-900" role="status">
-      @if (saved) {
-        Canvis desats.
-      } @else if (changed && !saving) {
-        Hi ha canvis sense desar.
-      }
-    </p>
-  </section>
-</article>
-}
+</app-edit-activity>

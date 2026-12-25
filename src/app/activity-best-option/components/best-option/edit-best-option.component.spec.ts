@@ -9,10 +9,8 @@ import { MOCK_ACTIVITY_BEST_OPTION } from 'mockdata/activity.mock';
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { ConfirmService } from 'src/app/shared/services/confirm.service';
 import { ActivityBestOptionModule } from '../../activity-best-option.module';
-import {
-  askBeforeLeaving,
-  EditBestOptionComponent,
-} from './edit-best-option.component';
+import { askBeforeLeaving } from 'src/app/activities-shared/components/edit-activity/activity-editor';
+import { EditBestOptionComponent } from './edit-best-option.component';
 
 describe('activity-best-option > EditBestOptionComponent', () => {
   const ID = MOCK_ACTIVITY_BEST_OPTION._id;

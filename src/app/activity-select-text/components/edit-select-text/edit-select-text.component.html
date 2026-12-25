@@ -1,0 +1,55 @@
+<app-edit-activity [editor]="this">
+  <section
+    class="mb-6 border-2 border-slate-100 rounded-lg px-6 py-6 bg-white drop-shadow-lg hover:drop-shadow-xl hover:shadow-emerald-300 hover:border-emerald-300 lg:max-w-screen-lg mx-auto"
+    >
+    <h3
+      class="font-semibold text-lg pb-3 text-center sm:text-left text-emerald-900"
+      >
+      Text base
+    </h3>
+    @if (activity) {
+      <app-fragment-editor
+        [text]="activity.text"
+        [fragments]="activity.positions || []"
+        (loaded)="textLoaded($event)"
+        (editorResponse)="textResponse($event)"
+      ></app-fragment-editor>
+      <p class="py-4 text-center">
+        Selecciona al text cada fragment que cal trobar i prem «marcar».
+      </p>
+      <app-button
+        id="markFragment"
+        (click)="mark()"
+        text="marcar"
+      ></app-button>
+      <p class="pt-4 text-center text-red-700" role="alert">{{ markError }}</p>
+    }
+  </section>
+  <section
+    class="mb-6 border-2 border-slate-100 rounded-lg px-6 py-6 bg-white drop-shadow-lg hover:drop-shadow-xl hover:shadow-emerald-300 hover:border-emerald-300 lg:max-w-screen-lg mx-auto"
+    >
+    <h3
+      class="font-semibold text-lg pb-3 text-center sm:text-left text-emerald-900"
+      >
+      Fragments correctes
+    </h3>
+    <ol>
+      @for (fragment of marked.fragments; track $index) {
+        <li class="flex flex-row justify-between items-center py-2">
+          <span class="whitespace-pre-line">{{ $index + 1 }}. «{{ words(fragment) }}»</span>
+          <button
+            type="button"
+            class="ml-3 hover:text-red-600"
+            title="treure la marca"
+            [attr.aria-label]="'treure la marca de ' + words(fragment)"
+            (click)="removeMark(fragment)"
+            >
+            <mat-icon class="align-middle">delete</mat-icon>
+          </button>
+        </li>
+      } @empty {
+        <li>Encara no hi ha cap fragment marcat.</li>
+      }
+    </ol>
+  </section>
+</app-edit-activity>

@@ -85,6 +85,4 @@ export interface TextSelection {
   selected: string;
   start: number;
   end: number;
-  startParent?: string;
-  endParent?: string;
 }

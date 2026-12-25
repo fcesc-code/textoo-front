@@ -14,12 +14,18 @@ import { ImproveBreaklinesPipe } from './pipes/improve-breaklines.pipe';
 import { HighlightTextPipe } from './pipes/highlight-text.pipe';
 /* Material */
 import { MatIconModule } from '@angular/material/icon';
+/* Quill */
+import { QuillModule } from 'ngx-quill';
 /* Components */
+import { EditSelectTextComponent } from './components/edit-select-text/edit-select-text.component';
+import { FragmentEditorComponent } from './components/edit-select-text/fragment-editor.component';
 import { PlaySelectTextComponent } from './components/play-select-text/play-select-text.component';
 import { SanitizePipe } from './pipes/sanitize.pipe';
 
 @NgModule({
   declarations: [
+    EditSelectTextComponent,
+    FragmentEditorComponent,
     HighlightTextPipe,
     ImproveBreaklinesPipe,
     PlaySelectTextComponent,
@@ -33,6 +39,7 @@ import { SanitizePipe } from './pipes/sanitize.pipe';
     MatIconModule,
     SharedModule,
     ActivitiesSharedModule,
+    QuillModule.forRoot(),
   ],
   providers: [ActivitiesSharedService, UserService],
   exports: [

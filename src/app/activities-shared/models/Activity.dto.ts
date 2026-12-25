@@ -175,7 +175,10 @@ export const PLAYABLE_TYPES: string[] = [
 ];
 
 /** The types that have an editor. */
-export const EDITABLE_TYPES: string[] = [ActivityType.BEST_OPTION];
+export const EDITABLE_TYPES: string[] = [
+  ActivityType.BEST_OPTION,
+  ActivityType.SELECT_TEXT,
+];
 
 export enum SupportedLanguages {
   ES = 'es',

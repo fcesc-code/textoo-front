@@ -20,6 +20,7 @@ import { EditFontComponent } from './components/font-editor/edit-font.component'
 import { KeywordsEditorComponent } from './components/keywords-editor/keywords-editor.component';
 import { EditorComponent } from './components/text-editor/editor.component';
 import { EditCommonComponent } from './components/edit-common/edit-common.component';
+import { EditActivityComponent } from './components/edit-activity/edit-activity.component';
 import { ActivityResultsComponent } from './components/results/activity-results.component';
 
 @NgModule({
@@ -29,6 +30,7 @@ import { ActivityResultsComponent } from './components/results/activity-results.
     KeywordsEditorComponent,
     EditCommonComponent,
     ActivityResultsComponent,
+    EditActivityComponent,
   ],
   imports: [
     CommonModule,
@@ -49,6 +51,7 @@ import { ActivityResultsComponent } from './components/results/activity-results.
     KeywordsEditorComponent,
     EditCommonComponent,
     ActivityResultsComponent,
+    EditActivityComponent,
   ],
 })
 export class ActivitiesSharedModule {}

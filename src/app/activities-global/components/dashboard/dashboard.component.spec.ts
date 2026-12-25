@@ -189,7 +189,7 @@ describe('activities-global > components > dashboard > dashboardComponent', () =
     fixture.detectChanges();
 
     const edit = fixture.nativeElement.querySelectorAll('[title=edita]');
-    expect(edit.length).toBe(1);
+    expect(edit.length).toBe(2);
   });
 
   describe('delete', () => {
