@@ -27,11 +27,13 @@
       <input
         matInput
         type="text"
-        (keyup)="updatedText()"
         [formControl]="text"
         aria-required="true"
         id="optionForm-text"
         />
+      @if (text.invalid) {
+        <mat-error>Escriu el text de l'opció, o elimina-la.</mat-error>
+      }
     </mat-form-field>
   </div>
   <div>
@@ -43,7 +45,6 @@
       <mat-label>Valor</mat-label>
       <mat-select
         required
-        (selectionChange)="updatedValue()"
         [formControl]="correct"
         aria-label="Indicar si aquesta és la opció correcta"
         id="optionForm-correct"
@@ -51,14 +52,17 @@
         <mat-option [value]="true">cert</mat-option>
         <mat-option [value]="false">fals</mat-option>
       </mat-select>
-      @if (correct.dirty && correct.hasError('required')) {
+      @if (correct.hasError('required')) {
         <mat-error>
           Has d'indicar si aquesta opció és certa o falsa. Hi ha d'haver com a
           mínim una opció certa.
         </mat-error>
       }
     </mat-form-field>
-    <mat-icon class="ml-3 hover:text-red-600" (click)="removeOption()"
+    <mat-icon
+      class="ml-3 hover:text-red-600"
+      title="eliminar opció"
+      (click)="removeOption()"
       >delete</mat-icon
       >
     </div>

@@ -1,7 +1,8 @@
 <quill-editor
   [modules]="this.editorOptions"
+  [customModules]="this.customModules"
   (onFocus)="focus($event)"
-  (onEditorChanged)="changedEditor($event)"
+  (onContentChanged)="changed()"
   (onBlur)="blur($event)"
   (onEditorCreated)="created($event)"
 >

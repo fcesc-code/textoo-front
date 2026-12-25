@@ -5,19 +5,17 @@
       <input
         matInput
         type="text"
-        (keyup)="this.emit()"
         [formControl]="title"
         aria-required="true"
         placeholder="Escriu un títol..."
         id="commonForm-title"
         />
-      @if (title.dirty && title.hasError('required')) {
+      @if (title.hasError('required')) {
         <mat-error>
           Cal introduir un títol per l'activitat.
         </mat-error>
       }
       @if (
-        title.dirty &&
         title.hasError('minlength') &&
         !title.hasError('required')
         ) {
@@ -27,7 +25,6 @@
         </mat-error>
       }
       @if (
-        title.dirty &&
         title.hasError('maxlength') &&
         !title.hasError('required')
         ) {
@@ -41,9 +38,8 @@
       <mat-label>Idioma</mat-label>
       <mat-select
         required
-        (changeSelect)="this.emit()"
         [formControl]="language"
-        aria-label="Select your preferred language"
+        aria-label="Idioma de l'activitat"
         id="commonForm-language"
         >
         @for (lang of this.supportedLanguages; track lang) {
@@ -53,7 +49,7 @@
             >
           }
         </mat-select>
-        @if (language.dirty && language.hasError('required')) {
+        @if (language.hasError('required')) {
           <mat-error>
             Has d'indicar l'idioma de l'activitat.
           </mat-error>
@@ -66,19 +62,18 @@
         <input
           matInput
           type="text"
-          (keyup)="this.emit()"
           [formControl]="task"
           aria-required="true"
           placeholder="Descriu què cal fer per completar l'activitat"
           id="commonForm-task"
           />
-        @if (task.dirty && task.hasError('required')) {
+        @if (task.hasError('required')) {
           <mat-error>
             Cal introduir un enunciat per l'activitat.
           </mat-error>
         }
         @if (
-          task.dirty && task.hasError('minlength') && !task.hasError('required')
+          task.hasError('minlength') && !task.hasError('required')
           ) {
           <mat-error
             >
@@ -86,7 +81,7 @@
           </mat-error>
         }
         @if (
-          task.dirty && task.hasError('maxlength') && !task.hasError('required')
+          task.hasError('maxlength') && !task.hasError('required')
           ) {
           <mat-error
             >
@@ -101,28 +96,14 @@
         <input
           matInput
           type="number"
-          (keyup)="this.emit()"
           [formControl]="scorePerQuestion"
           aria-required="true"
           placeholder="Punts per cada qüestió"
           id="commonForm-pointsPerQuestion"
           />
-        @if (task.dirty && task.hasError('required')) {
+        @if (scorePerQuestion.invalid) {
           <mat-error>
-            Cal introduir una puntuació mínima diferent per a cada pregunta (nombre
-            enter).
-          </mat-error>
-        }
-        @if (task.dirty && task.hasError('min') && !task.hasError('required')) {
-          <mat-error
-            >
-            La puntuació mínima per pregunta ha de ser almenys 1 punt.
-          </mat-error>
-        }
-        @if (task.dirty && task.hasError('max') && !task.hasError('required')) {
-          <mat-error
-            >
-            La puntuació per pregunta no pot excedir els 50 punts.
+            Ha de ser un nombre enter entre 1 i 10.
           </mat-error>
         }
       </mat-form-field>
@@ -131,20 +112,14 @@
         <input
           matInput
           type="number"
-          (keyup)="this.emit()"
           [formControl]="timeToComplete"
           aria-required="true"
           placeholder="Temps màxim per respondre"
           id="commonForm-timeToComplete"
           />
-        @if (timeToComplete.dirty && task.hasError('min')) {
+        @if (timeToComplete.invalid) {
           <mat-error>
-            El temps mínim per a completar l'exercici no pot ser inferior a 1 minut.
-          </mat-error>
-        }
-        @if (timeToComplete.dirty && task.hasError('max')) {
-          <mat-error>
-            El temps màxim per a completar l'exercici no pot excedir els 5 minuts.
+            Ha de ser un nombre enter entre 0 i 1440 minuts.
           </mat-error>
         }
       </mat-form-field>

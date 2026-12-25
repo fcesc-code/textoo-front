@@ -14,14 +14,13 @@
         <mat-label>A l'activitat</mat-label>
         <mat-select
           required
-          (selectionChange)="this.emit()"
           [formControl]="display"
           aria-label="Indicar si cal mostrar la font de l'activitat"
           >
           <mat-option [value]="true">mostrar la font</mat-option>
           <mat-option [value]="false">no mostrar la font</mat-option>
         </mat-select>
-        @if (display.dirty && display.hasError('required')) {
+        @if (display.hasError('required')) {
           <mat-error>
             Has d'indicar si cal citar la font de l'activitat.
           </mat-error>
@@ -34,18 +33,17 @@
         <input
           matInput
           type="text"
-          (keyup)="this.emit()"
           [formControl]="author"
           aria-required="true"
           placeholder="El nom de l'autor/a..."
           id="fontyForm-author"
           />
-        @if (author.dirty && author.hasError('minlength')) {
+        @if (author.hasError('minlength')) {
           <mat-error>
             El nom de l'autor ha de constar d'almenys 3 caràcters.
           </mat-error>
         }
-        @if (author.dirty && author.hasError('maxlength')) {
+        @if (author.hasError('maxlength')) {
           <mat-error>
             El nom no pot excedir els 80 caràcters.
           </mat-error>
@@ -58,18 +56,17 @@
         <input
           matInput
           type="text"
-          (keyup)="this.emit()"
           [formControl]="work"
           aria-required="true"
           placeholder="El nom de l'obra..."
           id="fontForm-author"
           />
-        @if (work.dirty && work.hasError('minlength')) {
+        @if (work.hasError('minlength')) {
           <mat-error>
             El nom de l'obra ha de constar d'almenys 3 caràcters.
           </mat-error>
         }
-        @if (work.dirty && work.hasError('maxlength')) {
+        @if (work.hasError('maxlength')) {
           <mat-error>
             El nom de l'obra no pot excedir els 150 caràcters.
           </mat-error>
@@ -82,13 +79,12 @@
         <input
           matInput
           type="text"
-          (keyup)="this.emit()"
           [formControl]="year"
           aria-required="true"
           placeholder="1984"
           id="fontForm-author"
           />
-        @if (year.dirty && year.hasError('pattern')) {
+        @if (year.hasError('pattern')) {
           <mat-error>
             L'any ha de ser un nombre enter.
           </mat-error>
@@ -97,22 +93,21 @@
     </div>
     <div class="w-full">
       <mat-form-field style="width: 100%">
-        <mat-label>Referècnia</mat-label>
+        <mat-label>Referència</mat-label>
         <input
           matInput
           type="text"
-          (keyup)="this.emit()"
           [formControl]="reference"
           aria-required="true"
           placeholder="Una referència de l'obra..."
           id="fontForm-author"
           />
-        @if (reference.dirty && reference.hasError('minlength')) {
+        @if (reference.hasError('minlength')) {
           <mat-error>
             El nom de la referència ha de constar d'almenys 5 caràcters.
           </mat-error>
         }
-        @if (reference.dirty && reference.hasError('maxlength')) {
+        @if (reference.hasError('maxlength')) {
           <mat-error>
             El nom de la referència no pot excedir els 150 caràcters.
           </mat-error>

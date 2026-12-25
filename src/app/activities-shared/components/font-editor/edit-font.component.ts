@@ -63,6 +63,7 @@ export class EditFontComponent implements OnInit {
 
   ngOnInit(): void {
     this.setFormValues();
+    this.fontForm.valueChanges.subscribe(() => this.emit());
   }
 
   setFormValues() {
@@ -79,6 +80,7 @@ export class EditFontComponent implements OnInit {
   }
 
   emit() {
-    this.fontResponse.emit(this.fontForm.value);
+    const { year, ...font } = this.fontForm.value;
+    this.fontResponse.emit({ ...font, year: Number(year) });
   }
 }

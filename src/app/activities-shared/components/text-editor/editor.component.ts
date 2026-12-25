@@ -1,5 +1,20 @@
-import { ChangeDetectionStrategy, Component, Input, Output, EventEmitter } from '@angular/core';
-import { EditorChangeContent, EditorChangeSelection } from 'ngx-quill';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  NgZone,
+  Output,
+} from '@angular/core';
+import { defer, map } from 'rxjs';
+import {
+  addMarks,
+  Mark,
+  MARK_ATTRIBUTE,
+  MarkedText,
+  markFormat,
+  readMarks,
+} from './question-marks';
 
 @Component({
   standalone: false,
@@ -27,21 +42,73 @@ export class EditorComponent {
         ['clean'],
       ],
     },
+    // Undo is only for what the person does, not for loading the text.
+    history: { userOnly: true },
   };
 
-  constructor() {
+  customModules = [
+    {
+      path: 'formats/question',
+      implementation: defer(() => import('quill')).pipe(
+        map(({ default: Quill }) => markFormat(Quill))
+      ),
+    },
+  ];
+
+  private quill: any;
+  private ids = new Set<string>();
+
+  constructor(private zone: NgZone) {
     this.focused = false;
     this.blured = false;
   }
+  /** The text and the marks at the start. Later changes are not read. */
   @Input() text = '';
-  @Output() editorResponse: EventEmitter<string> = new EventEmitter();
+  @Input() marks: Mark[] = [];
+  /** The text as the editor writes it, before any change. */
+  @Output() loaded: EventEmitter<MarkedText> = new EventEmitter();
+  @Output() editorResponse: EventEmitter<MarkedText> = new EventEmitter();
 
   created(event: any) {
-    event.clipboard.dangerouslyPasteHTML(this.text);
+    this.ids = new Set(this.marks.map(({ id }) => id));
+    event.clipboard.dangerouslyPasteHTML(addMarks(this.text, this.marks));
+    this.quill = event;
+    this.tell(this.loaded);
   }
 
-  changedEditor(event: EditorChangeContent | EditorChangeSelection) {
-    this.editorResponse.emit(event['editor']['root']['innerHTML']);
+  changed(): void {
+    // Removing a mark is another change, which arrives here again.
+    if (!this.quill || this.removeWrongMark()) return;
+    this.tell(this.editorResponse);
+  }
+
+  /** The editor works outside the zone, where the page is not refreshed. */
+  private tell(output: EventEmitter<MarkedText>): void {
+    this.zone.run(() => output.emit(readMarks(this.quill.root)));
+  }
+
+  /** For a question that is deleted. */
+  removeMark(id: string): void {
+    this.ids.delete(id);
+    this.removeWrongMark();
+  }
+
+  /** A mark can be copied, or come back with undo when it has no question. */
+  private removeWrongMark(): boolean {
+    const seen = new Set<string>();
+    for (const node of this.quill.root.querySelectorAll(
+      `[${MARK_ATTRIBUTE}]`
+    )) {
+      const id = node.getAttribute(MARK_ATTRIBUTE);
+      if (this.ids.has(id) && !seen.has(id)) {
+        seen.add(id);
+        continue;
+      }
+      const mark = this.quill.constructor.find(node);
+      this.quill.deleteText(this.quill.getIndex(mark), 1);
+      return true;
+    }
+    return false;
   }
 
   focus($event: any) {

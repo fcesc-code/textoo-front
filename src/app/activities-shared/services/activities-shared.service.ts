@@ -38,6 +38,23 @@ export class ActivitiesSharedService {
       );
   }
 
+  updateActivity(type: string, id: string, changes: object): Observable<any> {
+    return this.http
+      .put<any>(`${this.address(type)}/${id}`, changes)
+      .pipe(catchError(this.sharedService.handleError));
+  }
+
+  deleteActivity(type: string, id: string): Observable<any> {
+    return this.http
+      .delete<any>(`${this.address(type)}/${id}`)
+      .pipe(catchError(this.sharedService.handleError));
+  }
+
+  /** Each type has its own address, such as best-option-activities. */
+  private address(type: string): string {
+    return `${this.API}/${type.replace(/_/g, '-')}-activities`;
+  }
+
   /** Why an activity can not be opened. */
   openingError(failure: Failure): string {
     // The server answers 400 when the id is not even possible.
