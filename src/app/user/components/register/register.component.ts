@@ -121,6 +121,7 @@ export class RegisterComponent implements OnDestroy {
       roles: this.roles,
     });
 
+    this.subscription?.unsubscribe();
     this.subscription = this.store.select('user').subscribe({
       next: async ({ loaded, error }): Promise<void> => {
         if (loaded) {

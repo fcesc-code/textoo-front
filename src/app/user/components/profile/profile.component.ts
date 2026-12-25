@@ -15,7 +15,8 @@ import {
   SupportedLanguages,
   UserRoles,
 } from 'src/app/shared/interfaces/global.interfaces';
-import { LANGUAGES, USER_ROLES } from 'src/app/shared/constants/globals';
+import { filter, take } from 'rxjs/operators';
+import { LANGUAGES } from 'src/app/shared/constants/globals';
 
 @Component({
   standalone: false,
@@ -26,14 +27,12 @@ import { LANGUAGES, USER_ROLES } from 'src/app/shared/constants/globals';
 })
 export class ProfileComponent implements OnInit, AfterContentInit {
   supportedLanguages: any[] = LANGUAGES;
-  supportedRoles: any[] = USER_ROLES.ca;
   profileUser: UserDto;
 
   avatar: FormControl;
   language: FormControl;
   alias: FormControl;
   email: FormControl;
-  roles: FormControl;
   likedActivities: string[];
   activeGroups: string[];
 
@@ -60,7 +59,6 @@ export class ProfileComponent implements OnInit, AfterContentInit {
 
     this.isValidForm = null;
 
-    this.roles = new FormControl(this.profileUser.roles, [Validators.required]);
     this.likedActivities = [];
     this.activeGroups = [];
     this.alias = new FormControl(this.profileUser.alias, [
@@ -85,7 +83,6 @@ export class ProfileComponent implements OnInit, AfterContentInit {
       email: this.email,
       language: this.language,
       avatar: this.avatar,
-      roles: this.roles,
     });
   }
   ngOnInit(): void {
@@ -102,13 +99,11 @@ export class ProfileComponent implements OnInit, AfterContentInit {
               email,
               activeGroups,
               likedActivities,
-              roles,
             } = user;
             this.avatar.setValue(avatar);
             this.alias.setValue(alias);
             this.email.setValue(email);
             this.language.setValue(preferences?.language);
-            this.roles.setValue(roles);
             this.likedActivities = likedActivities as string[];
             this.activeGroups = activeGroups as string[];
           }
@@ -138,34 +133,33 @@ export class ProfileComponent implements OnInit, AfterContentInit {
     }
 
     const { userId } = this.authService.getUser();
+    if (!userId) return;
 
-    if (userId) {
-      this.store.select('user').subscribe({
-        next: async ({ error, loaded }): Promise<void> => {
-          if (loaded) {
-            await this.sharedService.managementToast('postFeedback', loaded);
-          }
-          if (error) {
-            this.sharedService.errorLog(error.error);
-            await this.sharedService.managementToast(
-              'postFeedback',
-              loaded,
-              error.error
-            );
-          }
+    this.store.dispatch(
+      USER_ACTIONS.update({
+        userId,
+        user: {
+          alias: this.alias.value,
+          avatar: this.avatar.value,
+          email: this.email.value,
+          preferences: { language: this.language.value },
         },
-      });
-
-      if (this.profileForm.valid) {
-        const updatedUser: UserDto = new UserDto({
-          ...this.profileUser,
-          preferences: { language: this.language.value as SupportedLanguages },
-        });
-        this.store.dispatch(
-          USER_ACTIONS.update({ userId: userId, user: updatedUser })
+      })
+    );
+    this.store
+      .select('user')
+      .pipe(
+        filter(({ loading }) => !loading),
+        take(1)
+      )
+      .subscribe(({ loaded, error }) => {
+        if (error) this.sharedService.errorLog(error.error);
+        this.sharedService.managementToast(
+          'profileFeedback',
+          loaded,
+          error?.error
         );
-      }
-    }
+      });
   }
 
   compareLanguages(lang1: string, lang2: string): boolean {

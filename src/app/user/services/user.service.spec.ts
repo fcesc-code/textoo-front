@@ -73,7 +73,7 @@ describe(`User > Services > User`, () => {
       `${API.URL}/${API.userController}/${mockUserId}`
     );
     expect(req.request.method).toBe('PUT');
-    req.flush(mockUser);
+    req.flush({ message: 'User Successfully Updated', user: mockUser });
   });
 
   // TEST4: getUserById method

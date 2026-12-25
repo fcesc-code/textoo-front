@@ -57,7 +57,8 @@ export class UserEffects {
   createUser$ = createEffect(() =>
     this.actions$.pipe(
       ofType(USER_ACTIONS.create),
-      concatMap((action) => {
+      // Clicking twice must not register twice.
+      exhaustMap((action) => {
         return this.userService.register(action.user).pipe(
           map((user: NewUserDto) =>
             USER_ACTIONS.createSuccess({

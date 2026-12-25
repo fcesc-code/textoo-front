@@ -130,4 +130,18 @@ describe('user > components > register > registerComponent', () => {
       newState.user.error.error
     );
   });
+
+  it(`${TITLE} 4 > the button should send the form only once`, () => {
+    component.alias.setValue(MOCK_USER.alias);
+    component.avatar.setValue(MOCK_USER.avatar);
+    component.email.setValue(MOCK_USER.email);
+    component.password.setValue(MOCK_USER.password);
+    component.passwordConfirmation.setValue(MOCK_USER.password);
+    fixture.detectChanges();
+    const register = spyOn(component, 'register');
+
+    fixture.nativeElement.querySelector('button[type="submit"]').click();
+
+    expect(register).toHaveBeenCalledTimes(1);
+  });
 });

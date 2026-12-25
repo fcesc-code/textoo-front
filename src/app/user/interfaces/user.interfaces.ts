@@ -29,3 +29,9 @@ export interface UserConstructor {
 export interface ExistingUserConstructor extends UserConstructor {
   _id: string;
 }
+
+/** What people can change in their profile. */
+export type UserChanges = Pick<
+  UserConstructor,
+  'alias' | 'avatar' | 'email' | 'preferences'
+>;
