@@ -287,3 +287,7 @@ pids
 .firebase/
 *-debug.log
 .runtimeconfig.json
+
+# The images of the site are part of it
+!src/assets/
+!src/assets/**
