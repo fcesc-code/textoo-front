@@ -6,9 +6,6 @@
       "src/*": [
         "./src/*"
       ],
-      "keys/*": [
-        "./keys/*"
-      ],
       "mockdata/*": [
         "./mockdata/*"
       ]

@@ -1,6 +1,6 @@
-import { KEYS_FIREBASE_PROD } from 'keys/firebase_prod.key';
+import { FIREBASE_CONFIG } from './firebase.config';
 
 export const environment = {
-  firebase: KEYS_FIREBASE_PROD,
+  firebase: FIREBASE_CONFIG,
   production: true,
 };

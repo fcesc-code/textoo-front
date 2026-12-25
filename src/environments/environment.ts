@@ -1,10 +1,10 @@
-import { KEYS_FIREBASE_DEV } from 'keys/firebase_dev.key';
+import { FIREBASE_CONFIG } from './firebase.config';
 // This file can be replaced during build by using the `fileReplacements` array.
 // `ng build` replaces `environment.ts` with `environment.prod.ts`.
 // The list of file replacements can be found in `angular.json`.
 
 export const environment = {
-  firebase: KEYS_FIREBASE_DEV,
+  firebase: FIREBASE_CONFIG,
   production: false,
 };
 
