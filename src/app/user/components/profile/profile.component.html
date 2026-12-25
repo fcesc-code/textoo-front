@@ -97,30 +97,6 @@
             </mat-error>
           }
         </mat-form-field>
-        <mat-form-field class="mx-4" appearance="fill">
-          <mat-label>Vull...</mat-label>
-          <mat-select
-            multiple
-            required
-            name="language"
-            [formControl]="roles"
-            selected-options="this.roles"
-            aria-label="What are you going to do?"
-            >
-            @for (role of this.supportedRoles; track role) {
-              <mat-option
-                [value]="role.value"
-                >{{ role.activity }}</mat-option
-                >
-              }
-            </mat-select>
-            @if (roles.dirty && roles.hasError('required')) {
-              <mat-error>
-                Cal que seleccionis un rol principal. No pateixis, podràs canviar-lo
-                posteriorment si no estàs segur.
-              </mat-error>
-            }
-          </mat-form-field>
         </section>
         <section>
           <mat-form-field class="mx-4" appearance="fill">

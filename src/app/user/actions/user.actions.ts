@@ -1,5 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { NewUserDto, UserDto } from '../models/user.dto';
+import { UserChanges } from '../interfaces/user.interfaces';
 
 const PREFIX = '[USER]';
 
@@ -34,7 +35,7 @@ export const USER_ACTIONS = {
   ),
   update: createAction(
     USER_ACTIONS_TITLES.update,
-    props<{ userId: string; user: UserDto }>()
+    props<{ userId: string; user: UserChanges }>()
   ),
   updateSuccess: createAction(
     USER_ACTIONS_TITLES.updateSuccess,

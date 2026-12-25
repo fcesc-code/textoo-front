@@ -4,7 +4,12 @@ import {
   provideHttpClient,
   withInterceptorsFromDi,
 } from '@angular/common/http';
-import { NgModule, provideZoneChangeDetection } from '@angular/core';
+import {
+  inject,
+  NgModule,
+  provideAppInitializer,
+  provideZoneChangeDetection,
+} from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { ReactiveFormsModule } from '@angular/forms';
 import { AppRoutingModule } from './app-routing.module';
@@ -35,6 +40,7 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatIconModule } from '@angular/material/icon';
 /* global services */
 import { AuthInterceptorService } from 'src/app/auth/services/auth-interceptor.service';
+import { UpdateService } from 'src/app/shared/services/update.service';
 /* globals and indexes */
 
 @NgModule({
@@ -65,6 +71,7 @@ import { AuthInterceptorService } from 'src/app/auth/services/auth-interceptor.s
   ],
   providers: [
     provideZoneChangeDetection(),
+    provideAppInitializer(() => inject(UpdateService).start()),
     provideHttpClient(withInterceptorsFromDi()),
     provideFirebaseApp(() => initializeApp(environment.firebase)),
     provideFirestore(() => getFirestore()),

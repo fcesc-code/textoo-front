@@ -15,6 +15,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { SharedService } from 'src/app/shared/services/shared.service';
 import { UserDto } from '../../models/user.dto';
+import { SupportedLanguages } from 'src/app/shared/interfaces/global.interfaces';
 
 describe('user > components > profile > profileComponent', () => {
   const TITLE = 'test';
@@ -95,7 +96,6 @@ describe('user > components > profile > profileComponent', () => {
     expect(component.alias.value).toEqual(MOCK_USER.alias);
     expect(component.email.value).toEqual(MOCK_USER.email);
     expect(component.language.value).toEqual(MOCK_USER.preferences.language);
-    expect(component.roles.value).toEqual(MOCK_USER.roles);
   });
 
   it(`${TITLE} 5 > ngAfterContentInit should dispatch an action from the store and load data into form fields`, async () => {
@@ -115,7 +115,11 @@ describe('user > components > profile > profileComponent', () => {
     expect(component.profileForm.valid).toBe(true);
     component.updateUser();
     expect(spy).toHaveBeenCalled();
-    expect(spy).toHaveBeenCalledWith('postFeedback', initialState.user.loaded);
+    expect(spy).toHaveBeenCalledWith(
+      'profileFeedback',
+      initialState.user.loaded,
+      undefined
+    );
   });
 
   it(`${TITLE} 7 > updateUser should call sharedService if a error exists`, async () => {
@@ -146,7 +150,7 @@ describe('user > components > profile > profileComponent', () => {
     component.updateUser();
     expect(spy).toHaveBeenCalled();
     expect(spy).toHaveBeenCalledWith(
-      'postFeedback',
+      'profileFeedback',
       newState.user.loaded,
       newState.user.error.error
     );
@@ -163,5 +167,29 @@ describe('user > components > profile > profileComponent', () => {
     expect(component.profileForm.valid).toBe(false);
     component.updateUser();
     expect(spy).not.toHaveBeenCalled();
+  });
+
+  it(`${TITLE} 9 > updateUser should send what is in the form`, async () => {
+    spyOn(sharedService, 'managementToast');
+    authService.setUser(mockAuthToken);
+    component.ngOnInit();
+    await fixture.whenStable();
+    component.alias.setValue('another alias');
+
+    component.updateUser();
+
+    expect(store.dispatch).toHaveBeenCalledWith(
+      USER_ACTIONS.update({
+        userId: mockAuthToken.userId,
+        user: {
+          alias: 'another alias',
+          avatar: MOCK_USER.avatar,
+          email: MOCK_USER.email,
+          preferences: {
+            language: MOCK_USER.preferences.language as SupportedLanguages,
+          },
+        },
+      })
+    );
   });
 });
