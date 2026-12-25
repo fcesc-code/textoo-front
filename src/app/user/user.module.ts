@@ -5,6 +5,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { RegisterComponent } from './components/register/register.component';
 import { ProfileComponent } from './components/profile/profile.component';
 import { ChangePasswordComponent } from './components/change-password/change-password.component';
+import { DeleteAccountComponent } from './components/delete-account/delete-account.component';
 import { SharedModule } from '../shared/shared.module';
 import { UserRoutingModule } from './user-routing.module';
 /* Material */
@@ -14,7 +15,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 
 @NgModule({
-  declarations: [RegisterComponent, ProfileComponent, ChangePasswordComponent],
+  declarations: [
+    RegisterComponent,
+    ProfileComponent,
+    ChangePasswordComponent,
+    DeleteAccountComponent,
+  ],
   imports: [
     CommonModule,
     ReactiveFormsModule,

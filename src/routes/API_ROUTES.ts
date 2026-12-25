@@ -10,6 +10,7 @@ export const API_CONTROLLERS = {
   groups: 'groups',
   users: 'users',
   auth: 'auth',
+  account: 'account',
 };
 
 export const API_SYNC_ROUTES = {

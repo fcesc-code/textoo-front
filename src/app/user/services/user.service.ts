@@ -38,6 +38,15 @@ export class UserService {
       .pipe(catchError(this.sharedService.handleError));
   }
 
+  /** The activities stay, without an author. */
+  deleteAccount(currentPassword: string): Observable<unknown> {
+    return this.http
+      .post(`${API_ROUTES.production}/${API_CONTROLLERS.account}/delete`, {
+        currentPassword,
+      })
+      .pipe(catchError(this.sharedService.handleError));
+  }
+
   getAllUsers(): Observable<UserDto[]> {
     return this.http
       .get<UserDto[]>(`${this.API}/all`)
