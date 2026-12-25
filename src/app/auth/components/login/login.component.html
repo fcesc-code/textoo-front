@@ -16,6 +16,11 @@
     aria-label="login form"
     >
     <h1 class="font-bold text-xl pb-6 text-center">Connexió</h1>
+    @if (returnUrl) {
+      <p id="loginNeeded" class="pb-6 text-center" role="status">
+        Cal iniciar sessió per veure aquesta pàgina.
+      </p>
+    }
     <mat-form-field appearance="fill">
       <mat-label>Correu electrònic</mat-label>
       <input

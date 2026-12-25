@@ -3,6 +3,7 @@ import {
   HttpTestingController,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { AuthToken } from '../models/Auth.dto';
 import { AuthInterceptorService } from './auth-interceptor.service';
 import { AuthService } from 'src/app/auth/services/auth.service';
@@ -75,5 +76,51 @@ describe('auth > services > authInterceptorService', () => {
 
     httpMock.expectOne(URL).flush({});
     expect(spinnerService.get().getValue()).toBeFalse();
+  });
+
+  it(`${TITLE} 4 > should ask to log in when the session is not valid`, () => {
+    const router = TestBed.inject(Router);
+    spyOnProperty(router, 'url').and.returnValue('/activity/best_option/play/1');
+    const navigate = spyOn(router, 'navigate').and.resolveTo(true);
+    const onError = jasmine.createSpy('error');
+    authService.setUser(USER);
+
+    userService.getUSerById(USER.userId).subscribe({ error: onError });
+    httpMock
+      .expectOne(URL)
+      .flush({}, { status: 401, statusText: 'Unauthorized' });
+
+    expect(navigate).toHaveBeenCalledOnceWith(['/login'], {
+      queryParams: { returnUrl: '/activity/best_option/play/1' },
+    });
+    expect(authService.getToken()).toBe('');
+    expect(onError).not.toHaveBeenCalled();
+    expect(spinnerService.get().getValue()).toBeFalse();
+  });
+
+  it(`${TITLE} 5 > should tell the login form that the password is wrong`, () => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigate');
+    const onError = jasmine.createSpy('error');
+
+    authService.login({ email: 'a@b.test', password: 'wrong' }).subscribe({
+      error: onError,
+    });
+    httpMock
+      .expectOne(`${API_ROUTES.production}/${API_CONTROLLERS.auth}/`)
+      .flush({}, { status: 401, statusText: 'Unauthorized' });
+
+    expect(onError).toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it(`${TITLE} 6 > should pass on any other error`, () => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigate');
+    const onError = jasmine.createSpy('error');
+
+    userService.getUSerById(USER.userId).subscribe({ error: onError });
+    httpMock.expectOne(URL).flush({}, { status: 500, statusText: 'Error' });
+
+    expect(onError).toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
   });
 });

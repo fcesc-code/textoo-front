@@ -1,11 +1,11 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy } from '@angular/core';
 import {
   FormBuilder,
   FormControl,
   FormGroup,
   Validators,
 } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthLogin, AuthToken } from '../../models/Auth.dto';
 import { AUTH_ACTIONS } from '../../actions/auth.actions';
 import { Store } from '@ngrx/store';
@@ -22,7 +22,7 @@ import { debounceTime } from 'rxjs/operators';
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.sass'],
 })
-export class LoginComponent {
+export class LoginComponent implements OnDestroy {
   loginUser: AuthLogin;
 
   email: FormControl;
@@ -33,12 +33,16 @@ export class LoginComponent {
 
   hide: boolean;
 
+  /** The page that asked for a session, to go back to it. */
+  returnUrl: string | null;
+
   constructor(
     private formBuilder: FormBuilder,
     private sharedService: SharedService,
     private headerMenusService: HeaderMenusService,
     private authService: AuthService,
     private router: Router,
+    private route: ActivatedRoute,
     private store: Store<AppState>
   ) {
     this.loginUser = new AuthLogin('', '');
@@ -50,7 +54,7 @@ export class LoginComponent {
     this.password = new FormControl(this.loginUser.password, [
       Validators.required,
       Validators.minLength(8),
-      Validators.maxLength(16),
+      Validators.maxLength(24),
     ]);
 
     this.loginForm = this.formBuilder.group({
@@ -59,12 +63,18 @@ export class LoginComponent {
     });
 
     this.hide = true;
+    this.returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+  }
+
+  ngOnDestroy(): void {
+    this.subscription?.unsubscribe();
   }
 
   login(): void {
     this.hide = true;
     this.loginUser = new AuthLogin(this.email.value, this.password.value);
 
+    this.subscription?.unsubscribe();
     this.subscription = this.store
       .select('auth')
       .pipe(debounceTime(333))
@@ -78,7 +88,7 @@ export class LoginComponent {
             } as AuthToken);
             this.headerMenusService.authorize();
             await this.sharedService.managementToast('loginFeedback', loaded);
-            this.router.navigateByUrl('home');
+            this.router.navigateByUrl(this.returnUrl || 'home');
           }
           if (error) {
             this.headerMenusService.unauthorize();
