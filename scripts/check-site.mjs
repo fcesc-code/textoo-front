@@ -5,9 +5,14 @@
  *   node scripts/check-site.mjs dist/textoo https://textoo-fcd1f.web.app
  *
  * With an address, it checks that what is published there is this same build.
+ * A new version can take a while to be seen, so it tries for two minutes.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
+
+const PATIENCE = 120_000;
+const PAUSE = 5_000;
 
 const [dir, url] = process.argv.slice(2);
 const problems = [];
@@ -23,20 +28,38 @@ for (const image of images) {
   if (!existsSync(join(dir, image))) problems.push(`Missing: ${image}`);
 }
 
-if (url) {
+async function problemsPublished() {
+  const found = [];
   const get = (path) =>
     fetch(`${url}/${path}`, { signal: AbortSignal.timeout(20_000) });
   // The query avoids an old copy of the page.
   const page = await (await get(`?check=${Date.now()}`)).text();
   if (page !== readFileSync(join(dir, 'index.html'), 'utf8')) {
-    problems.push('The published page is not the one of this build');
+    // Its files are not asked for: they would not be there either.
+    return ['The published page is not the one of this build'];
   }
   for (const path of [...built, ...images]) {
     const { status } = await get(path);
-    if (status !== 200) problems.push(`${status}: ${path}`);
+    if (status !== 200) found.push(`${status}: ${path}`);
   }
   const { status } = await get('chunk-missing.js');
-  if (status !== 404) problems.push(`A missing file answers ${status}`);
+  if (status !== 404) found.push(`A missing file answers ${status}`);
+  return found;
+}
+
+// What is missing in the build will not appear by waiting.
+if (url && !problems.length) {
+  const end = Date.now() + PATIENCE;
+  let found;
+  for (;;) {
+    found = await problemsPublished().catch((error) => [
+      `The site does not answer: ${error.message}`,
+    ]);
+    if (!found.length || Date.now() + PAUSE > end) break;
+    console.log(`Not yet: ${found[0]}`);
+    await wait(PAUSE);
+  }
+  problems.push(...found);
 }
 
 if (problems.length) {
