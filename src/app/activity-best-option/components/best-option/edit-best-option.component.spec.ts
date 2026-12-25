@@ -3,12 +3,16 @@ import {
   HttpClientTestingModule,
   HttpTestingController,
 } from '@angular/common/http/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { firstValueFrom, of } from 'rxjs';
 import { MOCK_ACTIVITY_BEST_OPTION } from 'mockdata/activity.mock';
+import { AuthService } from 'src/app/auth/services/auth.service';
 import { ConfirmService } from 'src/app/shared/services/confirm.service';
 import { ActivityBestOptionModule } from '../../activity-best-option.module';
-import { EditBestOptionComponent } from './edit-best-option.component';
+import {
+  askBeforeLeaving,
+  EditBestOptionComponent,
+} from './edit-best-option.component';
 
 describe('activity-best-option > EditBestOptionComponent', () => {
   const ID = MOCK_ACTIVITY_BEST_OPTION._id;
@@ -38,6 +42,9 @@ describe('activity-best-option > EditBestOptionComponent', () => {
   const open = async (activity: any) => {
     http.expectOne((request) => request.url.endsWith(ID)).flush(activity);
     if (component.openingError) return;
+    await loadText();
+  };
+  const loadText = async () => {
     const loaded = new Promise<void>((done) => {
       const textLoaded = component.textLoaded.bind(component);
       spyOn(component, 'textLoaded').and.callFake((marked) => {
@@ -179,6 +186,155 @@ describe('activity-best-option > EditBestOptionComponent', () => {
     expect(await firstValueFrom(component.canLeave())).toBeFalse();
     quill().history.undo();
     expect(await firstValueFrom(component.canLeave())).toBeTrue();
+  });
+
+  it('should add a question where the cursor is', async () => {
+    await open(ACTIVITY);
+    quill().setSelection(5, 0, 'user');
+    fixture.nativeElement.querySelector('#addQuestion').click();
+    fixture.detectChanges();
+    expect(page()).toContain('Qüestió 3 afegida');
+    component.save();
+    expect(component.saveError).toContain('la qüestió 3 té una opció sense');
+
+    const question = component.questions[2];
+    const options = [
+      { text: 'yes', correct: true, index: 1 },
+      { text: 'no', correct: false, index: 2 },
+    ];
+    component.questionResponse({
+      question: { ...question, options },
+      deleted: false,
+    });
+    const { body } = save().request;
+    expect(body.text).toBe(ACTIVITY.text);
+    expect(body.questions.map(({ id }: any) => id)).toEqual(['1', '3', '2']);
+    // One mark and three letters: the place is after "One ".
+    expect(body.questions[1]).toEqual({ id: '3', position: 7, options });
+  });
+
+  it('should put a lost question in the text again', async () => {
+    await open(ACTIVITY);
+    quill().deleteText(3, 1, 'user');
+    fixture.detectChanges();
+    quill().setSelection(0, 0, 'user');
+    fixture.nativeElement
+      .querySelector('app-edit-question-best-option app-button')
+      .click();
+    fixture.detectChanges();
+    expect(page()).not.toContain('Aquesta qüestió ja no és al text');
+    const { questions } = save().request.body;
+    expect(questions[0].position).toBe(3);
+    expect(questions[0].options).toEqual(ACTIVITY.questions[0].options);
+  });
+
+  it('should not use again the number of a deleted question', async () => {
+    await open(ACTIVITY);
+    component.addQuestion();
+    component.questionResponse({
+      question: component.questions[2],
+      deleted: true,
+    });
+    component.addQuestion();
+    expect(component.questions.map(({ id }) => id)).toEqual(['1', '2', '4']);
+  });
+
+  describe('with a new activity', () => {
+    let navigate: jasmine.Spy;
+
+    const openNew = (token: string) => {
+      spyOn(TestBed.inject(AuthService), 'getToken').and.returnValue(token);
+      TestBed.inject(ActivatedRoute).snapshot = {
+        paramMap: convertToParamMap({ id: 'new' }),
+      } as any;
+      fixture = TestBed.createComponent(EditBestOptionComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    };
+
+    beforeEach(() => {
+      navigate = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(
+        true
+      );
+    });
+
+    it('should ask to log in before writing anything', () => {
+      const login = spyOn(TestBed.inject(Router), 'navigate');
+      openNew('');
+      expect(login.calls.mostRecent().args[0]).toEqual(['/login']);
+      expect(component.activity).toBeUndefined();
+    });
+
+    it('should create it once, and then change it', async () => {
+      openNew('a token');
+      await loadText();
+      expect(page()).toContain('Nova activitat');
+      expect(component.changed).toBeFalse();
+
+      const refused = (reason: string) => {
+        component.save();
+        expect(component.saveError).toContain(reason);
+      };
+      refused('les dades principals');
+      component.commonEditor!.title.setValue('A title for it');
+      component.commonEditor!.task.setValue('Choose the right option');
+      refused('cal escriure el text base');
+      quill().insertText(0, 'One two', 'user');
+      refused('cal almenys una qüestió');
+      quill().setSelection(4, 0, 'user');
+      component.addQuestion();
+      const options = [{ text: 'a', correct: true, index: 1 }];
+      component.questionResponse({
+        question: { ...component.questions[0], options },
+        deleted: false,
+      });
+
+      component.save();
+      component.save();
+      const request = http.expectOne(({ method }) => method === 'POST');
+      expect(request.request.url).toMatch('/activities/best-option-activities$');
+      expect(request.request.body).toEqual({
+        title: 'A title for it',
+        task: 'Choose the right option',
+        language: 'ca',
+        scores: { scorePerQuestion: 1, timeToComplete: 0 },
+        font: {
+          display: false,
+          author: '',
+          year: null,
+          work: '',
+          reference: '',
+        },
+        keywords: [],
+        text: '<p>One two</p>',
+        questions: [{ id: '1', position: 7, options }],
+      });
+      // Something written while it is being created.
+      quill().insertText(0, 'Zero ', 'user');
+      request.flush({ activity: { _id: ID } });
+      const address = `/activity/best_option/edit/${ID}`;
+      expect(navigate).toHaveBeenCalledWith(address, { replaceUrl: true });
+      expect(component.changed).toBeTrue();
+
+      // Its own address is not leaving, any other is.
+      const ask = spyOn(TestBed.inject(ConfirmService), 'ask').and.returnValue(
+        of(false)
+      );
+      const leave = (url: string) =>
+        askBeforeLeaving(component, {} as any, {} as any, { url } as any);
+      expect(await firstValueFrom(leave(address) as any)).toBeTrue();
+      expect(ask).not.toHaveBeenCalled();
+      expect(await firstValueFrom(leave('/home') as any)).toBeFalse();
+
+      expect(save().request.url).toMatch(`/best-option-activities/${ID}$`);
+    });
+
+    it('should keep what is written while the text editor loads', async () => {
+      openNew('a token');
+      component.commonEditor!.title.setValue('A title for it');
+      await loadText();
+      expect(component.changed).toBeTrue();
+    });
   });
 
   it('should not open an activity of another type', async () => {

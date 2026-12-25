@@ -3,7 +3,7 @@
 } @else {
 <article>
   <h2 class="font-bold text-xl py-3 text-center">
-    Editor de l'activitat
+    {{ activity && !activity._id ? 'Nova activitat' : "Editor de l'activitat" }}
   </h2>
   <section
     class="mb-6 border-2 border-slate-100 rounded-lg px-6 pt-6 bg-white drop-shadow-lg hover:drop-shadow-xl hover:shadow-emerald-300 hover:border-emerald-300 lg:max-w-screen-lg mx-auto"
@@ -54,6 +54,20 @@
         (loaded)="textLoaded($event)"
         (editorResponse)="textResponse($event)"
       ></app-editor>
+      <p class="py-4 text-center">
+        Posa el cursor al lloc del text on ha d'anar la resposta i afegeix-hi
+        una qüestió.
+      </p>
+      <app-button
+        id="addQuestion"
+        (click)="addQuestion()"
+        text="afegir qüestió"
+      ></app-button>
+      <p class="pt-4 text-center text-emerald-900" role="status">
+        @if (added && isInText(added)) {
+          Qüestió {{ added }} afegida. Escriu-ne les opcions a sota.
+        }
+      </p>
     }
   </section>
   <section
@@ -71,7 +85,10 @@
             [question]="question"
             [inText]="isInText(question.id)"
             (questionResponse)="questionResponse($event)"
+            (markAsked)="putInText($event)"
           ></app-edit-question-best-option>
+        } @empty {
+          <p class="pb-6">Encara no hi ha cap qüestió.</p>
         }
       </div>
     }
@@ -95,6 +112,11 @@
       [disabled]="this.saving"
       [text]="this.saving ? 'desant...' : 'guardar'"
     ></app-button>
+    @if (activity && !activity._id) {
+      <p class="pt-4 text-center">
+        Quan la desis, sortirà a la pàgina d'inici i tothom la podrà veure.
+      </p>
+    }
     <p class="pt-4 text-center text-red-700" role="alert">{{ saveError }}</p>
     <p class="text-center text-emerald-900" role="status">
       @if (saved) {

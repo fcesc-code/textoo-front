@@ -133,7 +133,7 @@ export interface Score {
 export interface Font {
   display: boolean;
   author: string;
-  year: number;
+  year: number | null;
   work: string;
   reference: string;
 }

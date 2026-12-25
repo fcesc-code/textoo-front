@@ -6,7 +6,7 @@ import {
   OnInit,
   ViewChild,
 } from '@angular/core';
-import { ActivatedRoute, CanDeactivateFn } from '@angular/router';
+import { ActivatedRoute, CanDeactivateFn, Router } from '@angular/router';
 import { finalize, Observable, of, Subscription } from 'rxjs';
 import {
   Question_ActivityBestOption,
@@ -16,14 +16,31 @@ import {
   ActivityType,
   CommonData,
   Font,
+  SupportedLanguages,
 } from 'src/app/activities-shared/models/Activity.dto';
 import { ActivitiesSharedService } from 'src/app/activities-shared/services/activities-shared.service';
 import { EditCommonComponent } from 'src/app/activities-shared/components/edit-common/edit-common.component';
 import { EditFontComponent } from 'src/app/activities-shared/components/font-editor/edit-font.component';
 import { EditorComponent } from 'src/app/activities-shared/components/text-editor/editor.component';
 import { MarkedText } from 'src/app/activities-shared/components/text-editor/question-marks';
+import { AuthService } from 'src/app/auth/services/auth.service';
 import { ConfirmService } from 'src/app/shared/services/confirm.service';
 import { SharedService } from 'src/app/shared/services/shared.service';
+
+/** The address of the editor has this instead of an id. */
+const NEW = 'new';
+
+const newActivity = () => ({
+  type: ActivityType.BEST_OPTION,
+  title: '',
+  task: '',
+  language: SupportedLanguages.CA,
+  scores: { scorePerQuestion: 1, timeToComplete: 0 },
+  font: { display: false, author: '', year: null, work: '', reference: '' },
+  keywords: [],
+  text: '',
+  questions: [],
+});
 
 @Component({
   standalone: false,
@@ -37,7 +54,7 @@ export class EditBestOptionComponent implements OnInit, OnDestroy {
   @ViewChild(EditFontComponent) fontEditor?: EditFontComponent;
   @ViewChild(EditorComponent) textEditor?: EditorComponent;
 
-  /** As it was opened. The changes are in the fields below. */
+  /** As it was opened, without an id until it is created. The changes are in the fields below. */
   activity?: any;
   common!: CommonData;
   font!: Font;
@@ -51,18 +68,30 @@ export class EditBestOptionComponent implements OnInit, OnDestroy {
   saving = false;
   changed = false;
 
+  /** The last question added, to say where its options are. */
+  added = '';
+
   private lastSaved = '';
+  /** Numbers are not used again: undo can bring back an old mark. */
+  private lastNumber = 0;
+  private address = '';
   private subscription$?: Subscription;
 
   constructor(
     private activitiesSharedService: ActivitiesSharedService,
     private activatedRoute: ActivatedRoute,
     private confirmService: ConfirmService,
-    private sharedService: SharedService
+    private sharedService: SharedService,
+    private authService: AuthService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
     const id = this.activatedRoute.snapshot.paramMap.get('id') || '';
+    if (id === NEW) {
+      this.openNew();
+      return;
+    }
     this.subscription$ = this.activitiesSharedService
       .getActivityById(id)
       .subscribe({
@@ -75,6 +104,17 @@ export class EditBestOptionComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.subscription$?.unsubscribe();
+  }
+
+  private openNew(): void {
+    // The server is not asked until saving, when it would be too late.
+    if (!this.authService.getToken()) {
+      this.router.navigate(['/login'], {
+        queryParams: { returnUrl: this.router.url },
+      });
+      return;
+    }
+    this.open(newActivity());
   }
 
   private open(activity: any): void {
@@ -90,6 +130,10 @@ export class EditBestOptionComponent implements OnInit, OnDestroy {
     this.questions = [...(activity.questions || [])].sort(
       (a, b) => a.position - b.position
     );
+    this.lastNumber = Math.max(
+      0,
+      ...this.questions.map(({ id }) => parseInt(id, 10) || 0)
+    );
     this.marked = { text: activity.text, marks: this.questions };
     this.lastSaved = this.content();
     this.activity = activity;
@@ -98,7 +142,8 @@ export class EditBestOptionComponent implements OnInit, OnDestroy {
   /** The editor writes the same text in its own way: that is not a change. */
   textLoaded(marked: MarkedText): void {
     this.marked = marked;
-    this.lastSaved = this.content();
+    // The editor can take a while, and something can be written meanwhile.
+    if (!this.changed) this.lastSaved = this.content();
   }
 
   textResponse(marked: MarkedText): void {
@@ -133,6 +178,27 @@ export class EditBestOptionComponent implements OnInit, OnDestroy {
     this.update();
   }
 
+  addQuestion(): void {
+    const id = String(++this.lastNumber);
+    this.questions = [
+      ...this.questions,
+      {
+        id,
+        position: 0,
+        options: [
+          { index: 1, text: '', correct: true },
+          { index: 2, text: '', correct: false },
+        ],
+      },
+    ];
+    this.textEditor?.addMark(id);
+    this.added = id;
+  }
+
+  putInText(id: string): void {
+    this.textEditor?.addMark(id);
+  }
+
   isInText(id: string): boolean {
     return this.marked.marks.some((mark) => mark.id === id);
   }
@@ -147,12 +213,17 @@ export class EditBestOptionComponent implements OnInit, OnDestroy {
     this.saving = true;
     // Without an answer there is no session: the login page is asked for.
     this.saveError = "La sessió s'ha acabat i els canvis no s'han desat.";
-    this.activitiesSharedService
-      .updateActivity(this.activity.type, this.activity._id, JSON.parse(sent))
+    const { type, _id } = this.activity;
+    const request = _id
+      ? this.activitiesSharedService.updateActivity(type, _id, JSON.parse(sent))
+      : this.activitiesSharedService.createActivity(type, JSON.parse(sent));
+    request
       .pipe(finalize(() => (this.saving = false)))
       .subscribe({
-        next: () => {
+        next: (response) => {
+          if (!_id) this.created(response.activity._id);
           this.saveError = '';
+          this.added = '';
           this.lastSaved = sent;
           this.changed = this.content() !== sent;
           this.saved = !this.changed;
@@ -163,8 +234,16 @@ export class EditBestOptionComponent implements OnInit, OnDestroy {
       });
   }
 
-  canLeave(): Observable<boolean> {
-    if (!this.changed) return of(true);
+  /** From now on it is changed, also after loading the page again. */
+  private created(id: string): void {
+    this.activity = { ...this.activity, _id: id };
+    this.address = `/activity/${this.activity.type}/edit/${id}`;
+    // The route is the same, so this editor stays open.
+    this.router.navigateByUrl(this.address, { replaceUrl: true });
+  }
+
+  canLeave(next = ''): Observable<boolean> {
+    if (!this.changed || (next && next === this.address)) return of(true);
     return this.confirmService.ask({
       title: 'Vols sortir sense desar?',
       text: "Has fet canvis en aquesta activitat i es perdran.",
@@ -215,6 +294,11 @@ export class EditBestOptionComponent implements OnInit, OnDestroy {
     });
   }
 
+  private hasWords(): boolean {
+    const page = new DOMParser().parseFromString(this.marked.text, 'text/html');
+    return !!page.body.textContent?.trim();
+  }
+
   /** Why it can not be saved, or an empty text. */
   private problem(): string {
     for (const [form, name] of [
@@ -226,6 +310,7 @@ export class EditBestOptionComponent implements OnInit, OnDestroy {
         return `No s'ha desat: hi ha algun camp per corregir a ${name}.`;
       }
     }
+    if (!this.hasWords()) return "No s'ha desat: cal escriure el text base.";
     if (!this.questions.length) {
       return "No s'ha desat: cal almenys una qüestió.";
     }
@@ -244,5 +329,8 @@ export class EditBestOptionComponent implements OnInit, OnDestroy {
 }
 
 export const askBeforeLeaving: CanDeactivateFn<EditBestOptionComponent> = (
-  component
-) => component.canLeave();
+  component,
+  _route,
+  _state,
+  next
+) => component.canLeave(next?.url);

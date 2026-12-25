@@ -28,6 +28,8 @@ export class EditQuestionBestOptionComponent {
   @Input() inText = true;
   @Output() questionResponse: EventEmitter<QuestionResponse> =
     new EventEmitter();
+  /** To put its mark in the text again. */
+  @Output() markAsked: EventEmitter<string> = new EventEmitter();
 
   get valid(): boolean {
     return this.question.options.some(({ correct }) => correct);

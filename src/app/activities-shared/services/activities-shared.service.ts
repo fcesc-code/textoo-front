@@ -38,6 +38,12 @@ export class ActivitiesSharedService {
       );
   }
 
+  createActivity(type: string, activity: object): Observable<any> {
+    return this.http
+      .post<any>(this.address(type), activity)
+      .pipe(catchError(this.sharedService.handleError));
+  }
+
   updateActivity(type: string, id: string, changes: object): Observable<any> {
     return this.http
       .put<any>(`${this.address(type)}/${id}`, changes)
