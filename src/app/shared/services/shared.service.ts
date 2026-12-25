@@ -60,6 +60,12 @@ export class SharedService {
     if (/alias already exists/i.test(message)) {
       return 'Aquest àlies ja el fa servir una altra persona.';
     }
+    if (/current password is not correct/i.test(message)) {
+      return 'La clau actual no és correcta.';
+    }
+    if (/new password is the current one/i.test(message)) {
+      return "La clau nova és la mateixa que l'actual.";
+    }
     return (
       BY_STATUS[status] ||
       "Alguna cosa ha fallat. Torna-ho a provar d'aquí a una estona."

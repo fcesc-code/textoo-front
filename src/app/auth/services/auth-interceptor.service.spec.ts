@@ -113,6 +113,17 @@ describe('auth > services > authInterceptorService', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
+  it('should ask to log in when the session ends before changing the password', () => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(
+      true
+    );
+    authService.changePassword('one', 'two').subscribe();
+    httpMock
+      .expectOne(`${API_ROUTES.production}/${API_CONTROLLERS.auth}/password`)
+      .flush({}, { status: 401, statusText: 'Unauthorized' });
+    expect(navigate).toHaveBeenCalled();
+  });
+
   it(`${TITLE} 6 > should pass on any other error`, () => {
     const navigate = spyOn(TestBed.inject(Router), 'navigate');
     const onError = jasmine.createSpy('error');

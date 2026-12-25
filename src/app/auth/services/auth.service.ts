@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AuthLogin, AuthToken } from '../models/Auth.dto';
 import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, tap } from 'rxjs/operators';
 import { SharedService } from 'src/app/shared/services/shared.service';
 import { LocalStorageService } from 'src/app/shared/services/local-storage.service';
 import { API_ROUTES, API_CONTROLLERS } from 'src/routes/API_ROUTES';
@@ -25,6 +25,19 @@ export class AuthService {
     return this.http
       .post<AuthToken>(this.API, auth)
       .pipe(catchError(this.sharedService.handleError));
+  }
+
+  /** Closes the other sessions. This one goes on with a new token. */
+  changePassword(
+    currentPassword: string,
+    password: string
+  ): Observable<AuthToken> {
+    return this.http
+      .put<AuthToken>(`${this.API}password`, { currentPassword, password })
+      .pipe(
+        tap((session) => this.setUser(session)),
+        catchError(this.sharedService.handleError)
+      );
   }
 
   getLocalStorageToken(): Observable<AuthToken> {
