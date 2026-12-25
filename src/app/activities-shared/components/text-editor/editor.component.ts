@@ -6,13 +6,12 @@ import {
   NgZone,
   Output,
 } from '@angular/core';
-import { defer, map } from 'rxjs';
 import {
+  addMarkFormat,
   addMarks,
   Mark,
   MARK_ATTRIBUTE,
   MarkedText,
-  markFormat,
   readMarks,
 } from './question-marks';
 
@@ -46,14 +45,8 @@ export class EditorComponent {
     history: { userOnly: true },
   };
 
-  customModules = [
-    {
-      path: 'formats/question',
-      implementation: defer(() => import('quill')).pipe(
-        map(({ default: Quill }) => markFormat(Quill))
-      ),
-    },
-  ];
+  /** Every editor waits for the marks, also while another one loads them. */
+  beforeRender = () => import('quill').then(addMarkFormat);
 
   private quill: any;
   private ids = new Set<string>();
