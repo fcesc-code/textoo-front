@@ -56,7 +56,10 @@ export class EditCommonComponent implements OnInit {
       Validators.max(10),
       Validators.pattern(/^\d*$/),
     ]);
-    this.timeToComplete = new FormControl(0, [Validators.pattern(/^\d*$/)]);
+    this.timeToComplete = new FormControl(0, [
+      Validators.max(1440),
+      Validators.pattern(/^\d*$/),
+    ]);
 
     this.commonForm = this.formBuilder.group({
       title: this.title,
@@ -72,6 +75,7 @@ export class EditCommonComponent implements OnInit {
 
   ngOnInit(): void {
     this.setFormValues();
+    this.commonForm.valueChanges.subscribe(() => this.emit());
   }
 
   setFormValues() {

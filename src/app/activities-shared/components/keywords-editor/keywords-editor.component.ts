@@ -38,7 +38,7 @@ export class KeywordsEditorComponent {
   addKeyword() {
     if (this.newKeyword.valid && this.newKeyword.dirty) {
       if (!this.keywords.includes(this.newKeyword.value)) {
-        this.keywords.push(this.newKeyword.value);
+        this.keywords = [...this.keywords, this.newKeyword.value];
       }
       this.newKeyword.reset();
     }

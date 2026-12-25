@@ -17,6 +17,7 @@ import {
 } from 'mockdata/activity.mock';
 import { GetLanguagePipe } from '../../pipes/get-language-name.pipe';
 import { of, throwError } from 'rxjs';
+import { ConfirmService } from 'src/app/shared/services/confirm.service';
 describe('activities-global > components > dashboard > dashboardComponent', () => {
   const TITLE = 'test';
   let component: DashboardComponent;
@@ -189,5 +190,47 @@ describe('activities-global > components > dashboard > dashboardComponent', () =
 
     const edit = fixture.nativeElement.querySelectorAll('[title=edita]');
     expect(edit.length).toBe(1);
+  });
+
+  describe('delete', () => {
+    const remove = (sure: boolean) => {
+      spyOn(TestBed.inject(ConfirmService), 'ask').and.returnValue(of(sure));
+      component.activities$ = [
+        MOCK_ACTIVITY_BEST_OPTION,
+        MOCK_ACTIVITY_SELECT_TEXT,
+      ];
+      component.filteredActivities = component.activities$;
+      fixture.detectChanges();
+      fixture.nativeElement.querySelectorAll('[title=esborra]')[1].click();
+      return TestBed.inject(HttpTestingController);
+    };
+    const titles = () => fixture.nativeElement.querySelectorAll('h3').length;
+    const { _id } = MOCK_ACTIVITY_SELECT_TEXT;
+
+    it(`${TITLE} 11 > should delete only when the person is sure`, () => {
+      remove(false).expectNone(({ method }) => method === 'DELETE');
+      expect(titles()).toBe(2);
+    });
+
+    it(`${TITLE} 12 > should take the deleted activity out of the list`, () => {
+      const request = remove(true).expectOne(
+        ({ method }) => method === 'DELETE'
+      );
+      expect(request.request.url).toMatch(`/select-text-activities/${_id}$`);
+      request.flush({});
+      fixture.detectChanges();
+      expect(titles()).toBe(1);
+      expect(component.activities$).toEqual([MOCK_ACTIVITY_BEST_OPTION]);
+    });
+
+    it(`${TITLE} 13 > should keep it and say why when it fails`, () => {
+      remove(true)
+        .expectOne(({ method }) => method === 'DELETE')
+        .flush(null, { status: 403, statusText: 'Forbidden' });
+      fixture.detectChanges();
+      expect(titles()).toBe(2);
+      const alert = fixture.nativeElement.querySelector('[role=alert]');
+      expect(alert.textContent).toContain('No tens permís');
+    });
   });
 });

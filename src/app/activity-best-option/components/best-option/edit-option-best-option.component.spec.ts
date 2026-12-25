@@ -14,22 +14,15 @@ describe('activity-best-option > EditOptionBestOptionComponent', () => {
   it('should send the changes with the index of the option', () => {
     const emit = spyOn(component.optionResponse, 'emit');
     component.correct.setValue(true);
-    component.optionForm.markAsDirty();
-    component.updatedValue();
     const option = { index: 2, text: 'an option', correct: true };
-    expect(emit).toHaveBeenCalledOnceWith({ option, UIextraTime: false });
-    component.updatedText();
-    expect(emit).toHaveBeenCalledWith({ option, UIextraTime: true });
+    expect(emit).toHaveBeenCalledOnceWith(option);
   });
 
-  it('should not send options without changes or without text', () => {
+  it('should also send that the text is empty', () => {
     const emit = spyOn(component.optionResponse, 'emit');
-    component.updatedText();
-    component.text.setValue('');
-    component.optionForm.markAsDirty();
-    component.updatedText();
-    component.updatedValue();
-    expect(emit).not.toHaveBeenCalled();
+    component.text.setValue(' ');
+    const option = { index: 2, text: '', correct: false };
+    expect(emit).toHaveBeenCalledOnceWith(option);
   });
 
   it('should tell which option is removed', () => {

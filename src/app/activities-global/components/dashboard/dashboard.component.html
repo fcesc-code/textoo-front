@@ -5,6 +5,9 @@
   @if (loadError) {
     <p class="py-6 px-4 text-center" role="alert">{{ loadError }}</p>
   }
+  @if (deleteError) {
+    <p class="py-6 px-4 text-center" role="alert">{{ deleteError }}</p>
+  }
   <section class="w-[90%] sm:w-[85%] md:w-[75%] lg:w-screen-md">
     <nav>
       <ul class="w-full">
@@ -55,11 +58,15 @@
                     >edit</mat-icon
                     >
                   }
-                    <mat-icon
-                      class="leading-12 align-middle ml-3 hover:text-red-600"
+                    <button
+                      type="button"
+                      class="ml-3 align-middle hover:text-red-600"
                       title="esborra"
-                      >delete</mat-icon
+                      [attr.aria-label]="'esborra ' + activity.title"
+                      (click)="removeActivity(activity)"
                       >
+                      <mat-icon class="leading-12 align-middle">delete</mat-icon>
+                    </button>
                     </div>
                     <p>creada: {{ activity.timestamps.created | date: "d.M.y" }}</p>
                     <p>

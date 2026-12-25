@@ -1,19 +1,29 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
-import { ActivitiesSharedService } from 'src/app/activities-shared/services/activities-shared.service';
 import {
-  ActivityBestOption,
+  ChangeDetectionStrategy,
+  Component,
+  HostListener,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+} from '@angular/core';
+import { ActivatedRoute, CanDeactivateFn } from '@angular/router';
+import { finalize, Observable, of, Subscription } from 'rxjs';
+import {
   Question_ActivityBestOption,
   QuestionResponse,
 } from '../../../activity-best-option/models/ActivityBestOption.dto';
 import {
+  ActivityType,
   CommonData,
   Font,
-  Timestamps,
 } from 'src/app/activities-shared/models/Activity.dto';
-import { debounce, Subject, Subscription, timer } from 'rxjs';
-import { ActivatedRoute } from '@angular/router';
-import { CustomArrayMethods } from 'src/app/shared/utils/arrays';
-import { LANGUAGES } from 'src/app/shared/constants/globals';
+import { ActivitiesSharedService } from 'src/app/activities-shared/services/activities-shared.service';
+import { EditCommonComponent } from 'src/app/activities-shared/components/edit-common/edit-common.component';
+import { EditFontComponent } from 'src/app/activities-shared/components/font-editor/edit-font.component';
+import { EditorComponent } from 'src/app/activities-shared/components/text-editor/editor.component';
+import { MarkedText } from 'src/app/activities-shared/components/text-editor/question-marks';
+import { ConfirmService } from 'src/app/shared/services/confirm.service';
+import { SharedService } from 'src/app/shared/services/shared.service';
 
 @Component({
   standalone: false,
@@ -23,215 +33,216 @@ import { LANGUAGES } from 'src/app/shared/constants/globals';
   styleUrls: ['./edit-best-option.component.sass'],
 })
 export class EditBestOptionComponent implements OnInit, OnDestroy {
-  responseTime = 750;
+  @ViewChild(EditCommonComponent) commonEditor?: EditCommonComponent;
+  @ViewChild(EditFontComponent) fontEditor?: EditFontComponent;
+  @ViewChild(EditorComponent) textEditor?: EditorComponent;
 
-  UIQuestionSubject: Subject<QuestionResponse>;
-  UIQuestionSubscription$: Subscription;
-  UIFontSubject: Subject<Font>;
-  UIFontSubscription$: Subscription;
-  UICommonSubject: Subject<CommonData>;
-  UICommonSubscription$: Subscription;
-  UIKeywordsSubject: Subject<string[]>;
-  UIKeywordsSubscription$: Subscription;
-  UITextSubject: Subject<string>;
-  UITextSubscription$: Subscription;
-
-  activity$!: Subscription;
-  activity!: ActivityBestOption;
-
-  questions: Question_ActivityBestOption[];
-
-  supportedLanguages: any[] = LANGUAGES;
-  keywords: string[];
-
-  isNewActivity: boolean;
+  /** As it was opened. The changes are in the fields below. */
+  activity?: any;
+  common!: CommonData;
+  font!: Font;
+  keywords: string[] = [];
+  questions: Question_ActivityBestOption[] = [];
+  marked: MarkedText = { text: '', marks: [] };
 
   openingError = '';
+  saveError = '';
+  saved = false;
+  saving = false;
+  changed = false;
+
+  private lastSaved = '';
+  private subscription$?: Subscription;
 
   constructor(
     private activitiesSharedService: ActivitiesSharedService,
-    private activatedRoute: ActivatedRoute
-  ) {
-    this.questions = [];
-    this.keywords = [];
-    this.isNewActivity = false;
-
-    this.UIQuestionSubject = new Subject<QuestionResponse>();
-    this.UIQuestionSubscription$ = this.UIQuestionSubject.pipe().subscribe({
-      next: (questionResponse) => {
-        const updatedQuestion = questionResponse.question;
-        if (questionResponse.deleted) {
-          this.questionRemoved(updatedQuestion.id);
-          this.activity.text = this.removeSpeciticPlaceHolder(
-            this.activity.text,
-            updatedQuestion.id
-          );
-        } else {
-          this.updateQuestionsArray(updatedQuestion);
-        }
-      },
-    });
-
-    this.UITextSubject = new Subject<string>();
-    this.UITextSubscription$ = this.UITextSubject.pipe(
-      debounce(() => timer(this.responseTime))
-    ).subscribe({
-      next: (updatedText) => {
-        this.activity.text = updatedText;
-      },
-    });
-
-    this.UIFontSubject = new Subject<Font>();
-    this.UIFontSubscription$ = this.UIFontSubject.pipe(
-      debounce(() => timer(this.responseTime))
-    ).subscribe({
-      next: (updatedFont) => {
-        this.activity.font = updatedFont;
-      },
-    });
-
-    this.UICommonSubject = new Subject<CommonData>();
-    this.UICommonSubscription$ = this.UICommonSubject.pipe(
-      debounce(() => timer(this.responseTime))
-    ).subscribe({
-      next: (updatedCommon) => {
-        this.activity.title = updatedCommon.title;
-        this.activity.task = updatedCommon.task;
-        this.activity.language = updatedCommon.language;
-        this.activity.scores.scorePerQuestion =
-          updatedCommon.scores.scorePerQuestion;
-        this.activity.scores.timeToComplete =
-          updatedCommon.scores.timeToComplete;
-      },
-    });
-
-    this.UIKeywordsSubject = new Subject<string[]>();
-    this.UIKeywordsSubscription$ = this.UIKeywordsSubject.pipe().subscribe({
-      next: (updatedKeywords: string[]) => {
-        this.activity.keywords = updatedKeywords;
-      },
-    });
-  }
+    private activatedRoute: ActivatedRoute,
+    private confirmService: ConfirmService,
+    private sharedService: SharedService
+  ) {}
 
   ngOnInit(): void {
-    const activityId = this.activatedRoute.snapshot.paramMap.get('id');
-
-    if (activityId) {
-      this.isNewActivity = false;
-      this.activity$ = this.activitiesSharedService
-        .getActivityById(activityId)
-        .subscribe({
-          next: (activity: ActivityBestOption) => {
-            this.activity = this.classInitializer(activity);
-            this.keywords = this.activity.keywords;
-            this.questions = CustomArrayMethods.arraySort(
-              this.activity.questions || [],
-              'position'
-            );
-          },
-          error: (error) => {
-            this.openingError =
-              this.activitiesSharedService.openingError(error);
-          },
-        });
-    } else {
-      this.isNewActivity = true;
-    }
+    const id = this.activatedRoute.snapshot.paramMap.get('id') || '';
+    this.subscription$ = this.activitiesSharedService
+      .getActivityById(id)
+      .subscribe({
+        next: (activity) => this.open(activity),
+        error: (error) => {
+          this.openingError = this.activitiesSharedService.openingError(error);
+        },
+      });
   }
 
   ngOnDestroy(): void {
-    if (this.activity$) this.activity$.unsubscribe();
-    if (this.UIQuestionSubscription$)
-      this.UIQuestionSubscription$.unsubscribe();
-    if (this.UIFontSubscription$) this.UIFontSubscription$.unsubscribe();
-    if (this.UIKeywordsSubscription$)
-      this.UIKeywordsSubscription$.unsubscribe();
-    if (this.UITextSubscription$) this.UITextSubscription$.unsubscribe();
+    this.subscription$?.unsubscribe();
   }
 
-  classInitializer(activity: any): ActivityBestOption {
-    return this.activitiesSharedService.new(activity).bestOption();
+  private open(activity: any): void {
+    // The address can have the id of an activity of another type.
+    if (activity.type !== ActivityType.BEST_OPTION) {
+      this.openingError = 'Aquesta activitat no es pot editar.';
+      return;
+    }
+    const { title, task, language, scores, font, keywords } = activity;
+    this.common = { title, task, language, scores };
+    this.font = font;
+    this.keywords = keywords || [];
+    this.questions = [...(activity.questions || [])].sort(
+      (a, b) => a.position - b.position
+    );
+    this.marked = { text: activity.text, marks: this.questions };
+    this.lastSaved = this.content();
+    this.activity = activity;
   }
 
-  editorResponse(updatedText: string): void {
-    this.UITextSubject.next(updatedText);
+  /** The editor writes the same text in its own way: that is not a change. */
+  textLoaded(marked: MarkedText): void {
+    this.marked = marked;
+    this.lastSaved = this.content();
+  }
+
+  textResponse(marked: MarkedText): void {
+    this.marked = marked;
+    this.update();
+  }
+
+  commonResponse(common: CommonData): void {
+    this.common = common;
+    this.update();
   }
 
   fontResponse(font: Font): void {
-    this.UIFontSubject.next(font);
+    this.font = font;
+    this.update();
   }
 
-  keywordsResponse(updatedKeywords: string[]): void {
-    this.UIKeywordsSubject.next(updatedKeywords);
+  keywordsResponse(keywords: string[]): void {
+    this.keywords = keywords;
+    this.update();
   }
 
-  questionResponse(questionResponse: QuestionResponse): void {
-    this.UIQuestionSubject.next(questionResponse);
-  }
-
-  commonResponse(commonResponse: CommonData): void {
-    this.UICommonSubject.next(commonResponse);
-  }
-
-  updateQuestionsArray(updatedQuestion: Question_ActivityBestOption): void {
-    const newQuestions = [...this.questions].map((question) =>
-      question.id !== updatedQuestion.id ? question : updatedQuestion
-    );
-    this.questions = newQuestions;
-  }
-
-  createOrUpdate(): void {
-    if (!this.isNewActivity) {
-      let result = this.buildActivity();
+  questionResponse({ question, deleted }: QuestionResponse): void {
+    if (deleted) {
+      this.questions = this.questions.filter(({ id }) => id !== question.id);
+      this.textEditor?.removeMark(question.id);
+    } else {
+      this.questions = this.questions.map((current) =>
+        current.id === question.id ? question : current
+      );
     }
-    if (this.isNewActivity) {
-      let result = this.buildActivity();
-    }
+    this.update();
   }
 
-  buildActivity(): ActivityBestOption {
-    const text = this.removePlaceHolders(this.activity.text);
-    const newTimestamps: Timestamps = {
-      created: this.isNewActivity
-        ? new Date()
-        : this.activity.timestamps.created,
-      modified: new Date(),
-    };
-    return this.classInitializer({
-      _id: this.activity.id,
-      title: this.activity.title,
-      task: this.activity.task,
-      language: this.activity.language,
-      scores: this.activity.scores,
-      author: this.activity.author,
-      text: text,
-      keywords: this.activity.keywords,
-      font: this.activity.font,
-      questions: this.questions,
-      timestamps: newTimestamps,
+  isInText(id: string): boolean {
+    return this.marked.marks.some((mark) => mark.id === id);
+  }
+
+  save(): void {
+    if (this.saving) return;
+    this.saved = false;
+    this.saveError = this.problem();
+    if (this.saveError) return;
+
+    const sent = this.content();
+    this.saving = true;
+    // Without an answer there is no session: the login page is asked for.
+    this.saveError = "La sessió s'ha acabat i els canvis no s'han desat.";
+    this.activitiesSharedService
+      .updateActivity(this.activity.type, this.activity._id, JSON.parse(sent))
+      .pipe(finalize(() => (this.saving = false)))
+      .subscribe({
+        next: () => {
+          this.saveError = '';
+          this.lastSaved = sent;
+          this.changed = this.content() !== sent;
+          this.saved = !this.changed;
+        },
+        error: (error) => {
+          this.saveError = this.sharedService.errorMessage(error);
+        },
+      });
+  }
+
+  canLeave(): Observable<boolean> {
+    if (!this.changed) return of(true);
+    return this.confirmService.ask({
+      title: 'Vols sortir sense desar?',
+      text: "Has fet canvis en aquesta activitat i es perdran.",
+      yes: 'Sortir sense desar',
+      no: 'Continuar editant',
     });
   }
 
-  removePlaceHolders(text: string): string {
-    const exp = new RegExp(
-      /<strong style=\"background-color: yellow;\">PREGUNTA N\. \d+<\/strong>/g
-    );
-    return text.replace(exp, '') || '';
+  @HostListener('window:beforeunload', ['$event'])
+  askBeforeClosing(event: Event): void {
+    if (this.changed) event.preventDefault();
   }
 
-  removeSpeciticPlaceHolder(text: string, id: string): string {
-    const exp = new RegExp(
-      `<strong style=\\"background-color: yellow;\\">PREGUNTA N\\. ` +
-        String(id).trim() +
-        `<\\/strong>`,
-      'g'
-    );
-    return text.replace(exp, '') || '';
+  private update(): void {
+    this.changed = this.content() !== this.lastSaved;
+    this.saved = false;
+    this.saveError = '';
   }
 
-  questionRemoved(questionId: string): void {
-    this.questions = this.questions.filter(
-      (question) => question.id !== questionId
-    );
+  /** What is sent to the server. */
+  private content(): string {
+    const place = (id: string) =>
+      this.marked.marks.findIndex((mark) => mark.id === id);
+    const { title, task, language, scores } = this.common;
+    const { display, author, year, work, reference } = this.font;
+    return JSON.stringify({
+      title,
+      task,
+      language,
+      scores: {
+        scorePerQuestion: scores.scorePerQuestion,
+        timeToComplete: scores.timeToComplete,
+      },
+      font: { display: display && !!author, author, year, work, reference },
+      keywords: this.keywords,
+      text: this.marked.text,
+      questions: [...this.questions]
+        .sort((a, b) => place(a.id) - place(b.id))
+        .map(({ id, options }) => ({
+          id,
+          position: this.marked.marks[place(id)]?.position,
+          options: options.map(({ text, correct }, index) => ({
+            text,
+            correct,
+            index: index + 1,
+          })),
+        })),
+    });
+  }
+
+  /** Why it can not be saved, or an empty text. */
+  private problem(): string {
+    for (const [form, name] of [
+      [this.commonEditor?.commonForm, 'les dades principals'],
+      [this.fontEditor?.fontForm, 'la font'],
+    ] as const) {
+      if (form?.invalid) {
+        form.markAllAsTouched();
+        return `No s'ha desat: hi ha algun camp per corregir a ${name}.`;
+      }
+    }
+    if (!this.questions.length) {
+      return "No s'ha desat: cal almenys una qüestió.";
+    }
+    for (const { id, options } of this.questions) {
+      const where = `No s'ha desat: la qüestió ${id}`;
+      if (!this.isInText(id)) return `${where} ja no és al text.`;
+      if (options.some(({ text }) => !text)) {
+        return `${where} té una opció sense text.`;
+      }
+      if (!options.some(({ correct }) => correct)) {
+        return `${where} no té cap opció certa.`;
+      }
+    }
+    return '';
   }
 }
+
+export const askBeforeLeaving: CanDeactivateFn<EditBestOptionComponent> = (
+  component
+) => component.canLeave();

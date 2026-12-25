@@ -3,7 +3,7 @@
 } @else {
 <article>
   <h2 class="font-bold text-xl py-3 text-center">
-    Editor d'activitat tipus {{ this.activity?.type }}
+    Editor de l'activitat
   </h2>
   <section
     class="mb-6 border-2 border-slate-100 rounded-lg px-6 pt-6 bg-white drop-shadow-lg hover:drop-shadow-xl hover:shadow-emerald-300 hover:border-emerald-300 lg:max-w-screen-lg mx-auto"
@@ -16,12 +16,7 @@
     @if (this.activity) {
       <div class="my-3">
         <app-edit-common
-        [common]="{
-          title: this.activity.title,
-          task: this.activity.task,
-          language: this.activity.language,
-          scores: this.activity.scores
-        }"
+          [common]="this.common"
           [questions]="this.questions.length"
           (commonResponse)="commonResponse($event)"
         ></app-edit-common>
@@ -51,11 +46,13 @@
       >
       Text base
     </h3>
-    @if (this.activity?.text) {
+    @if (this.activity) {
       <app-editor
         style="padding-bottom: 1.5rem"
-        [text]="this.activity.text | addPlaceholderSelector: this.questions"
-        (editorResponse)="editorResponse($event)"
+        [text]="this.activity.text"
+        [marks]="this.activity.questions || []"
+        (loaded)="textLoaded($event)"
+        (editorResponse)="textResponse($event)"
       ></app-editor>
     }
   </section>
@@ -69,9 +66,10 @@
     </h3>
     @if (this.questions) {
       <div class="my-3">
-        @for (question of this.questions; track question) {
+        @for (question of this.questions; track question.id) {
           <app-edit-question-best-option
             [question]="question"
+            [inText]="isInText(question.id)"
             (questionResponse)="questionResponse($event)"
           ></app-edit-question-best-option>
         }
@@ -83,7 +81,7 @@
     >
     @if (this.activity) {
       <app-edit-font
-        [font]="this.activity.font"
+        [font]="this.font"
         (fontResponse)="fontResponse($event)"
       ></app-edit-font>
     }
@@ -92,10 +90,19 @@
     class="mb-6 border-2 border-slate-100 rounded-lg px-6 py-6 bg-white drop-shadow-lg hover:drop-shadow-xl hover:shadow-emerald-300 hover:border-emerald-300 lg:max-w-screen-lg mx-auto"
     >
     <app-button
-      id="showResults"
-      (click)="this.createOrUpdate()"
-      text="guardar"
+      id="saveActivity"
+      (click)="this.save()"
+      [disabled]="this.saving"
+      [text]="this.saving ? 'desant...' : 'guardar'"
     ></app-button>
+    <p class="pt-4 text-center text-red-700" role="alert">{{ saveError }}</p>
+    <p class="text-center text-emerald-900" role="status">
+      @if (saved) {
+        Canvis desats.
+      } @else if (changed && !saving) {
+        Hi ha canvis sense desar.
+      }
+    </p>
   </section>
 </article>
 }

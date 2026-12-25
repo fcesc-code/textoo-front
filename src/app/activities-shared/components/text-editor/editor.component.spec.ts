@@ -1,8 +1,11 @@
+import { NgZone } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { QuillModule } from 'ngx-quill';
+import { firstValueFrom } from 'rxjs';
 import { EditorComponent } from './editor.component';
+import { MarkedText } from './question-marks';
 
-describe('FooterComponent', () => {
+describe('activities-shared > components > EditorComponent', () => {
   let component: EditorComponent;
   let fixture: ComponentFixture<EditorComponent>;
 
@@ -23,13 +26,70 @@ describe('FooterComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should load the initial text and emit the changes', async () => {
-    const host = TestBed.createComponent(EditorComponent);
-    host.componentInstance.text = '<p>Bon <strong>dia</strong></p>';
-    const response = new Promise<string>((resolve) =>
-      host.componentInstance.editorResponse.subscribe(resolve)
-    );
-    host.detectChanges();
-    expect(await response).toContain('<p>Bon <strong>dia</strong></p>');
+  describe('with a text', () => {
+    const text = '<p>Bon <strong>dia</strong></p><p> a tothom</p>';
+    const marks = [
+      { id: '1', position: 7 },
+      { id: '2', position: 34 },
+    ];
+    let editor: EditorComponent;
+    let quill: any;
+    let last: MarkedText;
+
+    beforeEach(async () => {
+      const host = TestBed.createComponent(EditorComponent);
+      editor = host.componentInstance;
+      editor.text = text;
+      editor.marks = marks;
+      const created = editor.created.bind(editor);
+      spyOn(editor, 'created').and.callFake((event: any) => {
+        quill = event;
+        created(event);
+      });
+      const loaded = firstValueFrom(editor.loaded);
+      host.detectChanges();
+      last = await loaded;
+      editor.editorResponse.subscribe((response) => (last = response));
+    });
+
+    it('should load it without changing it', () => {
+      expect(last).toEqual({ text, marks });
+    });
+
+    it('should move the marks with the text', () => {
+      quill.insertText(0, 'Molt ', 'user');
+      expect(last.text).toBe(text.replace('Bon', 'Molt Bon'));
+      expect(last.marks.map(({ position }) => position)).toEqual([12, 39]);
+    });
+
+    it('should tell the changes inside the zone, to refresh the page', () => {
+      const zones: boolean[] = [];
+      editor.editorResponse.subscribe(() =>
+        zones.push(NgZone.isInAngularZone())
+      );
+      quill.insertText(0, 'Molt ', 'user');
+      expect(zones).toEqual([true]);
+    });
+
+    it('should lose the mark that is deleted, and undo it', () => {
+      quill.deleteText(4, 1, 'user');
+      expect(last.marks.map(({ id }) => id)).toEqual(['2']);
+      expect(last.text).toBe(text);
+      quill.history.undo();
+      expect(last).toEqual({ text, marks });
+      // The text at the start can not be undone.
+      quill.history.undo();
+      expect(last).toEqual({ text, marks });
+    });
+
+    it('should not repeat a mark or bring back the one of no question', () => {
+      quill.insertEmbed(0, 'question', '2', 'user');
+      expect(last.marks.map(({ id }) => id)).toEqual(['2', '1']);
+      quill.insertEmbed(0, 'question', '9', 'user');
+      expect(last.marks.map(({ id }) => id)).toEqual(['2', '1']);
+      editor.removeMark('1');
+      expect(last.marks.map(({ id }) => id)).toEqual(['2']);
+      expect(last.text).toBe(text);
+    });
   });
 });

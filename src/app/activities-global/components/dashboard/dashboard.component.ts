@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
+import { filter, switchMap } from 'rxjs';
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { SharedService } from 'src/app/shared/services/shared.service';
 import { ActivitiesGlobalService } from '../../services/activities-global.service';
-
+import { ActivitiesSharedService } from 'src/app/activities-shared/services/activities-shared.service';
+import { ConfirmService } from 'src/app/shared/services/confirm.service';
 import { EDITABLE_TYPES } from 'src/app/activities-shared/models/Activity.dto';
 
 @Component({
@@ -16,12 +18,15 @@ export class DashboardComponent implements OnDestroy, OnInit {
   activities$: any;
   filteredActivities: any[];
   loadError = '';
+  deleteError = '';
   authors: any[];
   subscription$: any;
   constructor(
     private activitiesGlobalService: ActivitiesGlobalService,
     private authService: AuthService,
-    private sharedService: SharedService
+    private sharedService: SharedService,
+    private activitiesSharedService: ActivitiesSharedService,
+    private confirmService: ConfirmService
   ) {
     this.filteredActivities = [];
     this.authors = [];
@@ -51,6 +56,31 @@ export class DashboardComponent implements OnDestroy, OnInit {
           },
         });
     }
+  }
+
+  removeActivity({ _id, type, title }: any): void {
+    this.deleteError = '';
+    this.confirmService
+      .ask({
+        title: `Vols esborrar «${title}»?`,
+        text: 'No es pot desfer. Les partides que la facin servir ja no la podran obrir.',
+        yes: 'Esborrar',
+        no: 'Cancel·lar',
+      })
+      .pipe(
+        filter((sure) => sure),
+        switchMap(() => this.activitiesSharedService.deleteActivity(type, _id))
+      )
+      .subscribe({
+        next: () => {
+          const others = (activity: any) => activity._id !== _id;
+          this.activities$ = this.activities$.filter(others);
+          this.filteredActivities = this.filteredActivities.filter(others);
+        },
+        error: (error) => {
+          this.deleteError = `No s'ha esborrat «${title}». ${this.sharedService.errorMessage(error)}`;
+        },
+      });
   }
 
   ngOnDestroy(): void {
