@@ -56,8 +56,13 @@ export function readMarks(root: Element): MarkedText {
   return { text, marks };
 }
 
-/** The mark as a piece that the editor moves, copies and deletes whole. */
-export function markFormat(Quill: any): any {
+/** A mark is a piece that the editor moves, copies and deletes whole. */
+export function addMarkFormat({ default: Quill }: any): void {
+  const name = 'formats/question';
+  if (!Quill.imports[name]) Quill.register(name, markFormat(Quill));
+}
+
+function markFormat(Quill: any): any {
   const Embed = Quill.import('blots/embed');
   return class QuestionMark extends Embed {
     static blotName = 'question';

@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { QuillModule } from 'ngx-quill';
 import { firstValueFrom } from 'rxjs';
 import { EditorComponent } from './editor.component';
-import { MarkedText } from './question-marks';
+import { MARK_CLASS, MarkedText } from './question-marks';
 
 describe('activities-shared > components > EditorComponent', () => {
   let component: EditorComponent;
@@ -24,6 +24,26 @@ describe('activities-shared > components > EditorComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should show the marks in two editors that open at the same time', async () => {
+    // As in a page that has just been loaded.
+    const { default: Quill } = (await import('quill')) as any;
+    delete Quill.imports['formats/question'];
+    delete Quill.DEFAULTS.registry.classes[MARK_CLASS];
+    delete Quill.DEFAULTS.registry.types.question;
+
+    const marks = [{ id: '1', position: 4 }];
+    const editors = [1, 2].map(() => TestBed.createComponent(EditorComponent));
+    const loaded = editors.map(({ componentInstance }) => {
+      componentInstance.text = '<p>One</p>';
+      componentInstance.marks = marks;
+      return firstValueFrom(componentInstance.loaded);
+    });
+    editors.forEach((editor) => editor.detectChanges());
+    for (const response of await Promise.all(loaded)) {
+      expect(response).toEqual({ text: '<p>One</p>', marks });
+    }
   });
 
   describe('with a text', () => {
