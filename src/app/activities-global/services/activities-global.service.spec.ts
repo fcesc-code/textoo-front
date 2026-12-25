@@ -44,8 +44,11 @@ describe('activities-global > services > sharedService', () => {
   it(`${TITLE} 2 > getAllActivities method should return a list of activities`, () => {
     service.getAllActivities().subscribe((activities) => {
       expect(activities).not.toBeFalsy();
-      expect(activities).toEqual(MOCK_ACTIVITIES);
-      expect(activities.length).toEqual(3);
+      // One of the three has no screen to play it.
+      expect(activities).toEqual([
+        MOCK_ACTIVITY_BEST_OPTION,
+        MOCK_ACTIVITY_SELECT_TEXT,
+      ]);
     });
 
     const req = mockHttp.expectOne(`${API}/all`);
@@ -62,8 +65,7 @@ describe('activities-global > services > sharedService', () => {
     );
     service.getAllActivitiesByUserId(MOCK_USER_ID).subscribe((activities) => {
       expect(activities).not.toBeFalsy();
-      expect(activities).toEqual(FILTERED_MOCK_ACTIVITIES);
-      expect(activities.length).toEqual(2);
+      expect(activities.map(({ type }: any) => type)).toEqual(['select_text']);
     });
 
     const req = mockHttp.expectOne(`${API}/byUser/${MOCK_USER_ID}`);

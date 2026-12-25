@@ -168,6 +168,15 @@ export enum ActivityType {
   TRANSFORM_ASPECT = 'transform_aspect',
 }
 
+/** The types that have a screen to play them. */
+export const PLAYABLE_TYPES: string[] = [
+  ActivityType.BEST_OPTION,
+  ActivityType.SELECT_TEXT,
+];
+
+/** The types that have an editor. */
+export const EDITABLE_TYPES: string[] = [ActivityType.BEST_OPTION];
+
 export enum SupportedLanguages {
   ES = 'es',
   CA = 'ca',

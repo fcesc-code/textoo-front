@@ -62,6 +62,8 @@ export class PlaySelectTextComponent
   answers!: Answer;
   completed: boolean = false;
 
+  openingError = '';
+
   constructor(
     private activitiesSharedService: ActivitiesSharedService,
     private activatedRoute: ActivatedRoute,
@@ -93,8 +95,14 @@ export class PlaySelectTextComponent
     if (activityId) {
       this.activity$ = this.activitiesSharedService
         .getActivityById(activityId)
-        .subscribe((activity: ActivitySelectText) => {
-          this.classInitializer(activity);
+        .subscribe({
+          next: (activity: ActivitySelectText) => {
+            this.classInitializer(activity);
+          },
+          error: (error) => {
+            this.openingError =
+              this.activitiesSharedService.openingError(error);
+          },
         });
     }
   }

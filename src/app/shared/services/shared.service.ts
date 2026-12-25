@@ -2,57 +2,71 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
 
-export interface ResponseError {
-  statusCode: number;
+/** What is known about a request that failed. */
+export interface Failure {
+  /** 0 when there was no answer. */
+  status: number;
   message: string;
-  messageDetail: string;
-  code: string;
-  timestamp: string;
-  path: string;
-  method: string;
 }
+
+const DONE: Record<string, string> = {
+  loginFeedback: 'Hola de nou!',
+  registerFeedback: 'Compte creat.',
+  profileFeedback: 'Canvis desats.',
+};
+
+const BY_STATUS: Record<number, string> = {
+  0: "No s'ha pogut connectar amb el servidor. Comprova la connexió i torna-ho a provar.",
+  400: 'Hi ha alguna dada que no és correcta. Revisa-les i torna-ho a provar.',
+  401: 'El correu o la clau no són correctes.',
+  403: 'No tens permís per fer això.',
+  404: 'No hem trobat el que buscaves.',
+  429: "Has fet massa intents. Espera't una estona i torna-ho a provar.",
+};
 
 @Injectable({
   providedIn: 'root',
 })
 export class SharedService {
+  private lastToast = 0;
+
   async managementToast(
     element: string,
     validRequest: boolean,
-    error?: ResponseError
+    failure?: Failure | null
   ): Promise<void> {
     const toastMsg = document.getElementById(element);
-    if (toastMsg) {
-      if (validRequest) {
-        toastMsg.className = 'show requestOk';
-        toastMsg.textContent = 'Form submitted successfully.';
-        await this.wait(1500);
-        toastMsg.className = toastMsg.className.replace('show', '');
-      } else {
-        toastMsg.className = 'show requestKo';
-        if (error?.messageDetail) {
-          toastMsg.textContent =
-            'Error on form submitted, show logs. Message: ' +
-            error?.message +
-            '. Message detail: ' +
-            error?.messageDetail +
-            '. Status code: ' +
-            error?.statusCode;
-        } else {
-          toastMsg.textContent =
-            'Error on form submitted, show logs. Message: ' +
-            error?.message +
-            '. Status code: ' +
-            error?.statusCode;
-        }
+    if (!toastMsg) return;
 
-        await this.wait(2500);
-        toastMsg.className = toastMsg.className.replace('show', '');
-      }
+    const toast = ++this.lastToast;
+    toastMsg.className = `show ${validRequest ? 'requestOk' : 'requestKo'}`;
+    toastMsg.textContent = validRequest
+      ? DONE[element] || 'Fet.'
+      : this.errorMessage(failure);
+
+    await this.wait(validRequest ? 1500 : 6000);
+    // A newer message has its own time.
+    if (toast === this.lastToast) {
+      toastMsg.className = toastMsg.className.replace('show', '');
     }
   }
 
-  errorLog(_error: ResponseError): void {}
+  /** What to tell a person about a request that failed. */
+  errorMessage(failure?: Partial<Failure> | null): string {
+    const { status = -1, message = '' } = failure || {};
+    if (/email already exists/i.test(message)) {
+      return 'Ja hi ha un compte amb aquest correu.';
+    }
+    if (/alias already exists/i.test(message)) {
+      return 'Aquest àlies ja el fa servir una altra persona.';
+    }
+    return (
+      BY_STATUS[status] ||
+      "Alguna cosa ha fallat. Torna-ho a provar d'aquí a una estona."
+    );
+  }
+
+  errorLog(_error: unknown): void {}
 
   async wait(ms: number) {
     return new Promise((resolve) => {
@@ -60,7 +74,11 @@ export class SharedService {
     });
   }
 
+  /** Keeps the reason that the server gives, if there is one. */
   handleError(error: HttpErrorResponse | Error): Observable<never> {
-    return throwError(() => new Error(error.message));
+    const { status = -1, error: body } = error as Partial<HttpErrorResponse>;
+    const reason = body?.message ?? error.message;
+    const failure: Failure = { status, message: String(reason) };
+    return throwError(() => failure);
   }
 }

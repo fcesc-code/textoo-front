@@ -2,6 +2,9 @@
   <h1 class="font-bold text-2xl py-4 text-center text-emerald-900">
     Activitats creades per mi
   </h1>
+  @if (loadError) {
+    <p class="py-6 px-4 text-center" role="alert">{{ loadError }}</p>
+  }
   <section class="w-[90%] sm:w-[85%] md:w-[75%] lg:w-screen-md">
     <nav>
       <ul class="w-full">
@@ -42,7 +45,8 @@
                   title="juga"
                   >play_circle_outline</mat-icon
                   >
-                  <mat-icon
+                  @if (canEdit(activity)) {
+                    <mat-icon
                 [routerLink]="[
                   '/activity/' + activity.type + '/edit/' + activity._id
                 ]"
@@ -50,6 +54,7 @@
                     title="edita"
                     >edit</mat-icon
                     >
+                  }
                     <mat-icon
                       class="leading-12 align-middle ml-3 hover:text-red-600"
                       title="esborra"

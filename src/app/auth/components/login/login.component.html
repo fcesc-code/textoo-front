@@ -1,5 +1,5 @@
 <div style="margin-left: auto; margin-right: auto">
-  <p id="loginFeedback"></p>
+  <p id="loginFeedback" role="alert"></p>
 </div>
 <section
   class="mt-12 w-full flex flex-col justify-start items-center sm:flex-row sm:justify-center sm:items-start"
@@ -28,7 +28,7 @@
         type="email"
         [formControl]="email"
         aria-required="true"
-        placeholder="Your email..."
+        placeholder="El teu correu electrònic..."
         autocomplete="email"
         />
       @if (email.dirty && email.hasError('required')) {
@@ -52,7 +52,7 @@
         [type]="hide ? 'password' : 'text'"
         [formControl]="password"
         aria-required="true"
-        placeholder="Your password..."
+        placeholder="La teva clau..."
         autocomplete="new-password"
         />
       <button

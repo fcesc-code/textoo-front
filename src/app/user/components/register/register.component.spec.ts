@@ -105,7 +105,7 @@ describe('user > components > register > registerComponent', () => {
         user: MOCK_USER as Partial<UserDto>,
         loading: false,
         loaded: false,
-        error: { error: 'some error' },
+        error: { status: 400, message: 'some error' },
       },
       auth: {
         auth: {
@@ -127,7 +127,7 @@ describe('user > components > register > registerComponent', () => {
     expect(spy).toHaveBeenCalledWith(
       'registerFeedback',
       newState.user.loaded,
-      newState.user.error.error
+      newState.user.error
     );
   });
 

@@ -132,11 +132,11 @@ export class RegisterComponent implements OnDestroy {
           }
         }
         if (error) {
-          this.sharedService.errorLog(error.error);
+          this.sharedService.errorLog(error);
           await this.sharedService.managementToast(
             'registerFeedback',
             loaded,
-            error.error
+            error
           );
         }
       },

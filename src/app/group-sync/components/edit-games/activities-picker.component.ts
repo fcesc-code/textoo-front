@@ -25,6 +25,7 @@ export class ActivitiesPickerComponent
 {
   activities$: any;
   filteredActivities: any[];
+  loadError = '';
   authors: any[];
   subscription$: any;
 
@@ -65,7 +66,8 @@ export class ActivitiesPickerComponent
           this.filteredActivities = data;
         },
         error: (error): void => {
-          this.sharedService.errorLog(error.error);
+          this.sharedService.errorLog(error);
+          this.loadError = this.sharedService.errorMessage(error);
         },
       });
   }

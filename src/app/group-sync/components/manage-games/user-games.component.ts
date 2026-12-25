@@ -25,6 +25,8 @@ export class UserGamesComponent {
     this.loadGames();
   }
 
+  loadError = '';
+
   async loadGames(): Promise<void> {
     const { userId } = this.authService.getUser();
     if (!userId) return;
@@ -32,8 +34,11 @@ export class UserGamesComponent {
       this.userGames = await this.db.getGamesByUser(userId);
       this.filteredUserGames = [...this.userGames];
       this.filterByNotClosed();
+      this.loadError = '';
     } catch (error: any) {
       this.sharedService.errorLog(error);
+      this.loadError =
+        "No s'han pogut carregar les partides. Torna-ho a provar d'aquí a una estona.";
     }
   }
 

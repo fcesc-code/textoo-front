@@ -118,7 +118,7 @@ describe('user > components > profile > profileComponent', () => {
     expect(spy).toHaveBeenCalledWith(
       'profileFeedback',
       initialState.user.loaded,
-      undefined
+      initialState.user.error
     );
   });
 
@@ -128,7 +128,7 @@ describe('user > components > profile > profileComponent', () => {
         user: MOCK_USER as Partial<UserDto>,
         loading: false,
         loaded: false,
-        error: { error: 'some error' },
+        error: { status: 400, message: 'some error' },
       },
       auth: {
         auth: {
@@ -152,7 +152,7 @@ describe('user > components > profile > profileComponent', () => {
     expect(spy).toHaveBeenCalledWith(
       'profileFeedback',
       newState.user.loaded,
-      newState.user.error.error
+      newState.user.error
     );
   });
 
