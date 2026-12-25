@@ -108,7 +108,7 @@ export class ProfileComponent implements OnInit, AfterContentInit {
             this.activeGroups = activeGroups as string[];
           }
           if (error) {
-            this.sharedService.errorLog(error.error);
+            this.sharedService.errorLog(error);
           }
         },
         error: (error): void => {
@@ -153,11 +153,11 @@ export class ProfileComponent implements OnInit, AfterContentInit {
         take(1)
       )
       .subscribe(({ loaded, error }) => {
-        if (error) this.sharedService.errorLog(error.error);
+        if (error) this.sharedService.errorLog(error);
         this.sharedService.managementToast(
           'profileFeedback',
           loaded,
-          error?.error
+          error
         );
       });
   }

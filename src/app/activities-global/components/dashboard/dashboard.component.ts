@@ -3,6 +3,8 @@ import { AuthService } from 'src/app/auth/services/auth.service';
 import { SharedService } from 'src/app/shared/services/shared.service';
 import { ActivitiesGlobalService } from '../../services/activities-global.service';
 
+import { EDITABLE_TYPES } from 'src/app/activities-shared/models/Activity.dto';
+
 @Component({
   standalone: false,
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -13,6 +15,7 @@ import { ActivitiesGlobalService } from '../../services/activities-global.servic
 export class DashboardComponent implements OnDestroy, OnInit {
   activities$: any;
   filteredActivities: any[];
+  loadError = '';
   authors: any[];
   subscription$: any;
   constructor(
@@ -28,6 +31,10 @@ export class DashboardComponent implements OnDestroy, OnInit {
     this.loadActivities();
   }
 
+  canEdit({ type }: { type: string }): boolean {
+    return EDITABLE_TYPES.includes(type);
+  }
+
   loadActivities(): void {
     const { userId } = this.authService.getUser();
     if (userId) {
@@ -39,7 +46,8 @@ export class DashboardComponent implements OnDestroy, OnInit {
             this.filteredActivities = data;
           },
           error: (error): void => {
-            this.sharedService.errorLog(error.error);
+            this.sharedService.errorLog(error);
+            this.loadError = this.sharedService.errorMessage(error);
           },
         });
     }

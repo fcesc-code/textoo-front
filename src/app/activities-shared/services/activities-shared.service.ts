@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { catchError, Observable } from 'rxjs';
+import { catchError, Observable, switchMap, of, throwError } from 'rxjs';
 import {
   ActivityType,
   Timestamps,
@@ -9,7 +9,7 @@ import { ActivitySelectText } from '../../activity-select-text/models/ActivitySe
 import { ActivityTransformAspect } from '../models/ActivityTransformAspect.dto';
 import { API_ROUTES, API_CONTROLLERS } from 'src/routes/API_ROUTES';
 import { HttpClient } from '@angular/common/http';
-import { SharedService } from 'src/app/shared/services/shared.service';
+import { Failure, SharedService } from 'src/app/shared/services/shared.service';
 
 @Injectable({
   providedIn: 'root',
@@ -28,7 +28,22 @@ export class ActivitiesSharedService {
   getActivityById(id: string): Observable<any> {
     return this.http
       .get<any>(`${this.API}/${id}`)
-      .pipe(catchError(this.sharedService.handleError));
+      .pipe(
+        catchError(this.sharedService.handleError),
+        switchMap((activity) =>
+          activity
+            ? of(activity)
+            : throwError(() => ({ status: 404, message: 'Not found' }))
+        )
+      );
+  }
+
+  /** Why an activity can not be opened. */
+  openingError(failure: Failure): string {
+    // The server answers 400 when the id is not even possible.
+    return [400, 404].includes(failure?.status)
+      ? "Aquesta activitat no existeix o s'ha esborrat."
+      : this.sharedService.errorMessage(failure);
   }
 
   initializeActivity(

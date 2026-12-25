@@ -20,7 +20,10 @@
           setmana abans del seu inici.
         </p>
       }
-      @if (userGames.length === 0) {
+      @if (loadError) {
+        <p class="mx-4 px-6 py-2 text-center" role="alert">{{ loadError }}</p>
+      }
+      @if (userGames.length === 0 && !loadError) {
         <div class="mx-4 px-6 py-2">
           <p>
             Encara no has creat cap joc? Cap problema! Crear-ne un és molt fàcil:

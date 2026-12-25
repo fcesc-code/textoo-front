@@ -12,6 +12,7 @@ import { ActivitiesGlobalService } from '../../services/activities-global.servic
 export class MosaicComponent implements OnDestroy {
   activities$: any;
   filteredActivities: any[];
+  loadError = '';
   authors: any[];
   subscription$: any;
   constructor(
@@ -32,7 +33,8 @@ export class MosaicComponent implements OnDestroy {
           this.filteredActivities = data;
         },
         error: (error): void => {
-          this.sharedService.errorLog(error.error);
+          this.sharedService.errorLog(error);
+          this.loadError = this.sharedService.errorMessage(error);
         },
       });
   }

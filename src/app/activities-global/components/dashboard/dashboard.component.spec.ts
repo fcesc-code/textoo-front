@@ -16,7 +16,7 @@ import {
   MOCK_ACTIVITY_SELECT_TEXT,
 } from 'mockdata/activity.mock';
 import { GetLanguagePipe } from '../../pipes/get-language-name.pipe';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 describe('activities-global > components > dashboard > dashboardComponent', () => {
   const TITLE = 'test';
   let component: DashboardComponent;
@@ -169,5 +169,25 @@ describe('activities-global > components > dashboard > dashboardComponent', () =
     expect(FILTERED).toEqual(UNFILTERED);
     expect(FILTERED === UNFILTERED).toBe(true);
     expect(component.filtersApplied()).toBe(false);
+  });
+
+  it(`${TITLE} 9 > should say that the activities can not be loaded`, () => {
+    spyOn(service, 'getAllActivitiesByUserId').and.returnValue(
+      throwError(() => ({ status: 0, message: '' }))
+    );
+    authService.setUser({ userId: 'u', accessToken: 't' });
+    component.loadActivities();
+    fixture.detectChanges();
+
+    const alert = fixture.nativeElement.querySelector('[role=alert]');
+    expect(alert.textContent).toContain('connectar');
+  });
+
+  it(`${TITLE} 10 > should offer to edit only what has an editor`, () => {
+    component.filteredActivities = MOCK_ACTIVITIES;
+    fixture.detectChanges();
+
+    const edit = fixture.nativeElement.querySelectorAll('[title=edita]');
+    expect(edit.length).toBe(1);
   });
 });

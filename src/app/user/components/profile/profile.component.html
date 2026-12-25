@@ -1,5 +1,5 @@
 <div style="margin-left: auto; margin-right: auto">
-  <p id="profileFeedback"></p>
+  <p id="profileFeedback" role="alert"></p>
 </div>
 <h1 class="font-bold text-xl pb-6 text-center">El teu perfil</h1>
 <div
@@ -20,7 +20,7 @@
           name="alias"
           [formControl]="alias"
           aria-required="true"
-          placeholder="Your alias..."
+          placeholder="El teu àlies..."
           id="profileForm-alias"
           />
         @if (alias.dirty && alias.hasError('required')) {
@@ -56,7 +56,7 @@
           type="email"
           [formControl]="email"
           aria-required="true"
-          placeholder="Your email..."
+          placeholder="El teu correu electrònic..."
           autocomplete="email"
           id="profileForm-email"
           />
@@ -107,7 +107,7 @@
               name="avatar"
               [formControl]="avatar"
               aria-required="true"
-              placeholder="Your alias..."
+              placeholder="El teu àlies..."
               id="profileForm-avatar"
               />
             @if (avatar.dirty && avatar.hasError('required')) {

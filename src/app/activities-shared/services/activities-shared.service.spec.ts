@@ -1,4 +1,7 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import {
+  HttpClientTestingModule,
+  HttpTestingController,
+} from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import {
   MOCK_ACTIVITY_BEST_OPTION,
@@ -83,5 +86,19 @@ describe('activities-shared > services > ActivitiesSharedService', () => {
     const RESULT2 = TIMESTAMPS.modified !== undefined;
 
     expect(RESULT1 && RESULT2).toBeTrue();
+  });
+
+  it(`${TITLE} > should say that an activity does not exist`, () => {
+    const http = TestBed.inject(HttpTestingController);
+    let failure: any;
+    service.getActivityById('1').subscribe({ error: (e) => (failure = e) });
+    // The server finds nothing, and does not say that it is an error.
+    http.expectOne((request) => request.url.endsWith('/1')).flush(null);
+
+    expect(failure.status).toBe(404);
+    expect(service.openingError(failure)).toContain('no existeix');
+    expect(service.openingError({ status: 0, message: '' })).toContain(
+      'connexió'
+    );
   });
 });

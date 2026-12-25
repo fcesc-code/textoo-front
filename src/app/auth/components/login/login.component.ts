@@ -92,11 +92,11 @@ export class LoginComponent implements OnDestroy {
           }
           if (error) {
             this.headerMenusService.unauthorize();
-            this.sharedService.errorLog(error.error);
+            this.sharedService.errorLog(error);
             await this.sharedService.managementToast(
               'loginFeedback',
               loaded,
-              error.error
+              error
             );
           }
         },

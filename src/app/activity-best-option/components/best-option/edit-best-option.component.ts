@@ -46,6 +46,8 @@ export class EditBestOptionComponent implements OnInit, OnDestroy {
 
   isNewActivity: boolean;
 
+  openingError = '';
+
   constructor(
     private activitiesSharedService: ActivitiesSharedService,
     private activatedRoute: ActivatedRoute
@@ -118,13 +120,19 @@ export class EditBestOptionComponent implements OnInit, OnDestroy {
       this.isNewActivity = false;
       this.activity$ = this.activitiesSharedService
         .getActivityById(activityId)
-        .subscribe((activity: ActivityBestOption) => {
-          this.activity = this.classInitializer(activity);
-          this.keywords = this.activity.keywords;
-          this.questions = CustomArrayMethods.arraySort(
-            this.activity.questions || [],
-            'position'
-          );
+        .subscribe({
+          next: (activity: ActivityBestOption) => {
+            this.activity = this.classInitializer(activity);
+            this.keywords = this.activity.keywords;
+            this.questions = CustomArrayMethods.arraySort(
+              this.activity.questions || [],
+              'position'
+            );
+          },
+          error: (error) => {
+            this.openingError =
+              this.activitiesSharedService.openingError(error);
+          },
         });
     } else {
       this.isNewActivity = true;

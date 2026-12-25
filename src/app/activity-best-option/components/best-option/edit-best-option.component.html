@@ -1,3 +1,6 @@
+@if (openingError) {
+  <p class="py-10 px-4 text-center text-lg" role="alert">{{ openingError }}</p>
+} @else {
 <article>
   <h2 class="font-bold text-xl py-3 text-center">
     Editor d'activitat tipus {{ this.activity?.type }}
@@ -95,3 +98,4 @@
     ></app-button>
   </section>
 </article>
+}
