@@ -5,7 +5,7 @@ import { SharedService } from 'src/app/shared/services/shared.service';
 import { ActivitiesGlobalService } from '../../services/activities-global.service';
 import { ActivitiesSharedService } from 'src/app/activities-shared/services/activities-shared.service';
 import { ConfirmService } from 'src/app/shared/services/confirm.service';
-import { EDITABLE_TYPES, ListedActivity } from 'src/app/activities-shared/models/Activity.dto';
+import { EDITABLE_TYPES, ListedActivity, Visibility } from 'src/app/activities-shared/models/Activity.dto';
 
 @Component({
   standalone: false,
@@ -34,6 +34,10 @@ export class DashboardComponent implements OnDestroy, OnInit {
 
   canEdit({ type }: { type: string }): boolean {
     return EDITABLE_TYPES.includes(type);
+  }
+
+  isForClasses({ visibility }: ListedActivity): boolean {
+    return visibility === Visibility.CLASSES;
   }
 
   address({ type, _id }: ListedActivity, screen: 'play' | 'edit'): string {

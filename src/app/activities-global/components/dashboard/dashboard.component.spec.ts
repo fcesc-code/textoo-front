@@ -91,6 +91,14 @@ describe('activities-global > components > dashboard > dashboardComponent', () =
     expect(edit.length).toBe(1);
   });
 
+  it(`${TITLE} 14 > should tell which ones are not for everybody`, () => {
+    const own = { ...MOCK_ACTIVITY_SELECT_TEXT, visibility: 'classes' };
+    component.activities = [MOCK_ACTIVITY_BEST_OPTION, own as any];
+    fixture.detectChanges();
+    const text = fixture.nativeElement.textContent;
+    expect(text.match(/Només per a les teves classes/g).length).toBe(1);
+  });
+
   describe('delete', () => {
     const remove = (sure: boolean) => {
       spyOn(TestBed.inject(ConfirmService), 'ask').and.returnValue(of(sure));

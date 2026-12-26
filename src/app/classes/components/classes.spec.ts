@@ -132,7 +132,7 @@ describe('classes > components', () => {
         {
           provide: ActivitiesGlobalService,
           useValue: {
-            getAllActivities: () =>
+            getActivitiesToTeach: () =>
               of([
                 { _id: 'a2', title: 'Pronoms fèbles', type: 'select_text' },
                 { _id: 'a1', title: 'Els animals', type: 'best_option' },

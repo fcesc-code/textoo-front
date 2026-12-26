@@ -17,6 +17,7 @@ import {
   CommonData,
   Font,
   SupportedLanguages,
+  Visibility,
 } from '../../models/Activity.dto';
 import { ActivitiesSharedService } from '../../services/activities-shared.service';
 import { EditActivityComponent } from './edit-activity.component';
@@ -50,6 +51,7 @@ export abstract class ActivityEditor<T extends ActivityConstructor = ActivityCon
   common!: CommonData;
   font!: Font;
   keywords: string[] = [];
+  visibility = Visibility.PUBLIC;
 
   openingError = '';
   saveError = '';
@@ -122,7 +124,9 @@ export abstract class ActivityEditor<T extends ActivityConstructor = ActivityCon
     this.open(newActivity(this.type) as unknown as Opened<T>);
   }
 
-  private open(activity: Opened<T> & { keywords?: string[] }): void {
+  private open(
+    activity: Opened<T> & { keywords?: string[]; visibility?: Visibility }
+  ): void {
     // The address can have the id of an activity of another type.
     if (activity.type !== this.type) {
       this.openingError = 'Aquesta activitat no es pot editar.';
@@ -132,6 +136,7 @@ export abstract class ActivityEditor<T extends ActivityConstructor = ActivityCon
     this.common = { title, task, language, scores };
     this.font = font;
     this.keywords = keywords || [];
+    this.visibility = activity.visibility || Visibility.PUBLIC;
     this.openText(activity);
     this.lastSaved = this.content();
     this.activity = activity;
@@ -155,6 +160,11 @@ export abstract class ActivityEditor<T extends ActivityConstructor = ActivityCon
 
   keywordsResponse(keywords: string[]): void {
     this.keywords = keywords;
+    this.update();
+  }
+
+  setVisibility(visibility: Visibility): void {
+    this.visibility = visibility;
     this.update();
   }
 
@@ -232,6 +242,7 @@ export abstract class ActivityEditor<T extends ActivityConstructor = ActivityCon
       },
       font: { display: display && !!author, author, year, work, reference },
       keywords: this.keywords,
+      visibility: this.visibility,
       ...this.textContent(),
     });
   }

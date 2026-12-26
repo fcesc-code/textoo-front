@@ -61,6 +61,11 @@
                   >
                 </h2>
                 <p>{{ activity.task }}</p>
+                @if (isForClasses(activity)) {
+                  <p class="font-semibold text-emerald-800">
+                    Només per a les teves classes
+                  </p>
+                }
                 @if (activity.font?.author) {
                   <p>Basat en: {{ activity.font.author }}</p>
                 }

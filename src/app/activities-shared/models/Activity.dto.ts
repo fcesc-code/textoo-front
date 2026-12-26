@@ -188,6 +188,13 @@ export enum SupportedLanguages {
   EN = 'en',
 }
 
+/** Who can play an activity. Without it, everybody. */
+export enum Visibility {
+  PUBLIC = 'public',
+  /** Only the classes and the games of its author. */
+  CLASSES = 'classes',
+}
+
 /** An activity as it comes in the lists, without its text nor its questions. */
 export interface ListedActivity {
   _id: string;
@@ -198,6 +205,7 @@ export interface ListedActivity {
   keywords?: string[];
   font?: Font;
   author?: string;
+  visibility?: Visibility;
   timestamps: Timestamps;
 }
 

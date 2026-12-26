@@ -98,7 +98,7 @@ export class ActivitiesSharedService {
   openingError(failure: Failure): string {
     // The server answers 400 when the id is not even possible.
     return [400, 404].includes(failure?.status)
-      ? "Aquesta activitat no existeix o s'ha esborrat."
+      ? "Aquesta activitat no existeix, s'ha esborrat o només és per a una classe. Si hi ets, entra amb el teu compte."
       : this.sharedService.errorMessage(failure);
   }
 

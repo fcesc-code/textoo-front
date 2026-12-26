@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
-import { catchError, map, Observable } from 'rxjs';
+import { catchError, forkJoin, map, Observable } from 'rxjs';
 import {
   ListedActivity,
   PLAYABLE_TYPES,
+  Visibility,
 } from 'src/app/activities-shared/models/Activity.dto';
 import { API_CONTROLLERS, API_URL } from 'src/routes/API_ROUTES';
 import { HttpClient } from '@angular/common/http';
@@ -23,6 +24,19 @@ export class ActivitiesGlobalService {
     return this.http
       .get<ListedActivity[]>(`${this.API}/all`)
       .pipe(map(onlyPlayable), catchError(this.sharedService.handleError));
+  }
+
+  /** For classes and games: also the own ones that are not for everybody. */
+  getActivitiesToTeach(userId: string): Observable<ListedActivity[]> {
+    return forkJoin([
+      this.getAllActivitiesByUserId(userId),
+      this.getAllActivities(),
+    ]).pipe(
+      map(([own, all]) => [
+        ...own.filter(({ visibility }) => visibility === Visibility.CLASSES),
+        ...all,
+      ])
+    );
   }
 
   getAllActivitiesByUserId(id: string): Observable<ListedActivity[]> {

@@ -52,6 +52,28 @@
   <section
     class="mb-6 border-2 border-slate-100 rounded-lg px-6 py-6 bg-white drop-shadow-lg hover:drop-shadow-xl hover:shadow-emerald-300 hover:border-emerald-300 lg:max-w-screen-lg mx-auto"
     >
+    @if (editor.activity) {
+      <fieldset class="mb-6" id="visibility">
+        <legend class="pb-3 text-lg font-semibold text-emerald-900">
+          Qui la pot veure
+        </legend>
+        @for (option of visibilities; track option.value) {
+          <label class="flex cursor-pointer items-baseline gap-3 py-1.5">
+            <input
+              type="radio"
+              name="visibility"
+              [value]="option.value"
+              [checked]="editor.visibility === option.value"
+              (change)="editor.setVisibility(option.value)"
+            />
+            <span>
+              <span class="font-semibold">{{ option.name }}</span>
+              <span class="block text-slate-600">{{ option.help }}</span>
+            </span>
+          </label>
+        }
+      </fieldset>
+    }
     <app-button
       id="saveActivity"
       (click)="editor.save()"
@@ -59,11 +81,6 @@
       [text]="editor.saving ? 'Desant...' : 'Desar'"
       [main]="true"
     ></app-button>
-    @if (editor.isNew) {
-      <p class="pt-4 text-center">
-        Quan la desis, sortirà a la pàgina d'inici i tothom la podrà veure.
-      </p>
-    }
     <p class="pt-4 text-center text-red-700" role="alert">{{ editor.saveError }}</p>
     <p class="text-center text-emerald-900" role="status">
       @if (editor.saved) {

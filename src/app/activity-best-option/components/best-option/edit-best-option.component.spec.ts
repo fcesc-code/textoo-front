@@ -91,6 +91,7 @@ describe('activity-best-option > EditBestOptionComponent', () => {
       scores,
       font,
       keywords,
+      visibility: 'public',
       text,
       questions,
     });
@@ -125,6 +126,17 @@ describe('activity-best-option > EditBestOptionComponent', () => {
     expect(body.language).toBe('en');
     expect(body.font.year).toBe(1999);
     expect(body.questions[0].options[0].text).toBe('changed');
+  });
+
+  it('should choose who can see it', async () => {
+    await open({ ...ACTIVITY, visibility: 'classes' });
+    const boxes = Array.from<HTMLInputElement>(
+      fixture.nativeElement.querySelectorAll('#visibility input')
+    );
+    expect(boxes.map(({ checked }) => checked)).toEqual([false, true]);
+    boxes[0].click();
+    expect(component.changed).toBeTrue();
+    expect(save().request.body.visibility).toBe('public');
   });
 
   it('should remove a question and its mark', async () => {
@@ -304,6 +316,7 @@ describe('activity-best-option > EditBestOptionComponent', () => {
           reference: '',
         },
         keywords: [],
+        visibility: 'public',
         text: '<p>One two</p>',
         questions: [{ id: '1', position: 7, options }],
       });
