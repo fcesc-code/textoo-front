@@ -22,7 +22,6 @@ import {
   getFirestore,
   provideFirestore,
 } from '@angular/fire/firestore';
-import { provideStorage, getStorage } from '@angular/fire/storage';
 /* Service worker module */
 import { ServiceWorkerModule } from '@angular/service-worker';
 /* ngrx modules */
@@ -87,9 +86,6 @@ import { UpdateService } from 'src/app/shared/services/update.service';
       if (emulator) connectFirestoreEmulator(db, emulator.host, emulator.port);
       return db;
     }),
-    provideStorage(() => getStorage()),
-    // ScreenTrackingService,
-    // UserTrackingService,
     {
       provide: HTTP_INTERCEPTORS,
       useClass: AuthInterceptorService,

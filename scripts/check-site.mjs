@@ -34,6 +34,12 @@ if (/\b8085\b/.test(texts)) {
   problems.push('The site asks for a Firestore in this computer');
 }
 
+// The browsers would not run it: the policy of firebase.json only accepts files.
+const page = readFileSync(join(dir, 'index.html'), 'utf8');
+if (/<script(?![^>]*\ssrc=)|\son\w+=/.test(page)) {
+  problems.push('The page has a script inside');
+}
+
 for (const image of images) {
   if (!existsSync(join(dir, image))) problems.push(`Missing: ${image}`);
 }
@@ -51,6 +57,10 @@ async function problemsPublished() {
   for (const path of [...built, ...images]) {
     const { status } = await get(path);
     if (status !== 200) found.push(`${status}: ${path}`);
+  }
+  const policy = (await get('')).headers.get('content-security-policy');
+  if (!policy?.includes("script-src 'self';")) {
+    found.push('The page comes without its policy');
   }
   const { status } = await get('chunk-missing.js');
   if (status !== 404) found.push(`A missing file answers ${status}`);
