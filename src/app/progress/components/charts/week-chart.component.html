@@ -1,0 +1,87 @@
+<p class="text-sm text-slate-600">Percentatge d'encerts de cada setmana</p>
+<div class="mt-6 flex" role="group" aria-label="Encerts de cada setmana">
+  <div
+    class="flex h-40 w-12 shrink-0 flex-col justify-between pr-2 text-right text-xs leading-none text-slate-600"
+    aria-hidden="true"
+  >
+    <span class="-mt-1.5">100 %</span>
+    <span>50 %</span>
+    <span class="-mb-1.5">0 %</span>
+  </div>
+  <div class="min-w-0 grow">
+    <div class="relative h-40 border-b border-slate-400">
+      <div class="absolute inset-x-0 top-0 border-t border-slate-200"></div>
+      <div class="absolute inset-x-0 top-1/2 border-t border-slate-200"></div>
+      <div class="relative flex h-full">
+        @for (week of weeks; track week.week; let i = $index) {
+          <div
+            class="group relative flex h-full min-w-0 flex-1 items-end justify-center px-px outline-none hover:bg-slate-100 focus-visible:bg-slate-100"
+            role="img"
+            [attr.tabindex]="week.played ? 0 : null"
+            [attr.aria-label]="describe(week)"
+          >
+            @if (week.accuracy !== null) {
+              <div
+                class="min-h-[2px] w-full max-w-[24px] rounded-t bg-teal-600 group-hover:bg-teal-700"
+                [style.height.%]="week.accuracy"
+              ></div>
+            }
+            @if (week.played) {
+              <div
+                class="pointer-events-none absolute top-0 z-10 hidden -translate-y-6 whitespace-nowrap rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-lg group-hover:block group-focus-visible:block"
+                [class.left-0]="i < weeks.length / 2"
+                [class.right-0]="i >= weeks.length / 2"
+                aria-hidden="true"
+              >
+                <strong>{{ week.accuracy | number: "1.0-0" }} % d'encerts</strong>
+                <br />{{ week.played }}
+                {{ week.played === 1 ? "vegada" : "vegades" }}, setmana del
+                {{ week.week | date: "d/M" }}
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+    <div class="flex text-xs text-slate-600" aria-hidden="true">
+      @for (week of weeks; track week.week; let i = $index) {
+        <span class="min-w-0 flex-1 pt-1 text-center">
+          @if (hasLabel(i)) {
+            <span class="inline-block w-0 whitespace-nowrap">
+              <span class="inline-block -translate-x-1/2">{{
+                week.week | date: "d/M"
+              }}</span>
+            </span>
+          }
+        </span>
+      }
+    </div>
+  </div>
+</div>
+<details class="mt-4">
+  <summary class="cursor-pointer text-emerald-800">Veure-ho en una taula</summary>
+  <table class="mt-2 w-full max-w-lg text-left">
+    <thead>
+      <tr class="border-b border-slate-300">
+        <th scope="col" class="py-1 pr-4">Setmana del</th>
+        <th scope="col" class="py-1 pr-4 text-right">Vegades</th>
+        <th scope="col" class="py-1 pr-4 text-right">Encerts</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (week of weeks; track week.week) {
+        <tr class="border-b border-slate-100">
+          <td class="py-1 pr-4">{{ week.week | date: "d/M/y" }}</td>
+          <td class="py-1 pr-4 text-right tabular-nums">{{ week.played }}</td>
+          <td class="py-1 pr-4 text-right tabular-nums">
+            {{
+              week.accuracy === null
+                ? "–"
+                : (week.accuracy | number: "1.0-0") + " %"
+            }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</details>

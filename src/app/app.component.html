@@ -84,6 +84,16 @@
                 @if (showAuthSection) {
                   <li
                     class="cursor-pointer list-none py-3 text-left hover:bg-teal-200 w-full flex flex-row flex-nowrap justify-start items-center hover:font-semibold"
+                    [routerLink]="['/progress']"
+                    (click)="sidenav.toggle()"
+                    >
+                    <mat-icon aria-hidden="true" class="mx-4">trending_up</mat-icon
+                      ><span class="px-2">el meu progrés</span>
+                    </li>
+                  }
+                @if (showAuthSection) {
+                  <li
+                    class="cursor-pointer list-none py-3 text-left hover:bg-teal-200 w-full flex flex-row flex-nowrap justify-start items-center hover:font-semibold"
                     [routerLink]="['/user/profile']"
                     (click)="sidenav.toggle()"
                     >

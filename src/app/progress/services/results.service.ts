@@ -1,6 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { catchError, Observable } from 'rxjs';
+import {
+  MyProgress,
+  StudentsActivity,
+  StudentsResults,
+} from 'src/app/progress/models/progress.dto';
 import { SharedService } from 'src/app/shared/services/shared.service';
 import { API_CONTROLLERS, API_ROUTES } from 'src/routes/API_ROUTES';
 
@@ -22,6 +27,24 @@ export class ResultsService {
   save(played: PlayedActivity): Observable<unknown> {
     return this.http
       .post(this.API, played)
+      .pipe(catchError(this.sharedService.handleError));
+  }
+
+  mine(): Observable<MyProgress> {
+    return this.get<MyProgress>('me');
+  }
+
+  ofStudents(days: number): Observable<StudentsResults> {
+    return this.get<StudentsResults>(`authored?days=${days}`);
+  }
+
+  ofActivity(id: string, days: number): Observable<StudentsActivity> {
+    return this.get<StudentsActivity>(`authored/${id}?days=${days}`);
+  }
+
+  private get<T>(path: string): Observable<T> {
+    return this.http
+      .get<T>(`${this.API}/${path}`)
       .pipe(catchError(this.sharedService.handleError));
   }
 }
