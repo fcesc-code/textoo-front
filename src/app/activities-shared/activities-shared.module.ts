@@ -5,6 +5,7 @@ import { ActivitiesSharedService } from './services/activities-shared.service';
 import { UserService } from '../user/services/user.service';
 /* Modules */
 import { SharedModule } from '../shared/shared.module';
+import { ProgressChartsModule } from '../progress/progress-charts.module';
 import { RouterModule } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
 /* Material */
@@ -46,6 +47,7 @@ import { SaveResultComponent } from './components/save-result/save-result.compon
     MatSelectModule,
     MatButtonModule,
     SharedModule,
+    ProgressChartsModule,
     QuillModule.forRoot(),
   ],
   providers: [ActivitiesSharedService, UserService],

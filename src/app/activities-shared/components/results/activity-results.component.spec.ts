@@ -1,12 +1,13 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { ProgressChartsModule } from 'src/app/progress/progress-charts.module';
+import { AnswerScores } from '../../models/Answer.dto';
 import { ActivityResultsComponent } from './activity-results.component';
 
 describe('activities-shared > components > ActivityResultsComponent', () => {
   it('should show the scores of the answer', () => {
     TestBed.configureTestingModule({
       declarations: [ActivityResultsComponent],
-      schemas: [NO_ERRORS_SCHEMA],
+      imports: [ProgressChartsModule],
     });
     const fixture = TestBed.createComponent(ActivityResultsComponent);
     fixture.componentInstance.answer = {
@@ -23,5 +24,16 @@ describe('activities-shared > components > ActivityResultsComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('31');
     expect(fixture.nativeElement.textContent).toContain('7');
+  });
+
+  it('should celebrate only the points that are left', () => {
+    const results = new ActivityResultsComponent();
+    const pictureOf = (percent: number) => {
+      results.answer = { points: { percent } } as AnswerScores;
+      return results.picture;
+    };
+    expect(pictureOf(1)).toContain('awards');
+    expect(pictureOf(0.5)).toContain('well_done');
+    expect(pictureOf(0)).toContain('faq');
   });
 });

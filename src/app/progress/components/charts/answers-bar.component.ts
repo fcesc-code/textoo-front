@@ -45,7 +45,11 @@ export class AnswersBarComponent {
     percent: number;
   }[] = [];
 
-  @Input() set totals({ correct, incorrect, unanswered }: Totals) {
+  @Input() set totals({
+    correct,
+    incorrect,
+    unanswered,
+  }: Pick<Totals, 'correct' | 'incorrect' | 'unanswered'>) {
     const all = correct + incorrect + unanswered || 1;
     const part = (name: string, sign: string, colour: string, count: number) => ({
       name,

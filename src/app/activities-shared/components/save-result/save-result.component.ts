@@ -14,7 +14,7 @@ import { SharedService } from 'src/app/shared/services/shared.service';
   selector: 'app-save-result',
   template: `
     @if (visitor) {
-      <p class="mt-4 text-center sm:text-right">
+      <p class="mt-2 text-sm">
         Aquest resultat no es desa.
         <a
           class="font-semibold text-emerald-800 underline"
@@ -31,9 +31,9 @@ import { SharedService } from 'src/app/shared/services/shared.service';
         per veure com avances.
       </p>
     }
-    <p class="mt-4 text-center sm:text-right" role="status">{{ message }}</p>
+    <p class="mt-2 text-sm" role="status">{{ message }}</p>
     @if (error) {
-      <p class="mt-4 text-center sm:text-right text-red-800" role="alert">
+      <p class="mt-2 text-sm text-red-800" role="alert">
         El resultat no s'ha desat. {{ error }}
         <button type="button" class="underline font-semibold" (click)="save()">
           Torna-ho a provar
