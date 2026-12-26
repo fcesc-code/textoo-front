@@ -1,187 +1,56 @@
-import { MatIconModule } from '@angular/material/icon';
+import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivitiesGlobalService } from './../../services/activities-global.service';
-import { SharedService } from 'src/app/shared/services/shared.service';
 import {
-  HttpClientTestingModule,
-  HttpTestingController,
-} from '@angular/common/http/testing';
-import { AuthService } from 'src/app/auth/services/auth.service';
-import { MosaicComponent } from './mosaic.component';
-import { DebugElement } from '@angular/core';
-import {
-  MOCK_ACTIVITY_TRANSFORM_ASPECT,
   MOCK_ACTIVITY_BEST_OPTION,
   MOCK_ACTIVITY_SELECT_TEXT,
 } from 'mockdata/activity.mock';
-import { GetLanguagePipe } from '../../pipes/get-language-name.pipe';
-import { of } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
+import { ActivitiesGlobalModule } from '../../activities-global.module';
+import { ActivitiesGlobalService } from '../../services/activities-global.service';
+import { MosaicComponent } from './mosaic.component';
+
 describe('activities-global > components > mosaic > mosaicComponent', () => {
-  const TITLE = 'test';
-  let component: MosaicComponent;
-  let fixture: ComponentFixture<MosaicComponent>;
-  let de: DebugElement;
-  let service: ActivitiesGlobalService;
-  let sharedService: SharedService;
-  let authService: AuthService;
-  let httpMock: HttpTestingController;
-
-  const MOCK_ACTIVITIES = [
-    MOCK_ACTIVITY_BEST_OPTION,
-    MOCK_ACTIVITY_SELECT_TEXT,
-    MOCK_ACTIVITY_TRANSFORM_ASPECT,
-  ];
-  const mockActivitiesGlobalService = {
-    getAllActivities: () => of(MOCK_ACTIVITIES),
-    getAllActivitiesByUserId: (id: string) =>
-      of(MOCK_ACTIVITIES.filter((activity) => activity.author === id)),
+  const service = jasmine.createSpyObj('ActivitiesGlobalService', [
+    'getAllActivities',
+  ]);
+  const page = (activities: any) => {
+    service.getAllActivities.and.returnValue(activities);
+    TestBed.configureTestingModule({
+      imports: [ActivitiesGlobalModule, RouterTestingModule],
+    }).overrideProvider(ActivitiesGlobalService, { useValue: service });
+    const fixture = TestBed.createComponent(MosaicComponent);
+    fixture.detectChanges();
+    return { fixture, element: fixture.nativeElement as HTMLElement };
   };
+  const ALL = [MOCK_ACTIVITY_BEST_OPTION, MOCK_ACTIVITY_SELECT_TEXT];
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, RouterTestingModule, MatIconModule],
-      declarations: [MosaicComponent, GetLanguagePipe],
-      providers: [
-        {
-          provide: ActivitiesGlobalService,
-          useValue: mockActivitiesGlobalService,
-        },
-        AuthService,
-        SharedService,
-      ],
-    }).compileComponents();
-    service = TestBed.inject(ActivitiesGlobalService);
-    authService = TestBed.inject(AuthService);
-    // httpMock = TestBed.inject(HttpTestingController);
+  it('should link to each activity', () => {
+    const { element } = page(of(ALL));
+    const links = Array.from(element.querySelectorAll('h2 a'), (link) =>
+      link.getAttribute('href')
+    );
+    expect(links).toEqual(
+      ALL.map(({ type, _id }) => `/activity/${type}/play/${_id}`)
+    );
   });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(MosaicComponent);
-    component = fixture.componentInstance;
-    de = fixture.debugElement;
+  it('should filter with the tags of an activity', () => {
+    const { fixture, element } = page(of(ALL));
+    element
+      .querySelector<HTMLElement>('[aria-label="Filtrar per triar opció"]')!
+      .click();
     fixture.detectChanges();
+    expect(element.querySelectorAll('h2').length).toBe(1);
+    const select = element.querySelector<HTMLSelectElement>('#filterType')!;
+    expect(select.value).toBe('best_option');
   });
 
-  it(`${TITLE} 1 > should be created`, () => {
-    expect(component).toBeDefined();
-  });
-
-  it(`${TITLE} 2 > method loadActivities populates the component with data`, () => {
-    component.loadActivities();
-    fixture.isStable();
-    component.filteredActivities = MOCK_ACTIVITIES;
-    fixture.detectChanges();
-    expect(component.filteredActivities.length).not.toEqual(0);
-  });
-
-  it(`${TITLE} 3 > without filter, filteredActivities and activities$ have the same lenght and filtersApplied is false`, () => {
-    component.activities$ = MOCK_ACTIVITIES;
-    component.filteredActivities = MOCK_ACTIVITIES;
-    fixture.detectChanges();
-
-    const FILTERED = component.filteredActivities.length;
-    const UNFILTERED = component.activities$.length;
-    expect(FILTERED).toEqual(UNFILTERED);
-    expect(FILTERED === UNFILTERED).toBe(true);
-    expect(component.filtersApplied()).toBe(false);
-  });
-
-  it(`${TITLE} 4 > method filterByKeyword filters data`, () => {
-    component.activities$ = MOCK_ACTIVITIES;
-    component.filteredActivities = MOCK_ACTIVITIES;
-    fixture.detectChanges();
-
-    component.filterByKeyword('paradoxes');
-    fixture.detectChanges();
-    const FILTERED = component.filteredActivities.length;
-    const UNFILTERED = component.activities$.length;
-    expect(FILTERED).not.toEqual(UNFILTERED);
-    expect(FILTERED < UNFILTERED).toBe(true);
-    expect(FILTERED).toEqual(1);
-    expect(component.filtersApplied()).toBe(true);
-  });
-
-  it(`${TITLE} 5 > method filterByType filters data`, () => {
-    component.activities$ = MOCK_ACTIVITIES;
-    component.filteredActivities = MOCK_ACTIVITIES;
-    fixture.detectChanges();
-
-    component.filterByType('best_option');
-    fixture.detectChanges();
-    const FILTERED = component.filteredActivities.length;
-    const UNFILTERED = component.activities$.length;
-    expect(FILTERED).not.toEqual(UNFILTERED);
-    expect(FILTERED < UNFILTERED).toBe(true);
-    expect(FILTERED).toEqual(1);
-    expect(component.filtersApplied()).toBe(true);
-  });
-
-  it(`${TITLE} 6 > method filterByLanguage filters data`, () => {
-    component.activities$ = MOCK_ACTIVITIES;
-    component.filteredActivities = MOCK_ACTIVITIES;
-    fixture.detectChanges();
-
-    component.filterByLanguage('ca');
-    fixture.detectChanges();
-    const FILTERED = component.filteredActivities.length;
-    const UNFILTERED = component.activities$.length;
-    expect(FILTERED).toEqual(UNFILTERED);
-    expect(FILTERED === UNFILTERED).toBe(true);
-    expect(FILTERED).toEqual(3);
-    expect(component.filtersApplied()).toBe(false);
-  });
-
-  it(`${TITLE} 7 > method filterByAuthor filters data`, () => {
-    component.activities$ = MOCK_ACTIVITIES;
-    component.filteredActivities = MOCK_ACTIVITIES;
-    fixture.detectChanges();
-
-    component.filterByAuthor('ef4f0e28-86f8-4d2d-a56a-8b24d3286867');
-    fixture.detectChanges();
-    const FILTERED = component.filteredActivities.length;
-    const UNFILTERED = component.activities$.length;
-    expect(FILTERED).not.toEqual(UNFILTERED);
-    expect(FILTERED).toEqual(2);
-    expect(component.filtersApplied()).toBe(true);
-  });
-
-  it(`${TITLE} 8 > method removeFilters should remove filters`, () => {
-    component.activities$ = MOCK_ACTIVITIES;
-    component.filteredActivities = MOCK_ACTIVITIES;
-    fixture.detectChanges();
-
-    component.filterByType('select_text');
-    fixture.detectChanges();
-    const FILTERED = component.filteredActivities.length;
-    const UNFILTERED = component.activities$.length;
-    expect(FILTERED).not.toEqual(UNFILTERED);
-    expect(FILTERED === UNFILTERED).toBe(false);
-    expect(component.filtersApplied()).toBe(true);
-
-    component.removeFilters();
-    fixture.detectChanges();
-
-    const FILTERED2 = component.filteredActivities.length;
-    const UNFILTERED2 = component.activities$.length;
-    expect(FILTERED2).toEqual(UNFILTERED2);
-    expect(FILTERED2 === UNFILTERED2).toBe(true);
-    expect(FILTERED2).toEqual(3);
-    expect(component.filtersApplied()).toBe(false);
-  });
-
-  it(`${TITLE} 9 > method loadActivities return activities`, () => {
-    authService.setUser({
-      userId: 'ef4f0e28-86f8-4d2d-a56a-8b24d3286867',
-      accessToken: 'some weird user token',
-    });
-    component.loadActivities();
-    fixture.detectChanges();
-
-    const FILTERED = component.filteredActivities.length;
-    const UNFILTERED = component.activities$.length;
-    expect(FILTERED).toEqual(UNFILTERED);
-    expect(FILTERED === UNFILTERED).toBe(true);
-    expect(component.filtersApplied()).toBe(false);
+  it('should say that it is loading, or why it cannot', () => {
+    expect(page(NEVER).element.textContent).toContain('arribant les dades');
+    TestBed.resetTestingModule();
+    const { element } = page(throwError(() => ({ status: 0, message: '' })));
+    expect(element.querySelector('[role=alert]')!.textContent).toContain(
+      'connectar'
+    );
   });
 });

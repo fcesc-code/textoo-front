@@ -26,96 +26,83 @@
   @if (deleteError) {
     <p class="py-6 px-4 text-center" role="alert">{{ deleteError }}</p>
   }
-  <section class="w-[90%] sm:w-[85%] md:w-[75%] lg:w-screen-md">
-    <nav>
+  @if (!activities && !loadError) {
+    <p class="py-6" role="status">Estan arribant les dades...</p>
+  }
+  @if (activities && !activities.length) {
+    <p class="px-4 py-6 text-center">
+      Encara no has creat cap activitat. Tria'n un tipus per començar.
+    </p>
+  }
+  @if (activities?.length) {
+    <section class="mt-6 w-full max-w-4xl px-4">
+      <app-activity-filters
+        #filters="activityFilters"
+        [activities]="activities!"
+        [remember]="true"
+      ></app-activity-filters>
       <ul class="w-full">
-        @if (filtersApplied()) {
-          <li
-            class="mx-auto px-2 py-1 my-2 rounded-md drop-shadow-lg bg-gray-50 hover:bg-teal-700 hover:text-white hover:font-semibold hover:tracking-wide hover:shadow-md hover:shadow-teal-100"
-            (click)="removeFilters()"
+        @for (activity of filters.shown; track activity._id) {
+          <li class="my-4 rounded-lg border-2 border-slate-100 bg-white px-6 py-4 shadow-lg shadow-gray-200 hover:border-emerald-100 hover:shadow-emerald-300/20">
+            <div
+              class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start"
             >
-            Borrar filtres
-          </li>
-        }
-      </ul>
-    </nav>
-    <ul class="w-full">
-      @for (activity of this.filteredActivities; track activity) {
-        <li
-          class="my-4 mx-4 border-2 border-slate-100 rounded-lg px-6 py-4 bg-white shadow-lg shadow-gray-200 hover:shadow-emerald-300/20 hover:border-emerald-100"
-          >
-          <div class="flex flex-row justify-between items-center h-full">
-            <section class="">
-              <h3 class="leading-18 font-semibold text-2xl text-black my-3">
-                {{ activity.title }}
-              </h3>
-              <p>{{ activity.task }}</p>
-              @if (activity.font.author) {
-                <p>
-                  Basat en: {{ activity.font.author }}
-                </p>
-              }
-            </section>
-            <section class="flex flex-col justify-between items-end h-[100%]">
-              <div class="">
-                <mat-icon
-                [routerLink]="[
-                  '/activity/' + activity.type + '/play/' + activity._id
-                ]"
-                  class="leading-12 align-middle ml-3 hover:text-teal-600"
-                  title="juga"
-                  >play_circle_outline</mat-icon
+              <div>
+                <h2 class="my-3 text-2xl font-semibold text-black">
+                  <a
+                    class="hover:underline"
+                    [routerLink]="address(activity, 'play')"
+                    >{{ activity.title }}</a
+                  >
+                </h2>
+                <p>{{ activity.task }}</p>
+                @if (activity.font?.author) {
+                  <p>Basat en: {{ activity.font.author }}</p>
+                }
+              </div>
+              <div class="shrink-0 text-slate-600 sm:text-right">
+                <p class="text-slate-900">
+                  <a
+                    class="ml-3 inline-block hover:text-teal-600"
+                    title="resultats"
+                    [attr.aria-label]="'resultats de ' + activity.title"
+                    [routerLink]="['/progress/students', activity._id]"
+                    ><mat-icon class="align-middle">bar_chart</mat-icon></a
                   >
                   @if (canEdit(activity)) {
-                    <mat-icon
-                [routerLink]="[
-                  '/activity/' + activity.type + '/edit/' + activity._id
-                ]"
-                    class="leading-12 align-middle ml-3 hover:text-teal-600"
-                    title="edita"
-                    >edit</mat-icon
+                    <a
+                      class="ml-3 inline-block hover:text-teal-600"
+                      title="edita"
+                      [attr.aria-label]="'edita ' + activity.title"
+                      [routerLink]="address(activity, 'edit')"
+                      ><mat-icon class="align-middle">edit</mat-icon></a
                     >
                   }
-                    <button
-                      type="button"
-                      class="ml-3 align-middle hover:text-red-600"
-                      title="esborra"
-                      [attr.aria-label]="'esborra ' + activity.title"
-                      (click)="removeActivity(activity)"
-                      >
-                      <mat-icon class="leading-12 align-middle">delete</mat-icon>
-                    </button>
-                    </div>
-                    <p>creada: {{ activity.timestamps.created | date: "d.M.y" }}</p>
-                    <p>
-                      modificada: {{ activity.timestamps.modified | date: "d.M.y" }}
-                    </p>
-                  </section>
-                </div>
-                <ul class="flex flex-row flex-wrap justify-center items-center my-3">
-                  <li
-                    class="px-6 py-2 mx-3 my-2 rounded-md shadow-md shadow-gray-100 bg-green-200 hover:bg-green-300 hover:shadow-green-200/80 hover:font-semibold"
-                    (click)="filterByLanguage(activity.language)"
-                    >
-                    {{ activity.language | getLanguage }}
-                  </li>
-                  <li
-                    class="px-6 py-2 mx-3 my-2 rounded-md shadow-md shadow-gray-100 bg-lime-100 hover:bg-lime-200 hover:shadow-lime-200/80 hover:font-semibold"
-                    (click)="filterByType(activity.type)"
-                    >
-                    {{ activity.type }}
-                  </li>
-                  @for (keyword of activity.keywords; track keyword) {
-                    <li
-                      class="px-6 py-2 mx-3 my-2 rounded-md shadow-md shadow-gray-100 bg-emerald-100 hover:bg-emerald-200 hover:shadow-emerald-200/80 hover:font-semibold"
-                      (click)="filterByKeyword(keyword)"
-                      >
-                      {{ keyword }}
-                    </li>
-                  }
-                </ul>
-              </li>
-            }
-          </ul>
-        </section>
-      </div>
+                  <button
+                    type="button"
+                    class="ml-3 hover:text-red-600"
+                    title="esborra"
+                    [attr.aria-label]="'esborra ' + activity.title"
+                    (click)="removeActivity(activity)"
+                  >
+                    <mat-icon class="align-middle">delete</mat-icon>
+                  </button>
+                </p>
+                <p>creada: {{ activity.timestamps.created | date: "d/M/y" }}</p>
+                <p>
+                  modificada: {{ activity.timestamps.modified | date: "d/M/y" }}
+                </p>
+              </div>
+            </div>
+            <app-activity-tags
+              [activity]="activity"
+              [filters]="filters"
+            ></app-activity-tags>
+          </li>
+        } @empty {
+          <li class="py-6">Cap activitat no coincideix amb el que busques.</li>
+        }
+      </ul>
+    </section>
+  }
+</div>

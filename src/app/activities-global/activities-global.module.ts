@@ -15,11 +15,19 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 /* Components */
+import { ActivityFiltersComponent } from './components/filters/activity-filters.component';
+import { ActivityTagsComponent } from './components/filters/activity-tags.component';
 import { MosaicComponent } from './components/mosaic/mosaic.component';
 import { DashboardComponent } from './components/dashboard/dashboard.component';
 
 @NgModule({
-  declarations: [GetLanguagePipe, MosaicComponent, DashboardComponent],
+  declarations: [
+    ActivityFiltersComponent,
+    ActivityTagsComponent,
+    GetLanguagePipe,
+    MosaicComponent,
+    DashboardComponent,
+  ],
   imports: [
     CommonModule,
     ReactiveFormsModule,
@@ -31,6 +39,6 @@ import { DashboardComponent } from './components/dashboard/dashboard.component';
     SharedModule,
   ],
   providers: [ActivitiesGlobalService, UserService],
-  exports: [GetLanguagePipe],
+  exports: [ActivityFiltersComponent, ActivityTagsComponent, GetLanguagePipe],
 })
 export class ActivitiesGlobalModule {}

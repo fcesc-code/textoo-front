@@ -1,108 +1,54 @@
-<div class="w-full flex flex-col justify-start items-center mb-6">
+<div class="mx-auto mb-6 w-full max-w-2xl px-4">
+  <h2 class="pb-2 pt-6 text-center text-2xl font-light text-emerald-800">
+    {{ selected ? "Activitat de la partida" : "Tria una activitat" }}
+  </h2>
   @if (loadError) {
-    <p class="py-6 px-4 text-center" role="alert">{{ loadError }}</p>
+    <p class="px-4 py-6 text-center" role="alert">{{ loadError }}</p>
   }
-  <section class="w-full">
-    @if (!filtersApplied()) {
-      <h2
-        class="mx-4 px-6 font-light text-2xl py-6 text-center text-emerald-800 tracking-wide"
-        >
-        Totes les activitats
-      </h2>
-    }
-    @if (filtersApplied() && filteredActivities.length > 1) {
-      <h2
-        class="mx-4 px-6 font-light text-2xl py-6 text-center text-emerald-800 tracking-wide"
-        >
-        Filtre activitats
-      </h2>
-    }
-    @if (filtersApplied() && filteredActivities.length === 1) {
-      <h2
-        class="mx-4 px-6 font-light text-2xl py-6 text-center text-emerald-800 tracking-wide"
-        >
-        Activitat del joc
-      </h2>
-    }
-    <nav class="w-full mb-4 flex flex-col justify-start items-center">
-      @if (filtersApplied()) {
-        <button
-          class="mx-auto px-8 py-2 my-2 rounded-md drop-shadow-lg bg-emerald-100 hover:bg-teal-700 hover:text-white hover:font-semibold hover:tracking-wide hover:shadow-md hover:shadow-teal-100"
-          (click)="removeFilters()"
-          >
-          {{
-          filtersApplied() && filteredActivities.length === 1
-          ? "Desfés selecció"
-          : "Esborrar filtre"
-          }}
-        </button>
-      }
-    </nav>
-    @if (
-      !filtersApplied() || (filtersApplied() && filteredActivities.length > 1)
-      ) {
-      <p
-        class="mx-4 px-6 font-light"
-        >
-        Selecciona una activitat per vincular-la al joc. Podràs canviar-la
-        posteriorment.
-      </p>
-    }
-    @if (filtersApplied() && filteredActivities.length === 1) {
-      <p
-        class="mx-4 px-6 font-light"
-        >
-        El teu joc desenvoluparà aquesta activitat. Esborra els filtres i
-        selecciona'n una de nova per canviar-la.
-      </p>
-    }
-  </section>
-  <section class="w-full">
+  @if (selected) {
+    <div class="my-4 rounded-lg border-2 border-slate-100 bg-white px-6 py-4 shadow-lg shadow-gray-200 hover:border-emerald-100 hover:shadow-emerald-300/20">
+      <h3 class="my-3 text-2xl font-semibold text-black">
+        {{ selected.title }}
+      </h3>
+      <p>{{ selected.task }}</p>
+      <button
+        type="button"
+        id="changeActivity"
+        class="mt-4 rounded-md border border-teal-700 px-4 py-2 font-semibold text-teal-800 hover:bg-teal-50"
+        (click)="pick()"
+      >
+        Triar-ne una altra
+      </button>
+    </div>
+  } @else {
+    <app-activity-filters
+      #filters="activityFilters"
+      [activities]="activities"
+    ></app-activity-filters>
     <ul class="w-full">
-      @for (activity of this.filteredActivities; track activity) {
-        <li
-          class="my-4 mx-4 border-2 border-slate-100 rounded-lg px-6 py-4 bg-white shadow-lg shadow-gray-200 hover:shadow-emerald-300/20 hover:border-emerald-100"
+      @for (activity of filters.shown; track activity._id) {
+        <li class="my-4 rounded-lg border-2 border-slate-100 bg-white px-6 py-4 shadow-lg shadow-gray-200 hover:border-emerald-100 hover:shadow-emerald-300/20">
+          <h3 class="my-3 text-2xl font-semibold text-black">
+            {{ activity.title }}
+          </h3>
+          <p>{{ activity.task }}</p>
+          @if (activity.font?.author) {
+            <p>Basat en: {{ activity.font.author }}</p>
+          }
+          <app-activity-tags
+            [activity]="activity"
+            [filters]="filters"
+          ></app-activity-tags>
+          <button
+            type="button"
+            class="rounded-md border border-teal-700 px-4 py-2 font-semibold text-teal-800 hover:bg-teal-50"
+            [attr.aria-label]="'Triar ' + activity.title"
+            (click)="pick(activity)"
           >
-          <div
-            id="{{ activity._id }}"
-            (click)="retainId(activity._id, activity.title)"
-            class="hover:bg-emerald-100"
-            >
-            <h3 class="leading-18 font-semibold text-2xl text-black my-3">
-              {{ activity.title }}
-            </h3>
-            <p>{{ activity.task }}</p>
-            <!-- <p>Autor: {{ activity.author }}</p> -->
-            @if (activity.font.author) {
-              <p>
-                Basat en: {{ activity.font.author }}
-              </p>
-            }
-          </div>
-          <ul class="flex flex-row flex-wrap justify-start items-center my-3">
-            <li
-              class="px-6 py-2 mx-3 my-2 rounded-md shadow-md shadow-gray-100 bg-green-200 hover:bg-green-300 hover:shadow-green-200/80 hover:font-semibold"
-              (click)="filterByLanguage(activity.language)"
-              >
-              {{ activity.language | getLanguage }}
-            </li>
-            <li
-              class="px-6 py-2 mx-3 my-2 rounded-md shadow-md shadow-gray-100 bg-lime-100 hover:bg-lime-200 hover:shadow-lime-200/80 hover:font-semibold"
-              (click)="filterByType(activity.type)"
-              >
-              {{ activity.type }}
-            </li>
-            @for (keyword of activity.keywords; track keyword) {
-              <li
-                class="px-6 py-2 mx-3 my-2 rounded-md shadow-md shadow-gray-100 bg-emerald-100 hover:bg-emerald-200 hover:shadow-emerald-200/80 hover:font-semibold"
-                (click)="filterByKeyword(keyword)"
-                >
-                {{ keyword }}
-              </li>
-            }
-          </ul>
+            Triar
+          </button>
         </li>
       }
     </ul>
-  </section>
+  }
 </div>
