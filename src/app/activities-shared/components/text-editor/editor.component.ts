@@ -15,6 +15,13 @@ import {
   readMarks,
 } from './question-marks';
 
+const TOOLS = {
+  color: 'Color del text',
+  background: 'Color de fons',
+  size: 'Mida del text',
+  align: 'Alineació',
+};
+
 @Component({
   standalone: false,
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -69,7 +76,19 @@ export class EditorComponent {
       event.clipboard.dangerouslyPasteHTML(addMarks(this.text, this.marks));
     }
     this.quill = event;
+    this.nameTools();
     this.tell(this.loaded);
+  }
+
+  /** The lists of the bar have no name for the screen readers. */
+  private nameTools(): void {
+    const bar: HTMLElement | undefined =
+      this.quill.getModule?.('toolbar')?.container;
+    for (const [tool, name] of Object.entries(TOOLS)) {
+      bar
+        ?.querySelector(`.ql-${tool} .ql-picker-label`)
+        ?.setAttribute('aria-label', name);
+    }
   }
 
   changed(): void {

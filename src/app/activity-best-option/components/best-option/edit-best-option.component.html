@@ -2,11 +2,11 @@
   <section
     class="mb-6 border-2 border-slate-100 rounded-lg px-6 py-6 bg-white drop-shadow-lg hover:drop-shadow-xl hover:shadow-emerald-300 hover:border-emerald-300 lg:max-w-screen-lg mx-auto"
     >
-    <h3
+    <h2
       class="font-semibold text-lg pb-3 text-center sm:text-left text-emerald-900"
       >
       Text base
-    </h3>
+    </h2>
     @if (this.activity) {
       <app-editor
         style="padding-bottom: 1.5rem"
@@ -34,11 +34,11 @@
   <section
     class="mb-6 border-2 border-slate-100 rounded-lg px-6 pt-6 bg-white drop-shadow-lg hover:drop-shadow-xl hover:shadow-emerald-300 hover:border-emerald-300 lg:max-w-screen-lg mx-auto"
     >
-    <h3
+    <h2
       class="font-semibold text-lg pb-3 text-center sm:text-left text-emerald-900"
       >
       Qüestions
-    </h3>
+    </h2>
     @if (this.questions) {
       <div class="my-3">
         @for (question of this.questions; track question.id) {

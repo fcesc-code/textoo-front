@@ -46,6 +46,8 @@
         }
         @for (option of question.options; track option.index) {
           <app-edit-option-best-option
+            role="group"
+            [attr.aria-label]="'Opció ' + option.index"
             class="w-full"
             [option]="option"
             (optionResponse)="updateOption($event)"
