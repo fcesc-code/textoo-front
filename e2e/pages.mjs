@@ -12,6 +12,19 @@ export const see = (page, pattern, selector) =>
     throw new Error(`${error.message}. There is: ${now.slice(0, 600)}`);
   });
 
+/** Waits until the page has something, and has stopped changing. */
+export async function settled(page) {
+  let before = '';
+  let same = 0;
+  await until('the page stops changing', async () => {
+    const now = await page.$eval('app-root', (e) => e.innerHTML);
+    const loading = /Carregant|Estan arribant/.test(await textOf(page));
+    same = now === before && !loading ? same + 1 : 0;
+    before = now;
+    return same >= 4;
+  });
+}
+
 export const pathOf = (page) => page.url().replace(WEB, '');
 
 export const goTo = (page, path) => page.goto(WEB + path);

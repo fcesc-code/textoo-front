@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { after, before, it } from 'node:test';
 import { ACTIVITIES } from './activities.mjs';
-import { answerWith, goTo, pathOf, press } from './pages.mjs';
+import { answerWith, goTo, pathOf, press, settled } from './pages.mjs';
 import { startWorld } from './world.mjs';
 
 const AXE = readFileSync(
@@ -30,7 +30,7 @@ before(async () => {
 after(() => world?.stop());
 
 async function check(target, name) {
-  await target.waitForNetworkIdle({ idleTime: 300 });
+  await settled(target);
   await target.evaluate(AXE);
   const found = await target.evaluate(async () => {
     const { violations } = await window.axe.run(document, {
