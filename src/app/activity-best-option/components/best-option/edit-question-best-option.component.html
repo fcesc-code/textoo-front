@@ -6,18 +6,24 @@
     <p class="font-bold text-3xl text-emerald-700 self-center">
       Q.{{ question.id }}
     </p>
-    <mat-icon
-      class="hover:text-emerald-600 my-6 scale-125"
-      title="afegir opció"
-      (click)="addOption()"
-      >add</mat-icon
+    <button
+        type="button"
+        class="my-6 scale-125 hover:text-emerald-600"
+        title="afegir opció"
+        [attr.aria-label]="'afegir opció a la qüestió ' + question.id"
+        (click)="addOption()"
       >
-      <mat-icon
-        class="hover:text-red-600 my-6 scale-125"
+        <mat-icon class="align-middle">add</mat-icon>
+      </button>
+      <button
+        type="button"
+        class="my-6 scale-125 hover:text-red-600"
         title="eliminar qüestió"
+        [attr.aria-label]="'eliminar la qüestió ' + question.id"
         (click)="removeQuestion()"
-        >delete</mat-icon
-        >
+      >
+        <mat-icon class="align-middle">delete</mat-icon>
+      </button>
       </div>
       <div class="w-[88%] flex flex-col justify-between items-start pb-2 pr-6">
         @if (!inText) {

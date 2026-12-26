@@ -32,7 +32,7 @@ export const routes: Routes = [
   },
   {
     path: 'activities/dashboard',
-    title: 'Activitats creades per mi',
+    title: 'Les meves activitats',
     component: DashboardComponent,
   },
   {

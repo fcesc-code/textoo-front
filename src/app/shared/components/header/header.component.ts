@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { MenuItem, menuFor } from '../../constants/menu';
 import { HeaderMenus } from '../../models/header-menus.dto';
 import { HeaderMenusService } from '../../services/header-menus.service';
 import { LocalStorageService } from '../../services/local-storage.service';
@@ -30,6 +31,10 @@ export class HeaderComponent implements OnInit {
     this.showAuthSection = false;
     this.showNoAuthSection = true;
     this.color = 'accent';
+  }
+
+  get items(): MenuItem[] {
+    return menuFor(this.showAuthSection);
   }
 
   ngOnInit(): void {

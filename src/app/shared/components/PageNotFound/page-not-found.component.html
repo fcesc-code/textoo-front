@@ -29,49 +29,55 @@
     <ul
       class="flex flex-col flex-wrap justify-start items-center sm:items-start mx-6 sm:ml-0 sm:mr-6 md:mx-6 mb-6 mt-0 sm:mt-3 md:mt-7"
       >
-      <li
-        class="my-1 py-2 px-4 w-48 text-center md:text-left hover:bg-emerald-100 hover:rounded-lg border-2 cursor-pointer rounded-md"
-        [routerLink]="'/home'"
+      <li>
+        <a
+          class="my-1 block w-48 rounded-md border-2 px-4 py-2 text-center hover:bg-emerald-100 md:text-left"
+          routerLink="/home"
+          >Anar a l'inici</a
         >
-        Anar a l'inici
       </li>
-      <li
-        class="my-1 py-2 px-4 w-48 text-center md:text-left hover:bg-emerald-100 hover:rounded-lg border-2 cursor-pointer rounded-md"
-        [routerLink]="'/games/join'"
+      <li>
+        <a
+          class="my-1 block w-48 rounded-md border-2 px-4 py-2 text-center hover:bg-emerald-100 md:text-left"
+          routerLink="/games/join"
+          >Entrar a una partida</a
         >
-        Jugar una partida
       </li>
       @if (!userIsLoggedIn) {
-        <li
-          class="my-1 py-2 px-4 w-48 text-center md:text-left hover:bg-emerald-100 hover:rounded-lg border-2 cursor-pointer rounded-md"
-          [routerLink]="'/login'"
-          >
-          Connectar-me
-        </li>
+        <li>
+        <a
+          class="my-1 block w-48 rounded-md border-2 px-4 py-2 text-center hover:bg-emerald-100 md:text-left"
+          routerLink="/login"
+          >Connectar-me</a
+        >
+      </li>
       }
       @if (!userIsLoggedIn) {
-        <li
-          class="my-1 py-2 px-4 w-48 text-center md:text-left hover:bg-emerald-100 hover:rounded-lg border-2 cursor-pointer rounded-md"
-          [routerLink]="'/user/register'"
-          >
-          Descobreix textoo
-        </li>
+        <li>
+        <a
+          class="my-1 block w-48 rounded-md border-2 px-4 py-2 text-center hover:bg-emerald-100 md:text-left"
+          routerLink="/user/register"
+          >Crear un compte</a
+        >
+      </li>
       }
       @if (userIsLoggedIn) {
-        <li
-          class="my-1 py-2 px-4 w-48 text-center md:text-left hover:bg-emerald-100 hover:rounded-lg border-2 cursor-pointer rounded-md"
-          [routerLink]="'/activities/dashboard'"
-          >
-          Les meves activitats
-        </li>
+        <li>
+        <a
+          class="my-1 block w-48 rounded-md border-2 px-4 py-2 text-center hover:bg-emerald-100 md:text-left"
+          routerLink="/activities/dashboard"
+          >Les meves activitats</a
+        >
+      </li>
       }
       @if (userIsLoggedIn) {
-        <li
-          class="my-1 py-2 px-4 w-48 text-center md:text-left hover:bg-emerald-100 hover:rounded-lg border-2 cursor-pointer rounded-md"
-          [routerLink]="'/games/dashboard'"
-          >
-          Els meus jocs
-        </li>
+        <li>
+        <a
+          class="my-1 block w-48 rounded-md border-2 px-4 py-2 text-center hover:bg-emerald-100 md:text-left"
+          routerLink="/games/dashboard"
+          >Les meves partides</a
+        >
+      </li>
       }
     </ul>
     <img

@@ -7,4 +7,8 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   templateUrl: './footer.component.html',
   styleUrls: ['./footer.component.sass'],
 })
-export class FooterComponent {}
+export class FooterComponent {
+  goToTop(): void {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}

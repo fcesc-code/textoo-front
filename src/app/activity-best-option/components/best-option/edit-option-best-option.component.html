@@ -59,11 +59,14 @@
         </mat-error>
       }
     </mat-form-field>
-    <mat-icon
-      class="ml-3 hover:text-red-600"
-      title="eliminar opció"
-      (click)="removeOption()"
-      >delete</mat-icon
+    <button
+        type="button"
+        class="ml-3 hover:text-red-600"
+        title="eliminar opció"
+        aria-label="eliminar opció"
+        (click)="removeOption()"
       >
+        <mat-icon class="align-middle">delete</mat-icon>
+      </button>
     </div>
   </form>

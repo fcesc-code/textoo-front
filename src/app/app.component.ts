@@ -6,6 +6,7 @@ import { HeaderMenusService } from './shared/services/header-menus.service';
 import { LocalStorageService } from './shared/services/local-storage.service';
 import { Store } from '@ngrx/store';
 import { AppState } from './app.reducer';
+import { MenuItem, menuFor } from './shared/constants/menu';
 import { HeaderMenus } from './shared/models/header-menus.dto';
 import { AUTH_ACTIONS } from './auth/actions/auth.actions';
 import { AuthService } from './auth/services/auth.service';
@@ -38,6 +39,10 @@ export class AppComponent implements OnDestroy, OnInit, AfterContentInit {
     );
     this.showAuthSection = false;
     this.showNoAuthSection = true;
+  }
+
+  get items(): MenuItem[] {
+    return menuFor(this.showAuthSection);
   }
 
   ngOnInit(): void {
