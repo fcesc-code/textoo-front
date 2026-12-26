@@ -1,0 +1,115 @@
+<div class="mx-auto mb-10 w-full max-w-5xl px-4">
+  <h1 class="pt-4 text-center text-2xl font-bold text-emerald-900">
+    Resultats dels alumnes
+  </h1>
+  <p class="py-2 text-center text-slate-600">
+    Com van els altres a les activitats que has creat, sense noms. Les teves
+    proves no hi compten.
+  </p>
+  <app-period [days]="days" (daysChange)="load($event)"></app-period>
+  @if (error) {
+    <p class="py-6 text-center" role="alert">{{ error }}</p>
+  } @else if (!data) {
+    <p class="py-6 text-center" role="status">Estan arribant les dades...</p>
+  }
+  @if (data && !data.totals.played) {
+    <p class="py-6 text-center">
+      Ningú ha acabat cap activitat teva en aquest temps. Comparteix-ne l'adreça
+      o fes una partida.
+      <a
+        routerLink="/activities/dashboard"
+        class="font-semibold text-emerald-800 underline"
+        >Les meves activitats</a
+      >
+    </p>
+  }
+  @if (data && data.totals.played) {
+    <dl class="mb-4 grid grid-cols-2 gap-4 md:grid-cols-4">
+      <app-stat-tile
+        label="Encerts"
+        [value]="(data.totals.accuracy | number: '1.0-0') + ' %'"
+        [note]="trend"
+      ></app-stat-tile>
+      <app-stat-tile label="Alumnes" [value]="data.people"></app-stat-tile>
+      <app-stat-tile
+        label="Vegades jugades"
+        [value]="data.totals.played"
+      ></app-stat-tile>
+      <app-stat-tile
+        label="Temps mitjà"
+        [value]="data.totals.seconds / data.totals.played | duration"
+        note="cada vegada"
+      ></app-stat-tile>
+    </dl>
+    <div class="grid gap-4 md:grid-cols-2">
+      <section class="rounded-lg border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="evolution">
+        <h2 id="evolution" class="mb-4 text-xl font-semibold text-emerald-900">Evolució</h2>
+        <app-week-chart [weeks]="data.weeks"></app-week-chart>
+      </section>
+      <div class="flex flex-col gap-4">
+        <section class="rounded-lg border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="answers">
+          <h2 id="answers" class="mb-4 text-xl font-semibold text-emerald-900">Totes les respostes</h2>
+          <app-answers-bar [totals]="data.totals"></app-answers-bar>
+        </section>
+        <section class="rounded-lg border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="types">
+          <h2 id="types" class="mb-4 text-xl font-semibold text-emerald-900">Encerts per tipus d'activitat</h2>
+          <app-type-totals [types]="data.types"></app-type-totals>
+        </section>
+      </div>
+    </div>
+    <section class="mt-4 rounded-lg border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="hardest">
+      <h2 id="hardest" class="mb-4 text-xl font-semibold text-emerald-900">On s'encallen més</h2>
+      <app-question-table
+        [questions]="data.hardest"
+        [withActivity]="true"
+      ></app-question-table>
+    </section>
+    <section class="mt-4 rounded-lg border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="activities">
+      <h2 id="activities" class="mb-4 text-xl font-semibold text-emerald-900">Activitat per activitat</h2>
+      <p class="mb-3 text-sm text-slate-600">
+        Primer les que costen més. Obre'n una per veure-hi cada pregunta.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left">
+          <thead>
+            <tr class="border-b border-slate-300">
+              <th scope="col" class="py-2 pr-4">Activitat</th>
+              <th scope="col" class="py-2 pr-4">Tipus</th>
+              <th scope="col" class="py-2 pr-4 text-right">Alumnes</th>
+              <th scope="col" class="py-2 pr-4 text-right">Vegades</th>
+              <th scope="col" class="py-2 pr-4 text-right">Temps mitjà</th>
+              <th scope="col" class="w-1/4 min-w-[9rem] py-2">Encerts</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (activity of data.activities; track activity.activity) {
+              <tr class="border-b border-slate-100">
+                <td class="py-2 pr-4">
+                  <a
+                    class="text-emerald-800 underline"
+                    [routerLink]="['/progress/students', activity.activity]"
+                    [queryParams]="{ days: days }"
+                    >{{ activity.title }}</a
+                  >
+                </td>
+                <td class="py-2 pr-4">{{ activity.type | typeName }}</td>
+                <td class="py-2 pr-4 text-right tabular-nums">
+                  {{ activity.people }}
+                </td>
+                <td class="py-2 pr-4 text-right tabular-nums">
+                  {{ activity.played }}
+                </td>
+                <td class="py-2 pr-4 text-right tabular-nums">
+                  {{ activity.seconds / activity.played | duration }}
+                </td>
+                <td class="py-2">
+                  <app-meter [value]="activity.accuracy"></app-meter>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</div>
