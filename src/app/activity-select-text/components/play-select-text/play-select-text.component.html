@@ -4,14 +4,18 @@
 <article
   class="mx-auto my-6 px-4 sm:px-2 md:px-0 py-6 max-w-[90%] flex flex-col justify-start items-center overflow-hidden shadow-lg bg-white"
   >
-  <h2 class="font-semibold text-2xl py-3 text-center tracking-wide">
+  <div
+    role="heading"
+    [attr.aria-level]="multiplayer ? 2 : 1"
+    class="font-semibold text-2xl py-3 text-center tracking-wide"
+  >
     {{ this.activity?.title }}
-  </h2>
+  </div>
   @if (this.activity?.text && !this.completed) {
     <div
       class="mx-auto w-[95%] sm:w-[90%] md:w-[85%]"
       >
-      <h3 class="font-medium text-emerald-800 my-2">{{ this.activity?.task }}</h3>
+      <p class="font-medium text-emerald-800 my-2">{{ this.activity?.task }}</p>
       @if (this.activity.text) {
         <section
           [id]="this.idMainSelector"
