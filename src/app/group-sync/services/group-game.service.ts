@@ -1,48 +1,44 @@
+import { HttpClient } from '@angular/common/http';
 import {
   EnvironmentInjector,
   Injectable,
   runInInjectionContext,
 } from '@angular/core';
-import { Observable } from 'rxjs';
-import { Game, newGame } from '../interfaces/game.dto';
-import { newGameCode } from '../utils/game-code';
-import { toGame } from '../utils/game.utils';
 import {
-  collection,
-  deleteDoc,
   doc,
   DocumentReference,
   Firestore,
   getDoc,
-  getDocs,
   onSnapshot,
-  query,
-  runTransaction,
-  updateDoc,
-  where,
 } from '@angular/fire/firestore';
+import { catchError, firstValueFrom, Observable } from 'rxjs';
+import { AuthService } from 'src/app/auth/services/auth.service';
+import { PlayedActivity } from 'src/app/progress/services/results.service';
+import { SharedService } from 'src/app/shared/services/shared.service';
+import { API_CONTROLLERS, API_URL } from 'src/routes/API_ROUTES';
+import {
+  Game,
+  GameArrival,
+  GameInput,
+  SavedAnswer,
+} from '../interfaces/game.dto';
+import { toGame } from '../utils/game.utils';
 
-const ATTEMPTS = 5;
-
+/** The games are seen in Firestore, but only the API can change them. */
 @Injectable({
   providedIn: 'root',
 })
 export class GroupGameService {
   private collection = 'games';
+  private API = `${API_URL}/${API_CONTROLLERS.games}`;
 
-  constructor(private db: Firestore, private injector: EnvironmentInjector) {}
-
-  getGamesByUser(userId: string): Promise<Game[]> {
-    return this.run(async () => {
-      const snapshot = await getDocs(
-        query(
-          collection(this.db, this.collection),
-          where('status.organizer', '==', userId)
-        )
-      );
-      return snapshot.docs.map((game) => toGame(game.id, game.data()));
-    });
-  }
+  constructor(
+    private db: Firestore,
+    private injector: EnvironmentInjector,
+    private http: HttpClient,
+    private authService: AuthService,
+    private sharedService: SharedService
+  ) {}
 
   getGame(gameId: string): Promise<Game | null> {
     return this.run(async () => {
@@ -66,52 +62,74 @@ export class GroupGameService {
     );
   }
 
-  /**
-   * Applies a change on the latest version of the game. Several players change
-   * it at the same time, so nobody must write from the copy they have.
-   */
-  changeGame(
-    gameId: string,
-    change: (game: Game) => Partial<Game> | null
-  ): Promise<void> {
-    return this.run(() =>
-      runTransaction(this.db, async (transaction) => {
-        const ref = this.gameDoc(gameId);
-        const snapshot = await transaction.get(ref);
-        if (!snapshot.exists()) return;
-        const changes = change(toGame(gameId, snapshot.data()));
-        if (changes) transaction.update(ref, changes as any);
-      })
-    );
-  }
-
-  deleteGame(gameId: string): Promise<void> {
-    return this.run(() => deleteDoc(this.gameDoc(gameId)));
+  /** Those that I organize. */
+  async getMyGames(): Promise<Game[]> {
+    const games = await this.ask(this.http.get<Game[]>(this.API));
+    return games.map((game) => toGame(game.id, game));
   }
 
   /** Returns the code that the players need to enter. */
-  async createGame(game: newGame): Promise<string> {
-    for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
-      const code = newGameCode();
-      if (await this.createWith(code, game)) return code;
-    }
-    throw new Error('There is no free code for the game');
+  async createGame(game: GameInput): Promise<string> {
+    const { code } = await this.ask(
+      this.http.post<{ code: string }>(this.API, game)
+    );
+    return code;
   }
 
-  /** Only if nobody has the same code. */
-  private createWith(code: string, game: newGame): Promise<boolean> {
-    return this.run(() =>
-      runTransaction(this.db, async (transaction) => {
-        const ref = this.gameDoc(code);
-        if ((await transaction.get(ref)).exists()) return false;
-        transaction.set(ref, game);
-        return true;
-      })
+  /** The game starts again. */
+  async updateGame(gameId: string, game: GameInput): Promise<void> {
+    await this.ask(this.http.put(this.address(gameId), game));
+  }
+
+  async deleteGame(gameId: string): Promise<void> {
+    await this.ask(this.http.delete(this.address(gameId)));
+  }
+
+  join(gameId: string): Promise<GameArrival> {
+    return this.ask(
+      this.http.post<GameArrival>(this.address(gameId, 'join'), {})
     );
   }
 
-  updateGame(gameId: string, data: Partial<Game>): Promise<void> {
-    return this.run(() => updateDoc(this.gameDoc(gameId), data as any));
+  answer(gameId: string, played: PlayedActivity): Promise<SavedAnswer> {
+    return this.ask(
+      this.http.post<SavedAnswer>(this.address(gameId, 'answer'), played)
+    );
+  }
+
+  /** Without it, the others would see that the player has left. */
+  giveSignOfLife(gameId: string): Promise<void> {
+    return this.tell(gameId, 'here');
+  }
+
+  leave(gameId: string): Promise<void> {
+    return this.tell(gameId, 'leave');
+  }
+
+  /** The API closes the game only if it has to. */
+  close(gameId: string): Promise<void> {
+    return this.tell(gameId, 'close');
+  }
+
+  private ask<T>(request: Observable<T>): Promise<T> {
+    return firstValueFrom(
+      request.pipe(catchError(this.sharedService.handleError))
+    );
+  }
+
+  /** Without the spinner, and also while the page is closing. */
+  private async tell(gameId: string, what: string): Promise<void> {
+    const { ok, status } = await fetch(this.address(gameId, what), {
+      method: 'POST',
+      keepalive: true,
+      headers: { Authorization: `Bearer ${this.authService.getToken()}` },
+    });
+    if (!ok) throw new Error(`The API answered ${status} to ${what}`);
+  }
+
+  private address(gameId: string, action = ''): string {
+    const game = `${this.API}/${encodeURIComponent(gameId)}`;
+    return action ? `${game}/${action}` : game;
   }
 
   private gameDoc(gameId: string): DocumentReference {

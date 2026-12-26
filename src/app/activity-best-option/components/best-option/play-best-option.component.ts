@@ -62,7 +62,7 @@ export class PlayBestOptionComponent
     super();
   }
   @Input() game: string = '';
-  @Output() answerEvent: EventEmitter<Answer> = new EventEmitter();
+  @Output() answerEvent: EventEmitter<PlayedActivity> = new EventEmitter();
 
   ngOnInit(): void {
     this.selectedOptions = [];
@@ -147,7 +147,7 @@ export class PlayBestOptionComponent
       answers,
     });
 
-    this.answerEvent.emit(ANSWER);
+    this.answerEvent.emit(this.played);
     return ANSWER;
   }
 

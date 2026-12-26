@@ -17,7 +17,11 @@ import { AppRoutingModule } from './app-routing.module';
 import { environment } from '../environments/environment';
 /* firebase */
 import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
-import { provideFirestore, getFirestore } from '@angular/fire/firestore';
+import {
+  connectFirestoreEmulator,
+  getFirestore,
+  provideFirestore,
+} from '@angular/fire/firestore';
 import { provideStorage, getStorage } from '@angular/fire/storage';
 /* Service worker module */
 import { ServiceWorkerModule } from '@angular/service-worker';
@@ -77,7 +81,12 @@ import { UpdateService } from 'src/app/shared/services/update.service';
     provideAppInitializer(() => inject(UpdateService).start()),
     provideHttpClient(withInterceptorsFromDi()),
     provideFirebaseApp(() => initializeApp(environment.firebase)),
-    provideFirestore(() => getFirestore()),
+    provideFirestore(() => {
+      const db = getFirestore();
+      const emulator = environment.firestoreEmulator;
+      if (emulator) connectFirestoreEmulator(db, emulator.host, emulator.port);
+      return db;
+    }),
     provideStorage(() => getStorage()),
     // ScreenTrackingService,
     // UserTrackingService,

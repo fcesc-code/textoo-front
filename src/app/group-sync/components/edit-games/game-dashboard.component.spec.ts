@@ -5,10 +5,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
-import { of } from 'rxjs';
 import { MOCK_ACTIVITY_BEST_OPTION as ACTIVITY } from 'mockdata/activity.mock';
-import { ActivitiesSharedService } from 'src/app/activities-shared/services/activities-shared.service';
-import { AuthService } from 'src/app/auth/services/auth.service';
 import { GroupGameService } from '../../services/group-game.service';
 import { toGame, toInputDate, toPlayer } from '../../utils/game.utils';
 import { GameDashboardComponent } from './game-dashboard.component';
@@ -60,14 +57,6 @@ describe('group-sync > components > edit-games > GameDashboardComponent', () => 
         { provide: GroupGameService, useValue: db },
         { provide: Router, useValue: router },
         {
-          provide: AuthService,
-          useValue: { getUser: () => ({ userId: 'organizer' }) },
-        },
-        {
-          provide: ActivitiesSharedService,
-          useValue: { getActivityById: () => of(ACTIVITY) },
-        },
-        {
           provide: ActivatedRoute,
           useValue: { snapshot: { paramMap: { get: () => id } } },
         },
@@ -86,15 +75,13 @@ describe('group-sync > components > edit-games > GameDashboardComponent', () => 
     await create(null);
     fill();
     await component.createOrUpdate();
-    const game: any = db.createGame.calls.mostRecent().args[0];
-    expect(game.title).toBe('A valid title');
-    expect(game.info.activityId).toBe(ACTIVITY._id);
-    expect(game.status.start).toBe(START.toISOString());
-    expect(game.status.maxTime).toBe(300);
-    expect(game.status.organizer).toBe('organizer');
-    expect(game.players).toEqual([toPlayer(ANNA)]);
-    expect(game.scores).toEqual([]);
-    expect(game.groupScores.leaderboard).toEqual([]);
+    expect(db.createGame).toHaveBeenCalledOnceWith({
+      title: 'A valid title',
+      activityId: ACTIVITY._id,
+      start: START.toISOString(),
+      maxTime: 300,
+      players: ['anna'],
+    });
     expect(router.navigateByUrl).toHaveBeenCalledWith('/games/dashboard');
   });
 
@@ -112,9 +99,12 @@ describe('group-sync > components > edit-games > GameDashboardComponent', () => 
   it('should tell when the game cannot be saved', async () => {
     await create(null);
     fill();
-    db.createGame.and.rejectWith(new Error('denied'));
+    db.createGame.and.rejectWith({
+      status: 400,
+      message: 'The game has to start later',
+    });
     await component.createOrUpdate();
-    expect(component.feedback).not.toBe('');
+    expect(component.feedback).toContain("L'hora d'inici ja ha passat");
     expect(router.navigateByUrl).not.toHaveBeenCalled();
   });
 

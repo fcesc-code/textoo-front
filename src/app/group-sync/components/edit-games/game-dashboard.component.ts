@@ -6,13 +6,10 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
-import { ActivitiesSharedService } from 'src/app/activities-shared/services/activities-shared.service';
-import { AuthService } from 'src/app/auth/services/auth.service';
 import { SharedService } from 'src/app/shared/services/shared.service';
-import { Game, gameInfo, gameStatus } from '../../interfaces/game.dto';
+import { Game, GameInput } from '../../interfaces/game.dto';
 import { PublicUser } from '../../interfaces/player.dto';
-import { emptyGroupScore, toInputDate, toPlayer } from '../../utils/game.utils';
+import { toInputDate } from '../../utils/game.utils';
 import { GroupGameService } from '../../services/group-game.service';
 import { DatePickValidator } from '../../validators/greater-than-today.validator';
 
@@ -24,7 +21,6 @@ import { DatePickValidator } from '../../validators/greater-than-today.validator
   styleUrls: ['./game-dashboard.component.sass'],
 })
 export class GameDashboardComponent implements OnInit {
-  activity: any;
   activityIdStart: string;
   defaultConstants: Partial<Game>;
 
@@ -42,8 +38,6 @@ export class GameDashboardComponent implements OnInit {
 
   constructor(
     private formBuilder: FormBuilder,
-    private authService: AuthService,
-    private activitiesSharedService: ActivitiesSharedService,
     private activatedRoute: ActivatedRoute,
     private router: Router,
     private sharedService: SharedService,
@@ -141,39 +135,13 @@ export class GameDashboardComponent implements OnInit {
     this.activityTitle.setValue(eventData.title);
   }
 
-  async getActivityBasicInfo() {
-    this.activity = await firstValueFrom(
-      this.activitiesSharedService.getActivityById(this.activityId.value)
-    );
-  }
-
-  getOrganizerId(): string {
-    const { userId } = this.authService.getUser();
-    return userId;
-  }
-
-  buildGame(): Partial<Game> {
+  buildGame(): GameInput {
     return {
       title: this.title.value,
-      info: {
-        activityTitle: this.activity.title,
-        activityId: this.activity._id,
-        language: this.activity.language,
-        type: this.activity.type,
-        keywords: this.activity.keywords,
-      } as gameInfo,
-      status: {
-        organizer: this.getOrganizerId(),
-        started: false,
-        scheduled: false,
-        closed: false,
-        maxTime: Number(this.maxTime.value) || 0,
-        // With the time zone, so that it starts at once for everybody.
-        start: new Date(this.start.value).toISOString() as any,
-      } as gameStatus,
-      players: this.players.map((player) => toPlayer(player)),
-      scores: [],
-      groupScores: emptyGroupScore(),
+      activityId: this.activityId.value,
+      start: new Date(this.start.value).toISOString(),
+      maxTime: Number(this.maxTime.value) || 0,
+      players: this.players.map(({ userId }) => userId),
     };
   }
 
@@ -191,14 +159,18 @@ export class GameDashboardComponent implements OnInit {
     }
     this.feedback = '';
     try {
-      await this.getActivityBasicInfo();
       const game = this.buildGame();
       this.newGame
-        ? await this.db.createGame(game as Game)
+        ? await this.db.createGame(game)
         : await this.db.updateGame(this.id, game);
       this.router.navigateByUrl('/games/dashboard');
     } catch (error) {
-      this.failure("No s'ha pogut desar la partida.", error);
+      this.failure(
+        `No s'ha pogut desar la partida. ${this.sharedService.errorMessage(
+          error as any
+        )}`,
+        error
+      );
     }
   }
 

@@ -9,30 +9,26 @@ import {
 import { interval, Subscription } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from 'src/app/auth/services/auth.service';
-import { UserService } from 'src/app/user/services/user.service';
 import { Game } from '../../interfaces/game.dto';
-import { PublicUser } from '../../interfaces/player.dto';
 import { GroupGameService } from '../../services/group-game.service';
 import { SharedService } from 'src/app/shared/services/shared.service';
 import { ActivityPlayer } from 'src/app/activities-shared/components/play-activity/activity-player';
 import { ActivityType } from 'src/app/activities-shared/models/Activity.dto';
-import { Answer } from 'src/app/activities-shared/models/Answer.dto';
+import { PlayedActivity } from 'src/app/progress/services/results.service';
 import { toGameCode } from '../../utils/game-code';
 import {
-  addScore,
-  calculateGroupScores,
-  connectPlayer,
-  disconnectIfSilent,
-  disconnectPlayer,
+  endOf,
+  EXTRA_TIME,
   hasEnded,
   hasStarted,
+  isOnline,
 } from '../../utils/game.utils';
 
-/* Browsers run the timers of hidden tabs only once a minute */
 const SIGN_OF_LIFE_EVERY = 20_000;
-const SILENT_AFTER = 90_000;
 /* The answers have to arrive before anybody closes the game */
 const COLLECT_BEFORE = 2_000;
+/* So that all the players do not ask for it at once */
+const SPREAD = 3_000;
 
 @Component({
   standalone: false,
@@ -45,19 +41,27 @@ export class GameComponent implements OnInit, OnDestroy {
   game: Game | null = null;
   notFound = false;
   feedback = '';
+  answerStatus = '';
+  unsent: PlayedActivity | null = null;
+  /** In this game, before opening this page. */
+  answeredBefore = false;
   activityTypes = ActivityType;
   multiplayer = true;
   @ViewChild('player') private player?: ActivityPlayer;
   protected gameId = '';
-  protected user: PublicUser | null = null;
+  private userId = '';
   private subscriptions = new Subscription();
   private connecting = false;
-  private closing = false;
-  private signs = new Map<string, { seen?: number; at: number }>();
+  private arrived = false;
+  /** The others see that this player is here. */
+  private shown = false;
+  private left = false;
+  private closeAt = 0;
+  /** What the clock of this computer has to add to be the one of the API. */
+  private late = 0;
 
   constructor(
     private authService: AuthService,
-    private userService: UserService,
     private activatedRoute: ActivatedRoute,
     private sharedService: SharedService,
     private db: GroupGameService,
@@ -68,33 +72,19 @@ export class GameComponent implements OnInit, OnDestroy {
     this.gameId = toGameCode(
       this.activatedRoute.snapshot.paramMap.get('id') || ''
     );
-    const { userId } = this.authService.getUser();
-    if (!userId) {
+    this.userId = this.authService.getUser().userId;
+    if (!this.userId) {
       this.router.navigateByUrl('/login');
       return;
     }
     if (!this.gameId) return;
 
     this.subscriptions.add(
-      this.userService.getUSerById(userId).subscribe({
-        next: (user) => {
-          this.user = {
-            userId,
-            userAlias: user.alias,
-            userAvatar: user.avatar,
-          };
-          this.connectUser();
-        },
-        error: (error) => this.sharedService.errorLog(error),
-      })
-    );
-    this.subscriptions.add(
       this.db.watchGame(this.gameId).subscribe({
         next: (game) => {
           this.game = game;
           this.notFound = !game;
-          this.readSignsOfLife();
-          this.connectUser();
+          this.connect();
         },
         error: (error) => this.sharedService.errorLog(error),
       })
@@ -106,10 +96,7 @@ export class GameComponent implements OnInit, OnDestroy {
       })
     );
     this.subscriptions.add(
-      interval(SIGN_OF_LIFE_EVERY).subscribe(() => {
-        this.giveSignOfLife();
-        this.disconnectSilentPlayers();
-      })
+      interval(SIGN_OF_LIFE_EVERY).subscribe(() => this.giveSignOfLife())
     );
   }
 
@@ -117,24 +104,32 @@ export class GameComponent implements OnInit, OnDestroy {
   @HostListener('window:pagehide')
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
-    this.disconnectUser();
+    if (this.left || !this.arrived || !this.game || this.hasEnded()) return;
+    this.left = true;
+    this.db
+      .leave(this.gameId)
+      .catch((error) => this.sharedService.errorLog(error));
   }
 
   hasStarted(): boolean {
-    return !!this.game && hasStarted(this.game);
+    return !!this.game && hasStarted(this.game, this.now());
   }
 
   hasEnded(): boolean {
-    return !!this.game && hasEnded(this.game);
+    return !!this.game && hasEnded(this.game, this.now());
   }
 
+  showActivity(): boolean {
+    return !this.answeredBefore && !this.hasEnded();
+  }
+
+  /** In the clock of this computer. */
   getStartDate(): Date {
-    return this.game!.status.start;
+    return new Date(this.game!.status.start.getTime() - this.late);
   }
 
   getEndDate(): Date {
-    const { start, maxTime } = this.game!.status;
-    return new Date(start.getTime() + maxTime * 1000);
+    return new Date(endOf(this.game!) - this.late);
   }
 
   lessThanTwoMinutesToStart(): boolean {
@@ -142,94 +137,94 @@ export class GameComponent implements OnInit, OnDestroy {
   }
 
   /** Joins the game, also those who have the code but were not invited. */
-  connectUser(): void {
-    const user = this.user;
-    if (!user || !this.game || this.connecting || this.hasEnded()) return;
-    if (!connectPlayer(this.game, user)) return;
+  async connect(): Promise<void> {
+    if (!this.game || this.connecting || this.left || this.hasEnded()) return;
+    if (this.arrived) {
+      const online = isOnline(this.game, this.userId);
+      const lost = this.shown && !online;
+      this.shown = online;
+      // It can take a moment to appear after joining.
+      if (!lost) return;
+    }
     this.connecting = true;
-    this.change((game) => connectPlayer(game, user)).then(
-      () => (this.connecting = false)
-    );
-  }
-
-  disconnectUser(): void {
-    const user = this.user;
-    if (!user || !this.game) return;
-    // There is no time for a transaction while the page is closing.
-    const changes = disconnectPlayer(this.game, user.userId);
-    if (changes) {
-      this.db
-        .updateGame(this.gameId, changes)
-        .catch((error) => this.sharedService.errorLog(error));
+    try {
+      const { answered, now } = await this.db.join(this.gameId);
+      this.late = now - Date.now();
+      // Later, the page already shows what was answered.
+      if (!this.arrived) this.answeredBefore = answered;
+      this.arrived = true;
+      this.feedback = '';
+    } catch (error: any) {
+      this.feedback = this.sharedService.errorMessage(error);
+      this.sharedService.errorLog(error);
+    } finally {
+      this.connecting = false;
     }
   }
 
   giveSignOfLife(): void {
-    if (!this.user || !this.game || this.hasEnded()) return;
+    if (!this.game || this.hasEnded()) return;
+    if (!this.arrived) {
+      this.connect();
+      return;
+    }
     this.db
-      .updateGame(this.gameId, {
-        [`seen.${this.user.userId}`]: Date.now(),
-      } as Partial<Game>)
+      .giveSignOfLife(this.gameId)
       .catch((error) => this.sharedService.errorLog(error));
   }
 
-  /* The clocks of the players may differ: what counts is when it arrives here */
-  readSignsOfLife(now = Date.now()): void {
-    for (const { userId, online } of this.game?.players || []) {
-      const seen = this.game?.seen?.[userId];
-      const last = this.signs.get(userId);
-      if (!online) this.signs.delete(userId);
-      else if (!last || last.seen !== seen)
-        this.signs.set(userId, { seen, at: now });
+  async onAnswerEvent(played: PlayedActivity): Promise<void> {
+    this.unsent = null;
+    this.answerStatus = 'Enviant la resposta...';
+    try {
+      const { repeated } = await this.db.answer(this.gameId, played);
+      this.answerStatus = repeated
+        ? 'Ja havies respost: compta la primera resposta.'
+        : 'Resposta enviada.';
+    } catch (error: any) {
+      this.answerStatus = '';
+      this.unsent = played;
+      this.feedback = `La teva resposta no s'ha enviat. ${this.sharedService.errorMessage(
+        error
+      )}`;
+      this.sharedService.errorLog(error);
     }
   }
 
-  /** Closing a tab or losing the connection may leave a player online. */
-  disconnectSilentPlayers(now = Date.now()): void {
-    if (this.hasEnded()) return;
-    for (const [userId, { seen, at }] of this.signs) {
-      if (userId === this.user?.userId || now - at < SILENT_AFTER) continue;
-      this.change((game) => disconnectIfSilent(game, userId, seen));
-    }
-  }
-
-  onAnswerEvent(answer: Answer): void {
-    this.db
-      .changeGame(this.gameId, (game) => addScore(game, answer.basicData))
-      .catch((error) => {
-        this.feedback = "No s'ha pogut desar la teva resposta.";
-        this.sharedService.errorLog(error);
-      });
+  sendAgain(): void {
+    if (!this.unsent) return;
+    this.feedback = '';
+    this.onAnswerEvent(this.unsent);
   }
 
   /** Just before the end, what is answered is sent without having to validate. */
-  collectAnswers(now = Date.now()): void {
-    if (!this.game?.status.maxTime || !this.hasStarted()) return;
-    if (this.getEndDate().getTime() - now <= COLLECT_BEFORE) {
-      this.player?.finish();
+  collectAnswers(now = this.now()): void {
+    if (!this.game?.status.maxTime || !hasStarted(this.game, now)) return;
+    if (endOf(this.game) - now <= COLLECT_BEFORE) this.player?.finish();
+  }
+
+  /** The API closes the game when somebody asks for it after the end. */
+  closeWhenEnded(now = this.now()): void {
+    if (!this.game || this.game.status.closed || !hasEnded(this.game, now)) {
+      return;
     }
-  }
-
-  /** The first player who sees the end of the game saves the results. */
-  closeWhenEnded(): void {
-    if (!this.game || this.closing || this.game.status.closed) return;
-    if (!this.hasEnded()) return;
-    this.closing = true;
-    this.change((game) =>
-      game.status.closed || !hasEnded(game)
-        ? null
-        : ({
-            'status.closed': true,
-            groupScores: calculateGroupScores(game),
-          } as Partial<Game>)
-    ).then(() => (this.closing = false));
-  }
-
-  private change(
-    change: (game: Game) => Partial<Game> | null
-  ): Promise<void> {
-    return this.db
-      .changeGame(this.gameId, change)
+    const lastAnswers = endOf(this.game) + EXTRA_TIME;
+    if (!this.closeAt) {
+      this.closeAt =
+        now >= lastAnswers ? now : now + COLLECT_BEFORE + this.anyDelay();
+    }
+    if (now < this.closeAt) return;
+    this.closeAt = Math.max(lastAnswers, now + SPREAD) + this.anyDelay();
+    this.db
+      .close(this.gameId)
       .catch((error) => this.sharedService.errorLog(error));
+  }
+
+  private anyDelay(): number {
+    return Math.random() * SPREAD;
+  }
+
+  private now(): number {
+    return Date.now() + this.late;
   }
 }

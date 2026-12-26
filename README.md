@@ -23,9 +23,10 @@ by [Universitat Oberta de Catalunya](http://uoc.edu). \
 
 ```mermaid
 flowchart LR
-  web[Web<br>textoo-front] -->|users, activities,<br>results and classes| api[API<br>textoo-back]
+  web[Web<br>textoo-front] -->|users, activities, results,<br>classes and group games| api[API<br>textoo-back]
   api --> mongo[(MongoDB)]
-  web <-->|group games,<br>in real time| firestore[(Firestore)]
+  api -->|group games| firestore[(Firestore)]
+  firestore -->|each change,<br>in real time| web
 ```
 
 Each part of `src/app` is a module:
@@ -48,7 +49,9 @@ It needs [Node.js](https://nodejs.org) 24.
 1. `npm ci` installs the packages.
 2. `npm start` opens the web at <http://localhost:4200>. It needs the API at <http://localhost:3000>: see how to start it in [textoo-back](https://github.com/fcesc-code/textoo-back).
 
-The group games use the real Firestore also from your computer. The tests do not.
+To play group games, `npm run firestore` starts a Firestore in your computer, which needs Java 21 or later. The API has to use it too. The real one is never used to develop.
+
+The browsers can only see the games, with the rules of `firestore.rules`: the API makes the changes. `npm run test:rules` checks the rules, and `npm run deploy:rules` publishes them.
 
 | Command | What it does |
 | --- | --- |

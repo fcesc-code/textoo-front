@@ -29,6 +29,11 @@ if (texts.includes('http://localhost:3000')) {
   problems.push('The site asks for an API in localhost');
 }
 
+// The port of the emulator: its address is also in the code of Firebase.
+if (/\b8085\b/.test(texts)) {
+  problems.push('The site asks for a Firestore in this computer');
+}
+
 for (const image of images) {
   if (!existsSync(join(dir, image))) problems.push(`Missing: ${image}`);
 }
