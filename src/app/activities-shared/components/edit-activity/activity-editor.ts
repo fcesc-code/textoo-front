@@ -12,6 +12,7 @@ import { AuthService } from 'src/app/auth/services/auth.service';
 import { ConfirmService } from 'src/app/shared/services/confirm.service';
 import { SharedService } from 'src/app/shared/services/shared.service';
 import {
+  ActivityConstructor,
   ActivityType,
   CommonData,
   Font,
@@ -23,7 +24,11 @@ import { EditActivityComponent } from './edit-activity.component';
 /** The address of the editor has this instead of an id. */
 const NEW = 'new';
 
+type Opened<T> = T & { type: ActivityType };
+
+/** Its type puts the answers, and the API the author and the dates. */
 const newActivity = (type: ActivityType) => ({
+  _id: '',
   type,
   title: '',
   task: '',
@@ -36,11 +41,12 @@ const newActivity = (type: ActivityType) => ({
 
 /** What is the same for all the types: opening, saving and leaving. */
 @Directive()
-export abstract class ActivityEditor implements OnInit, OnDestroy {
+export abstract class ActivityEditor<T extends ActivityConstructor = ActivityConstructor>
+  implements OnInit, OnDestroy {
   @ViewChild(EditActivityComponent) private page?: EditActivityComponent;
 
   /** As it was opened, without an id until it is created. The changes are in the fields below. */
-  activity?: any;
+  activity?: Opened<T>;
   common!: CommonData;
   font!: Font;
   keywords: string[] = [];
@@ -66,7 +72,7 @@ export abstract class ActivityEditor implements OnInit, OnDestroy {
   /** How many answers it has. */
   abstract get count(): number;
   /** Takes the text and the answers of the activity. */
-  protected abstract openText(activity: any): void;
+  protected abstract openText(activity: T): void;
   /** The text and the answers, as they are sent. */
   protected abstract textContent(): object;
   /** Why the text and the answers can not be saved, or an empty text. */
@@ -92,7 +98,7 @@ export abstract class ActivityEditor implements OnInit, OnDestroy {
       return;
     }
     this.subscription$ = this.activitiesSharedService
-      .getSolutions(id)
+      .getSolutions<Opened<T>>(id)
       .subscribe({
         next: (activity) => this.open(activity),
         error: (error) => {
@@ -113,10 +119,10 @@ export abstract class ActivityEditor implements OnInit, OnDestroy {
       });
       return;
     }
-    this.open(newActivity(this.type));
+    this.open(newActivity(this.type) as unknown as Opened<T>);
   }
 
-  private open(activity: any): void {
+  private open(activity: Opened<T> & { keywords?: string[] }): void {
     // The address can have the id of an activity of another type.
     if (activity.type !== this.type) {
       this.openingError = 'Aquesta activitat no es pot editar.';
@@ -162,7 +168,7 @@ export abstract class ActivityEditor implements OnInit, OnDestroy {
     this.saving = true;
     // Without an answer there is no session: the login page is asked for.
     this.saveError = "La sessió s'ha acabat i els canvis no s'han desat.";
-    const { type, _id } = this.activity;
+    const { type, _id } = this.activity!;
     const request = _id
       ? this.activitiesSharedService.updateActivity(type, _id, JSON.parse(sent))
       : this.activitiesSharedService.createActivity(type, JSON.parse(sent));
@@ -185,8 +191,8 @@ export abstract class ActivityEditor implements OnInit, OnDestroy {
 
   /** From now on it is changed, also after loading the page again. */
   private created(id: string): void {
-    this.activity = { ...this.activity, _id: id };
-    this.address = `/activity/${this.activity.type}/edit/${id}`;
+    this.activity = { ...this.activity!, _id: id };
+    this.address = `/activity/${this.type}/edit/${id}`;
     // The route is the same, so this editor stays open.
     this.router.navigateByUrl(this.address, { replaceUrl: true });
   }

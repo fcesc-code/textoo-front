@@ -6,7 +6,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { SharedService } from 'src/app/shared/services/shared.service';
+import { Failure, SharedService } from 'src/app/shared/services/shared.service';
 import { Game, GameInput } from '../../interfaces/game.dto';
 import { PublicUser } from '../../interfaces/player.dto';
 import { toInputDate } from '../../utils/game.utils';
@@ -167,14 +167,14 @@ export class GameDashboardComponent implements OnInit {
     } catch (error) {
       this.failure(
         `No s'ha pogut desar la partida. ${this.sharedService.errorMessage(
-          error as any
+          error as Failure
         )}`,
         error
       );
     }
   }
 
-  failure(message: string, error: any) {
+  failure(message: string, error: unknown) {
     this.feedback = message;
     this.sharedService.errorLog(error);
   }

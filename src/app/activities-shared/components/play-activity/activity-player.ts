@@ -13,11 +13,12 @@ import { PlayedActivity } from 'src/app/progress/services/results.service';
 import { ConfirmService } from 'src/app/shared/services/confirm.service';
 import { SharedService } from 'src/app/shared/services/shared.service';
 import { pageTitle } from 'src/app/shared/services/page-title.strategy';
+import { ActivityConstructor } from '../../models/Activity.dto';
 import { ActivitiesSharedService } from '../../services/activities-shared.service';
 
 /** What is the same for all the types: not losing what was answered. */
 @Directive()
-export abstract class ActivityPlayer {
+export abstract class ActivityPlayer<T = ActivityConstructor> {
   @Input() multiplayer = false;
   @Output() answerEvent = new EventEmitter<PlayedActivity>();
   completed = false;
@@ -34,7 +35,7 @@ export abstract class ActivityPlayer {
 
   protected abstract readAnswers(): PlayedActivity;
   /** Shows how it has gone. */
-  protected abstract correct(solved: any): void;
+  protected abstract correct(solved: T): void;
   protected abstract hasAnswers(): boolean;
 
   /** In a game, the solutions do not arrive here: the API corrects. */
@@ -49,7 +50,7 @@ export abstract class ActivityPlayer {
     this.checking = true;
     this.checkError = '';
     this.activities
-      .getSolutions(this.played.activityId)
+      .getSolutions<T>(this.played.activityId)
       .pipe(finalize(() => (this.checking = false)))
       .subscribe({
         next: (solved) => {

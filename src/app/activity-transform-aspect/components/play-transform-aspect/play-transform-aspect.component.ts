@@ -10,7 +10,10 @@ import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ActivityPlayer } from 'src/app/activities-shared/components/play-activity/activity-player';
 import { ReviewItem } from 'src/app/activities-shared/components/review/activity-review.component';
-import { ActivityTransformAspect } from 'src/app/activities-shared/models/ActivityTransformAspect.dto';
+import {
+  ActivityTransformAspect,
+  ActivityTransformAspectConstructor,
+} from 'src/app/activities-shared/models/ActivityTransformAspect.dto';
 import {
   Answer,
   AnswerType,
@@ -26,7 +29,7 @@ import { checkSentences, plain } from '../../sentences';
   templateUrl: './play-transform-aspect.component.html',
 })
 export class PlayTransformAspectComponent
-  extends ActivityPlayer
+  extends ActivityPlayer<ActivityTransformAspectConstructor>
   implements OnInit, OnDestroy
 {
   @Input() game = '';
@@ -78,7 +81,7 @@ export class PlayTransformAspectComponent
     };
   }
 
-  protected correct(solved: ActivityTransformAspect): void {
+  protected correct(solved: ActivityTransformAspectConstructor): void {
     this.reviewItems = checkSentences(solved.questions, this.given);
     const count = (type: AnswerType) =>
       this.reviewItems.filter(({ value }) => value === type).length;

@@ -6,12 +6,15 @@ import {
   NgZone,
   Output,
 } from '@angular/core';
+import type Quill from 'quill';
+import type { Delta } from 'quill';
 import {
   addFragmentFormat,
   Fragment,
   FRAGMENT,
   FragmentedText,
   markOfWritten,
+  Op,
   readFragments,
   runsOf,
   toOps,
@@ -50,17 +53,17 @@ export class FragmentEditorComponent {
   };
   beforeRender = () => import('quill').then(addFragmentFormat);
 
-  private quill: any;
+  private quill!: Quill;
   /** Two fragments that touch each other have different marks. */
   private lastMark = 0;
 
   constructor(private zone: NgZone) {}
 
-  created(quill: any): void {
+  created(quill: Quill): void {
     this.quill = quill;
     this.lastMark = this.fragments.length;
     quill.setContents(toOps(this.text, this.fragments), 'silent');
-    quill.on('text-change', (change: any, _before: any, source: string) => {
+    quill.on('text-change', (change, _before, source) => {
       // Undo and redo put everything as it was.
       if (source === 'user' && !quill.history.ignoreChange) {
         this.markWritten(change.ops);
@@ -100,7 +103,7 @@ export class FragmentEditorComponent {
     this.setMark(run.from, run.to, false);
   }
 
-  private get ops(): any[] {
+  private get ops(): Op[] {
     return this.quill.getContents().ops;
   }
 
@@ -108,10 +111,10 @@ export class FragmentEditorComponent {
     this.quill.formatText(from, to - from, FRAGMENT, mark, 'user');
   }
 
-  private markWritten(change: any[]): void {
+  private markWritten(change: Delta['ops']): void {
     let place = 0;
     for (const { retain, insert } of change) {
-      if (retain) place += retain;
+      if (typeof retain === 'number') place += retain;
       if (typeof insert !== 'string') continue;
       const end = place + insert.length;
       if (insert.trim() || insert.includes(' ')) {
@@ -129,8 +132,8 @@ export class FragmentEditorComponent {
   }
 }
 
-function plain(_node: Node, delta: any): any {
-  delta.ops.forEach((op: any) => {
+function plain(_node: Node, delta: Delta): Delta {
+  delta.ops.forEach((op) => {
     if (op.attributes) delete op.attributes[FRAGMENT];
   });
   return delta;

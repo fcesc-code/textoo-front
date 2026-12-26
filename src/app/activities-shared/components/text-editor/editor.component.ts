@@ -1,3 +1,5 @@
+import type Quill from 'quill';
+import type { Parchment } from 'quill';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -55,7 +57,7 @@ export class EditorComponent {
   /** Every editor waits for the marks, also while another one loads them. */
   beforeRender = () => import('quill').then(addMarkFormat);
 
-  private quill: any;
+  private quill?: Quill;
   private ids = new Set<string>();
 
   constructor(private zone: NgZone) {
@@ -69,7 +71,7 @@ export class EditorComponent {
   @Output() loaded: EventEmitter<MarkedText> = new EventEmitter();
   @Output() editorResponse: EventEmitter<MarkedText> = new EventEmitter();
 
-  created(event: any) {
+  created(event: Quill) {
     this.ids = new Set(this.marks.map(({ id }) => id));
     // Loading a text moves the focus here. A new activity starts at the title.
     if (this.text) {
@@ -82,8 +84,9 @@ export class EditorComponent {
 
   /** The lists of the bar have no name for the screen readers. */
   private nameTools(): void {
-    const bar: HTMLElement | undefined =
-      this.quill.getModule?.('toolbar')?.container;
+    const bar = (
+      this.quill?.getModule('toolbar') as { container?: HTMLElement } | undefined
+    )?.container;
     for (const [tool, name] of Object.entries(TOOLS)) {
       bar
         ?.querySelector(`.ql-${tool} .ql-picker-label`)
@@ -99,12 +102,14 @@ export class EditorComponent {
 
   /** The editor works outside the zone, where the page is not refreshed. */
   private tell(output: EventEmitter<MarkedText>): void {
-    this.zone.run(() => output.emit(readMarks(this.quill.root)));
+    const { root } = this.quill!;
+    this.zone.run(() => output.emit(readMarks(root)));
   }
 
   /** Where the cursor is, or was before pressing a button. */
   addMark(id: string): void {
     this.ids.add(id);
+    if (!this.quill) return;
     const { index, length } = this.quill.getSelection(true);
     this.quill.insertEmbed(index + length, 'question', id, 'user');
     this.quill.setSelection(index + length + 1, 0, 'user');
@@ -118,16 +123,18 @@ export class EditorComponent {
 
   /** A mark can be copied, or come back with undo when it has no question. */
   private removeWrongMark(): boolean {
+    if (!this.quill) return false;
+    const editor = this.quill.constructor as typeof Quill;
     const seen = new Set<string>();
     for (const node of this.quill.root.querySelectorAll(
       `[${MARK_ATTRIBUTE}]`
     )) {
-      const id = node.getAttribute(MARK_ATTRIBUTE);
+      const id = node.getAttribute(MARK_ATTRIBUTE) || '';
       if (this.ids.has(id) && !seen.has(id)) {
         seen.add(id);
         continue;
       }
-      const mark = this.quill.constructor.find(node);
+      const mark = editor.find(node) as Parchment.EmbedBlot;
       this.quill.deleteText(this.quill.getIndex(mark), 1);
       return true;
     }

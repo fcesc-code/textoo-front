@@ -1,15 +1,34 @@
 import { Injectable } from '@angular/core';
 import { catchError, Observable, switchMap, of, throwError } from 'rxjs';
+import { ActivityType } from 'src/app/activities-shared/models/Activity.dto';
 import {
-  ActivityType,
-  Timestamps,
-} from 'src/app/activities-shared/models/Activity.dto';
-import { ActivityBestOption } from '../../activity-best-option/models/ActivityBestOption.dto';
-import { ActivitySelectText } from '../../activity-select-text/models/ActivitySelectText.dto';
-import { ActivityTransformAspect } from '../models/ActivityTransformAspect.dto';
+  ActivityBestOption,
+  ActivityBestOptionConstructor,
+} from '../../activity-best-option/models/ActivityBestOption.dto';
+import {
+  ActivitySelectText,
+  ActivitySelectTextConstructor,
+} from '../../activity-select-text/models/ActivitySelectText.dto';
+import {
+  ActivityTransformAspect,
+  ActivityTransformAspectConstructor,
+} from '../models/ActivityTransformAspect.dto';
 import { API_CONTROLLERS, API_URL } from 'src/routes/API_ROUTES';
 import { HttpClient } from '@angular/common/http';
 import { Failure, SharedService } from 'src/app/shared/services/shared.service';
+
+/** An activity as it comes from the API. Each type has its own answers. */
+export type ReceivedActivity = { type: ActivityType } & (
+  | ActivityBestOptionConstructor
+  | ActivitySelectTextConstructor
+  | ActivityTransformAspectConstructor
+);
+
+/** What the API answers when an activity is saved. */
+export interface SavedActivity {
+  message: string;
+  activity: ReceivedActivity;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -25,18 +44,19 @@ export class ActivitiesSharedService {
     this.API = `${API_URL}/${API_CONTROLLERS.activities}`;
   }
 
-  getActivityById(id: string): Observable<any> {
-    return this.get(id);
+  /** Who asks for it knows its type, because each one has its own page. */
+  getActivityById<T = ReceivedActivity>(id: string): Observable<T> {
+    return this.get<T>(id);
   }
 
   /** The whole activity: to correct what was answered, or to edit it. */
-  getSolutions(id: string): Observable<any> {
-    return this.get(`${id}/solutions`);
+  getSolutions<T = ReceivedActivity>(id: string): Observable<T> {
+    return this.get<T>(`${id}/solutions`);
   }
 
-  private get(path: string): Observable<any> {
+  private get<T>(path: string): Observable<T> {
     return this.http
-      .get<any>(`${this.API}/${path}`)
+      .get<T | null>(`${this.API}/${path}`)
       .pipe(
         catchError(this.sharedService.handleError),
         switchMap((activity) =>
@@ -47,21 +67,25 @@ export class ActivitiesSharedService {
       );
   }
 
-  createActivity(type: string, activity: object): Observable<any> {
+  createActivity(type: string, activity: object): Observable<SavedActivity> {
     return this.http
-      .post<any>(this.address(type), activity)
+      .post<SavedActivity>(this.address(type), activity)
       .pipe(catchError(this.sharedService.handleError));
   }
 
-  updateActivity(type: string, id: string, changes: object): Observable<any> {
+  updateActivity(
+    type: string,
+    id: string,
+    changes: object
+  ): Observable<SavedActivity> {
     return this.http
-      .put<any>(`${this.address(type)}/${id}`, changes)
+      .put<SavedActivity>(`${this.address(type)}/${id}`, changes)
       .pipe(catchError(this.sharedService.handleError));
   }
 
-  deleteActivity(type: string, id: string): Observable<any> {
+  deleteActivity(type: string, id: string): Observable<SavedActivity> {
     return this.http
-      .delete<any>(`${this.address(type)}/${id}`)
+      .delete<SavedActivity>(`${this.address(type)}/${id}`)
       .pipe(catchError(this.sharedService.handleError));
   }
 
@@ -79,40 +103,25 @@ export class ActivitiesSharedService {
   }
 
   initializeActivity(
-    activity: any
+    activity: ReceivedActivity
   ): ActivityBestOption | ActivitySelectText | ActivityTransformAspect {
     switch (activity.type) {
       case ActivityType.BEST_OPTION:
-        this.currentActivity = new ActivityBestOption({ ...activity });
+        this.currentActivity = new ActivityBestOption(
+          activity as ActivityBestOptionConstructor
+        );
         break;
       case ActivityType.SELECT_TEXT:
-        this.currentActivity = new ActivitySelectText({ ...activity });
+        this.currentActivity = new ActivitySelectText(
+          activity as ActivitySelectTextConstructor
+        );
         break;
       case ActivityType.TRANSFORM_ASPECT:
-        this.currentActivity = new ActivityTransformAspect({ ...activity });
+        this.currentActivity = new ActivityTransformAspect(
+          activity as ActivityTransformAspectConstructor
+        );
         break;
     }
     return this.currentActivity;
-  }
-
-  new(activity: any) {
-    return {
-      bestOption(): ActivityBestOption {
-        return new ActivityBestOption(activity);
-      },
-      selectText(): ActivitySelectText {
-        return new ActivitySelectText(activity);
-      },
-      transformAspect(): ActivityTransformAspect {
-        return new ActivityTransformAspect(activity);
-      },
-    };
-  }
-
-  generateTiemstamps(): Timestamps {
-    return {
-      created: new Date(),
-      modified: new Date(),
-    };
   }
 }

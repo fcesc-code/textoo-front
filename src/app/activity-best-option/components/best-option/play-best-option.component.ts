@@ -2,9 +2,13 @@ import { ChangeDetectionStrategy, Component,
   Input,
   OnDestroy,
   OnInit } from '@angular/core';
-import { ActivitiesSharedService } from 'src/app/activities-shared/services/activities-shared.service';
+import {
+  ActivitiesSharedService,
+  ReceivedActivity,
+} from 'src/app/activities-shared/services/activities-shared.service';
 import {
   ActivityBestOption,
+  ActivityBestOptionConstructor,
   Question_ActivityBestOption,
   OptionSelection,
 } from '../../../activity-best-option/models/ActivityBestOption.dto';
@@ -35,7 +39,7 @@ import { PlayedActivity } from 'src/app/progress/services/results.service';
   styleUrls: ['./play-best-option.component.sass'],
 })
 export class PlayBestOptionComponent
-  extends ActivityPlayer
+  extends ActivityPlayer<ActivityBestOptionConstructor>
   implements OnInit, OnDestroy
 {
   activity$!: Subscription;
@@ -70,7 +74,7 @@ export class PlayBestOptionComponent
       this.activity$ = this.activitiesSharedService
         .getActivityById(activityId)
         .subscribe({
-          next: (activity: ActivityBestOption) => {
+          next: (activity) => {
             this.classInitializer(activity);
             this.showTitle(activity.title);
             this.startedAt = Date.now();
@@ -92,7 +96,7 @@ export class PlayBestOptionComponent
     if (this.activity$) this.activity$.unsubscribe();
   }
 
-  classInitializer(activity: any): void {
+  classInitializer(activity: ReceivedActivity): void {
     this.activity = this.activitiesSharedService.initializeActivity(
       activity
     ) as ActivityBestOption;
@@ -122,7 +126,7 @@ export class PlayBestOptionComponent
     };
   }
 
-  protected correct(solved: ActivityBestOption): void {
+  protected correct(solved: ActivityBestOptionConstructor): void {
     const questions = CustomArrayMethods.arraySort(
       solved.questions || [],
       'position'

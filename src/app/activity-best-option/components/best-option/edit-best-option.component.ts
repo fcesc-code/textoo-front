@@ -4,6 +4,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import {
+  ActivityBestOptionConstructor,
   Question_ActivityBestOption,
   QuestionResponse,
 } from '../../../activity-best-option/models/ActivityBestOption.dto';
@@ -19,7 +20,7 @@ import { MarkedText } from 'src/app/activities-shared/components/text-editor/que
   templateUrl: './edit-best-option.component.html',
   styleUrls: ['./edit-best-option.component.sass'],
 })
-export class EditBestOptionComponent extends ActivityEditor {
+export class EditBestOptionComponent extends ActivityEditor<ActivityBestOptionConstructor> {
   @ViewChild(EditorComponent) textEditor?: EditorComponent;
 
   protected readonly type = ActivityType.BEST_OPTION;
@@ -36,7 +37,7 @@ export class EditBestOptionComponent extends ActivityEditor {
     return this.questions.length;
   }
 
-  protected openText({ text, questions }: any): void {
+  protected openText({ text, questions }: ActivityBestOptionConstructor): void {
     this.questions = [...(questions || [])].sort(
       (a, b) => a.position - b.position
     );

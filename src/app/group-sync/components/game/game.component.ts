@@ -11,7 +11,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { Game } from '../../interfaces/game.dto';
 import { GroupGameService } from '../../services/group-game.service';
-import { SharedService } from 'src/app/shared/services/shared.service';
+import { Failure, SharedService } from 'src/app/shared/services/shared.service';
 import { ActivityPlayer } from 'src/app/activities-shared/components/play-activity/activity-player';
 import { ActivityType } from 'src/app/activities-shared/models/Activity.dto';
 import { PlayedActivity } from 'src/app/progress/services/results.service';
@@ -154,8 +154,8 @@ export class GameComponent implements OnInit, OnDestroy {
       if (!this.arrived) this.answeredBefore = answered;
       this.arrived = true;
       this.feedback = '';
-    } catch (error: any) {
-      this.feedback = this.sharedService.errorMessage(error);
+    } catch (error) {
+      this.feedback = this.sharedService.errorMessage(error as Failure);
       this.sharedService.errorLog(error);
     } finally {
       this.connecting = false;
@@ -181,11 +181,11 @@ export class GameComponent implements OnInit, OnDestroy {
       this.answerStatus = repeated
         ? 'Ja havies respost: compta la primera resposta.'
         : `Resposta enviada: ${points.toLocaleString('ca')} de ${maxPoints} punts.`;
-    } catch (error: any) {
+    } catch (error) {
       this.answerStatus = '';
       this.unsent = played;
       this.feedback = `La teva resposta no s'ha enviat. ${this.sharedService.errorMessage(
-        error
+        error as Failure
       )}`;
       this.sharedService.errorLog(error);
     }

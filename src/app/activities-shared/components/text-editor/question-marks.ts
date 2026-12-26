@@ -1,3 +1,6 @@
+import type Quill from 'quill';
+import type { Parchment } from 'quill';
+
 /**
  * The place of a question is a number of characters from the start of the HTML.
  * In the editor each question is a piece of its own, a mark, so it moves with
@@ -57,27 +60,28 @@ export function readMarks(root: Element): MarkedText {
 }
 
 /** A mark is a piece that the editor moves, copies and deletes whole. */
-export function addMarkFormat({ default: Quill }: any): void {
+export function addMarkFormat(module: { default: typeof Quill }): void {
   const name = 'formats/question';
-  if (!Quill.imports[name]) Quill.register(name, markFormat(Quill));
+  const { imports } = module.default;
+  if (!imports[name]) module.default.register(name, markFormat(module.default));
 }
 
-function markFormat(Quill: any): any {
-  const Embed = Quill.import('blots/embed');
+function markFormat(editor: typeof Quill) {
+  const Embed = editor.import('blots/embed') as typeof Parchment.EmbedBlot;
   return class QuestionMark extends Embed {
-    static blotName = 'question';
-    static tagName = 'span';
-    static className = MARK_CLASS;
+    static override blotName = 'question';
+    static override tagName = 'span';
+    static override className = MARK_CLASS;
 
-    static create(id: string): HTMLElement {
-      const node = super.create(id);
+    static override create(id: string): HTMLElement {
+      const node = super.create(id) as HTMLElement;
       node.setAttribute(MARK_ATTRIBUTE, id);
       node.textContent = `PREGUNTA ${id}`;
       node.style.cssText = 'background: yellow; font-weight: bold';
       return node;
     }
 
-    static value(node: HTMLElement): string | null {
+    static override value(node: HTMLElement): string | null {
       return node.getAttribute(MARK_ATTRIBUTE);
     }
   };
