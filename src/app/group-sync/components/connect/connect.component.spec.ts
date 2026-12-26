@@ -32,6 +32,13 @@ describe('group-sync > components > ConnectComponent', () => {
     expect(router.navigateByUrl).toHaveBeenCalledWith(`/games/play/${CODE}`);
   });
 
+  it('should join with a short code, also in small letters', () => {
+    const component = create(null);
+    component.accessCode.setValue(' abc234');
+    component.join();
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/games/play/ABC234');
+  });
+
   it('should not join with a wrong code', () => {
     const component = create(null);
     component.join();

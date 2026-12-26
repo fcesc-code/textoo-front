@@ -20,6 +20,11 @@ describe('group-sync > validators > gameId', () => {
     expect(RESULT).toEqual(EXPECTED);
   });
 
+  it('should return null with a short code', () => {
+    expect(validator(new FormControl('ABC234'))).toBeNull();
+    expect(validator(new FormControl('abc234'))).toBeNull();
+  });
+
   it(`${TITLE} 3 > should return a wrong-id error if the string does not have a length of 20`, () => {
     const INPUT = '123456789';
     const EXPECTED = true;

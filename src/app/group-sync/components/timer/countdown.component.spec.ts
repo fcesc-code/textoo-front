@@ -29,6 +29,11 @@ describe('group-sync > components > CountdownComponent', () => {
     expect(shown(90)).toEqual(['minutes', 'seconds']);
   });
 
+  it('should not go below zero', () => {
+    const { minutes, seconds } = remaining(-30);
+    expect([minutes.value, seconds.value]).toEqual([0, 0]);
+  });
+
   it('should stop counting when it is destroyed', () => {
     TestBed.configureTestingModule({
       declarations: [CountdownComponent, AddLeadingZeroPipe],

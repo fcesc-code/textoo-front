@@ -1,7 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
 import {
+  addDoc,
+  collection,
   disableNetwork,
+  Firestore,
   getFirestore,
   provideFirestore,
 } from '@angular/fire/firestore';
@@ -23,7 +26,9 @@ describe('group-sync > services > groupGameService', () => {
   });
   const create = async (organizer: string) => {
     // Without network the promise is pending, but the local copy is ready.
-    service.createGame(newGame(organizer));
+    TestBed.runInInjectionContext(() =>
+      addDoc(collection(TestBed.inject(Firestore), 'games'), newGame(organizer))
+    );
     return (await service.getGamesByUser(organizer))[0];
   };
 
@@ -61,5 +66,21 @@ describe('group-sync > services > groupGameService', () => {
     const { id } = await create('organizer-3');
     service.deleteGame(id);
     expect(await service.getGamesByUser('organizer-3')).toEqual([]);
+  });
+
+  it('should try another code when somebody has the same', async () => {
+    const createWith = spyOn(service as any, 'createWith');
+    createWith.and.returnValues(Promise.resolve(false), Promise.resolve(true));
+    const code = await service.createGame(newGame('organizer-4'));
+    const used = createWith.calls.allArgs().map(([first]) => first);
+    expect(used.length).toBe(2);
+    expect(code).toBe(used[1] as string);
+  });
+
+  it('should not try for ever', async () => {
+    spyOn(service as any, 'createWith').and.resolveTo(false);
+    await expectAsync(
+      service.createGame(newGame('organizer-5'))
+    ).toBeRejected();
   });
 });

@@ -5,9 +5,9 @@ import {
 } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Game, newGame } from '../interfaces/game.dto';
+import { newGameCode } from '../utils/game-code';
 import { toGame } from '../utils/game.utils';
 import {
-  addDoc,
   collection,
   deleteDoc,
   doc,
@@ -21,6 +21,8 @@ import {
   updateDoc,
   where,
 } from '@angular/fire/firestore';
+
+const ATTEMPTS = 5;
 
 @Injectable({
   providedIn: 'root',
@@ -87,8 +89,25 @@ export class GroupGameService {
     return this.run(() => deleteDoc(this.gameDoc(gameId)));
   }
 
-  createGame(game: newGame): Promise<DocumentReference> {
-    return this.run(() => addDoc(collection(this.db, this.collection), game));
+  /** Returns the code that the players need to enter. */
+  async createGame(game: newGame): Promise<string> {
+    for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+      const code = newGameCode();
+      if (await this.createWith(code, game)) return code;
+    }
+    throw new Error('There is no free code for the game');
+  }
+
+  /** Only if nobody has the same code. */
+  private createWith(code: string, game: newGame): Promise<boolean> {
+    return this.run(() =>
+      runTransaction(this.db, async (transaction) => {
+        const ref = this.gameDoc(code);
+        if ((await transaction.get(ref)).exists()) return false;
+        transaction.set(ref, game);
+        return true;
+      })
+    );
   }
 
   updateGame(gameId: string, data: Partial<Game>): Promise<void> {

@@ -3,11 +3,11 @@
     class="w-[85%] sm:w-[79%] md:w-[70%] lg:w-[58%] pb-6 flex flex-col justify-start items-center mb-6 border-2 border-slate-100 rounded-lg px-6 pt-6 bg-white drop-shadow-lg hover:drop-shadow-xl hover:shadow-emerald-300 hover:border-emerald-300 mx-auto mt-8"
     [formGroup]="joinGroupForm"
     (ngSubmit)="join()"
-    aria-label="join group form"
+    aria-label="Entrar a una partida"
     >
-    <h2 class="font-semibold text-xl py-3 text-center px-6 tracking-wide">
-      Preparat ?
-    </h2>
+    <h1 class="font-semibold text-xl py-3 text-center px-6 tracking-wide">
+      Entrar a una partida
+    </h1>
     <div
       class="w-full flex flex-col sm:flex-row justify-start sm:justify-between items-center px-6 pb-3"
       >
@@ -23,8 +23,7 @@
         >
         @if (accessCode.dirty && accessCode.hasError('required')) {
           <mat-error>
-            Si no introdueixes el codi correctament, no podràs participar a
-            l'activitat.
+            Escriu el codi que t'han donat.
           </mat-error>
         }
         @if (
@@ -34,17 +33,18 @@
           ) {
           <mat-error
             >
-            Ops. El codi introduït no és vàlid. Copia el codi que has rebut.
+            Aquest codi no és vàlid. Té 6 lletres i números: revisa'l.
           </mat-error>
         }
-        <mat-label>Codi accés</mat-label>
+        <mat-label>Codi de la partida</mat-label>
         <input
           matInput
           type="text"
           class="mx-6"
           [formControl]="accessCode"
           aria-required="true"
-          placeholder="Introdueix el codi d'accés"
+          autocomplete="off"
+          autocapitalize="characters"
           id="joinGroupForm-accessCode"
           />
       </mat-form-field>

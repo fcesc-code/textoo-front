@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { AuthService } from 'src/app/auth/services/auth.service';
+import { ConfirmService } from 'src/app/shared/services/confirm.service';
 import { SharedService } from 'src/app/shared/services/shared.service';
 import { Game } from '../../interfaces/game.dto';
 import { GroupGameService } from '../../services/group-game.service';
@@ -18,7 +19,8 @@ export class UserGamesComponent {
   constructor(
     private authService: AuthService,
     private sharedService: SharedService,
-    private db: GroupGameService
+    private db: GroupGameService,
+    private confirmService: ConfirmService
   ) {
     this.filteredUserGames = [];
     this.userGames = [];
@@ -84,12 +86,26 @@ export class UserGamesComponent {
       : false;
   }
 
+  askAndDelete(game: Game): void {
+    this.confirmService
+      .ask({
+        title: 'Vols esborrar la partida?',
+        text: `«${game.title}» i els seus resultats s'esborraran, i no es poden recuperar.`,
+        yes: 'Esborrar',
+        no: 'Cancel·lar',
+      })
+      .subscribe((sure) => {
+        if (sure) this.deleteGame(game.id);
+      });
+  }
+
   async deleteGame(gameId: string): Promise<void> {
     try {
       await this.db.deleteGame(gameId);
       await this.loadGames();
     } catch (error: any) {
       this.sharedService.errorLog(error);
+      this.loadError = "No s'ha pogut esborrar la partida. Torna-ho a provar.";
     }
   }
 }

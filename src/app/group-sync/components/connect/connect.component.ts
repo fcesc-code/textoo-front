@@ -6,6 +6,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { toGameCode } from '../../utils/game-code';
 import { GameIdValidator } from '../../validators/game-id.validator';
 
 @Component({
@@ -45,7 +46,7 @@ export class ConnectComponent implements OnInit {
 
   join(): void {
     if (this.joinGroupForm.valid) {
-      this.router.navigateByUrl(`/games/play/${this.accessCode.value}`);
+      this.router.navigateByUrl(`/games/play/${toGameCode(this.accessCode.value)}`);
     }
   }
 }

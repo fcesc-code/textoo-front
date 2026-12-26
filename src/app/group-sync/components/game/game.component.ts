@@ -17,6 +17,7 @@ import { SharedService } from 'src/app/shared/services/shared.service';
 import { ActivityPlayer } from 'src/app/activities-shared/components/play-activity/activity-player';
 import { ActivityType } from 'src/app/activities-shared/models/Activity.dto';
 import { Answer } from 'src/app/activities-shared/models/Answer.dto';
+import { toGameCode } from '../../utils/game-code';
 import {
   addScore,
   calculateGroupScores,
@@ -64,7 +65,9 @@ export class GameComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.gameId = this.activatedRoute.snapshot.paramMap.get('id') || '';
+    this.gameId = toGameCode(
+      this.activatedRoute.snapshot.paramMap.get('id') || ''
+    );
     const { userId } = this.authService.getUser();
     if (!userId) {
       this.router.navigateByUrl('/login');
