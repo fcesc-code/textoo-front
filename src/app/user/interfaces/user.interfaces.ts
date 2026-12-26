@@ -18,7 +18,6 @@ export interface UserInfo {
 export interface UserConstructor {
   alias: string;
   avatar: string;
-  activeGroups: string[];
   roles: UserRoles[];
   likedActivities: string[];
   preferences: Preferences;

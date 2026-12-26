@@ -16,7 +16,6 @@ describe('user > models > user.dto', () => {
       email: MOCK_USER.email,
       password: MOCK_USER.password,
       avatar: MOCK_USER.avatar,
-      activeGroups: MOCK_USER.activeGroups,
       roles: MOCK_USER.roles,
       likedActivities: MOCK_USER.likedActivities,
       preferences: MOCK_USER.preferences as Preferences,
@@ -76,39 +75,11 @@ describe('user > models > user.dto', () => {
     ).toBe(true);
   });
 
-  it(`${TITLE} 7 > getActiveGroups returns all active groups`, () => {
-    expect(user.getActiveGroups()).toEqual(MOCK_USER.activeGroups);
-  });
-
-  it(`${TITLE} 8 > addActiveGroups adds an active group`, () => {
-    const MOCK_GROUP = 'fancy group';
-    user.addActiveGroup(MOCK_GROUP);
-    expect(user.getActiveGroups()).not.toEqual(MOCK_USER.activeGroups);
-    expect(user.getActiveGroups()).toEqual([
-      ...MOCK_USER.activeGroups,
-      MOCK_GROUP,
-    ]);
-    expect(user.getActiveGroups().length > MOCK_USER.activeGroups.length).toBe(
-      true
-    );
-  });
-
-  it(`${TITLE} 9 > removeActiveGroups removes an active group`, () => {
-    const MOCK_GROUP = 'fancy group';
-    user.activeGroups = MOCK_USER.activeGroups;
-    user.addActiveGroup(MOCK_GROUP);
-    user.removeActiveGroup(MOCK_GROUP);
-    expect(user.getActiveGroups()).toEqual(MOCK_USER.activeGroups);
-    expect(
-      user.getActiveGroups().length === MOCK_USER.activeGroups.length
-    ).toBe(true);
-  });
-
-  it(`${TITLE} 10 > getRoles returns all roles`, () => {
+  it(`${TITLE} 7 > getRoles returns all roles`, () => {
     expect(user.getRoles()).toEqual(MOCK_USER.roles);
   });
 
-  it(`${TITLE} 11 > addRole adds a user role`, () => {
+  it(`${TITLE} 8 > addRole adds a user role`, () => {
     const MOCK_ROLE = UserRoles.teacher;
     user.addRole(MOCK_ROLE);
     expect(user.getRoles()).not.toEqual(MOCK_USER.roles);
@@ -116,7 +87,7 @@ describe('user > models > user.dto', () => {
     expect(user.getRoles().length > MOCK_USER.roles.length).toBe(true);
   });
 
-  it(`${TITLE} 12 > removeRole removes a user role`, () => {
+  it(`${TITLE} 9 > removeRole removes a user role`, () => {
     const MOCK_ROLE = UserRoles.teacher;
     user.roles = MOCK_USER.roles;
     user.addRole(MOCK_ROLE);

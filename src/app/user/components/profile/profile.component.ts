@@ -34,7 +34,6 @@ export class ProfileComponent implements OnInit, AfterContentInit {
   alias: FormControl;
   email: FormControl;
   likedActivities: string[];
-  activeGroups: string[];
 
   profileForm: FormGroup;
   isValidForm: boolean | null;
@@ -52,7 +51,6 @@ export class ProfileComponent implements OnInit, AfterContentInit {
       email: '',
       password: '',
       preferences: { language: SupportedLanguages.CA },
-      activeGroups: [],
       roles: [UserRoles.learner],
       likedActivities: [],
     });
@@ -60,7 +58,6 @@ export class ProfileComponent implements OnInit, AfterContentInit {
     this.isValidForm = null;
 
     this.likedActivities = [];
-    this.activeGroups = [];
     this.alias = new FormControl(this.profileUser.alias, [
       Validators.required,
       Validators.minLength(5),
@@ -97,7 +94,6 @@ export class ProfileComponent implements OnInit, AfterContentInit {
               alias,
               preferences,
               email,
-              activeGroups,
               likedActivities,
             } = user;
             this.avatar.setValue(avatar);
@@ -105,7 +101,6 @@ export class ProfileComponent implements OnInit, AfterContentInit {
             this.email.setValue(email);
             this.language.setValue(preferences?.language);
             this.likedActivities = likedActivities as string[];
-            this.activeGroups = activeGroups as string[];
           }
           if (error) {
             this.sharedService.errorLog(error);

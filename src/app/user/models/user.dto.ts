@@ -9,7 +9,6 @@ import {
 export class NewUserDto {
   alias: string;
   avatar: string;
-  activeGroups: string[];
   roles: UserRoles[];
   likedActivities: string[];
   preferences: Preferences;
@@ -19,7 +18,6 @@ export class NewUserDto {
   constructor({
     alias,
     avatar,
-    activeGroups,
     roles,
     likedActivities,
     preferences,
@@ -28,7 +26,6 @@ export class NewUserDto {
   }: UserConstructor) {
     this.alias = alias;
     this.avatar = avatar;
-    this.activeGroups = activeGroups;
     this.roles = roles;
     this.likedActivities = likedActivities;
     this.preferences = preferences;
@@ -44,7 +41,6 @@ export class UserDto extends NewUserDto {
     _id,
     alias,
     avatar,
-    activeGroups,
     roles,
     likedActivities,
     preferences,
@@ -54,7 +50,6 @@ export class UserDto extends NewUserDto {
     super({
       alias,
       avatar,
-      activeGroups,
       roles,
       likedActivities,
       preferences,
@@ -90,17 +85,6 @@ export class UserDto extends NewUserDto {
   removeLikedActivity(removedLikedActivityId: string) {
     this.likedActivities = [...this.likedActivities].filter(
       (activityId) => activityId !== removedLikedActivityId
-    );
-  }
-  getActiveGroups(): string[] {
-    return this.activeGroups;
-  }
-  addActiveGroup(newGroupId: string) {
-    this.activeGroups = Array.from(new Set([...this.activeGroups, newGroupId]));
-  }
-  removeActiveGroup(removedGroupId: string) {
-    this.activeGroups = [...this.activeGroups].filter(
-      (groupId) => groupId !== removedGroupId
     );
   }
   getRoles(): UserRoles[] {
