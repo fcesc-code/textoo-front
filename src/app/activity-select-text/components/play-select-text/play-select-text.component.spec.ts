@@ -119,6 +119,16 @@ describe('PlaySelectTextComponent', () => {
     expect(component.completed).toBeTrue();
   });
 
+  it('should send what was answered to save it', () => {
+    debugElement.query(By.css('#showResults')).triggerEventHandler('click', null);
+    expect(component.played).toEqual({
+      activityId: MOCK_ACTIVITY_ID,
+      seconds: jasmine.any(Number) as any,
+      game: false,
+      selections: [],
+    });
+  });
+
   it(`${TITLE} 3 > should set completed to false if replay button is triggered`, () => {
     component.completed = true;
     fixture.detectChanges();

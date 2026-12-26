@@ -25,6 +25,7 @@ import {
   reviewText,
 } from './play-best-option.review-utils';
 import { AuthService } from 'src/app/auth/services/auth.service';
+import { PlayedActivity } from 'src/app/progress/services/results.service';
 
 @Component({
   standalone: false,
@@ -43,6 +44,8 @@ export class PlayBestOptionComponent implements OnInit, OnDestroy {
   answers!: Answer;
   completed: boolean = false;
 
+  played!: PlayedActivity;
+  private startedAt = Date.now();
   reviewText = '';
   reviewItems: ReviewItem[] = [];
 
@@ -69,6 +72,7 @@ export class PlayBestOptionComponent implements OnInit, OnDestroy {
         .subscribe({
           next: (activity: ActivityBestOption) => {
             this.classInitializer(activity);
+            this.startedAt = Date.now();
             this.textWithQuestions = this.activity.text;
             this.questions = CustomArrayMethods.arraySort(
               this.activity.questions || [],
@@ -108,6 +112,13 @@ export class PlayBestOptionComponent implements OnInit, OnDestroy {
       this.questions,
       this.reviewItems
     );
+    this.played = {
+      ...this.whatWasPlayed(),
+      choices: Array.from(chosen, ([question, option]) => ({
+        question,
+        option,
+      })).filter(({ option }) => option >= 0),
+    };
     const count = (type: AnswerType) =>
       answers.filter(({ value }) => value === type).length;
 
@@ -127,6 +138,16 @@ export class PlayBestOptionComponent implements OnInit, OnDestroy {
     return ANSWER;
   }
 
+  private whatWasPlayed() {
+    const seconds = Math.round((Date.now() - this.startedAt) / 1000);
+    return {
+      activityId: this.activity.id,
+      // A page can be open for days, or the clock can change.
+      seconds: Math.min(Math.max(seconds, 0), 86_400),
+      game: this.multiplayer,
+    };
+  }
+
   getResults(): void {
     this.answers = this.setAnswers();
     this.completed = true;
@@ -134,5 +155,6 @@ export class PlayBestOptionComponent implements OnInit, OnDestroy {
 
   replay(): void {
     this.completed = !this.completed;
+    this.startedAt = Date.now();
   }
 }
