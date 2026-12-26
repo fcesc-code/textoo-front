@@ -25,7 +25,7 @@ import {
   Answer,
   AnswerType,
 } from '../../../activities-shared/models/Answer.dto';
-import { checkSelections } from './play-select-text.check-utils';
+import { checkSelections, penaltyOf } from './play-select-text.check-utils';
 import { reviewItems, reviewText } from './play-select-text.review-utils';
 import { textSelection } from './play-select-text.get-selection-utils';
 import {
@@ -199,6 +199,7 @@ export class PlaySelectTextComponent
       correct: count(AnswerType.CORRECT),
       incorrect: count(AnswerType.INCORRECT),
       unanswered: count(AnswerType.UNANSWERED),
+      penalty: penaltyOf(answers, positions),
       pointsPerQuestion: this.activity?.scores.scorePerQuestion,
       activityId: this.activity?.id,
       userId: userId,

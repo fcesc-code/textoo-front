@@ -21,6 +21,8 @@ import { of, ReplaySubject, throwError } from 'rxjs';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { ActivityBestOptionModule } from '../../activity-best-option.module';
 import { By } from '@angular/platform-browser';
+import { AnswerType } from 'src/app/activities-shared/models/Answer.dto';
+import { penaltyOf } from './play-best-option.review-utils';
 
 /** As it arrives to play it. */
 const UNSOLVED: any = {
@@ -54,6 +56,29 @@ class ActivatedRouteStub implements Partial<ActivatedRoute> {
     this.subject.next(paramMap);
   }
 }
+describe('penaltyOf', () => {
+  const option = (correct: boolean, index: number) => ({
+    text: String(index),
+    correct,
+    index,
+  });
+  const question = (wrong: number) => ({
+    id: '1',
+    position: 1,
+    options: [true, ...Array(wrong).fill(false)].map(option),
+  });
+  const answer = (value: AnswerType) => ({ id: '1', selected: '', value });
+
+  it('should depend on how many options there are', () => {
+    const wrong = [answer(AnswerType.INCORRECT)];
+    expect(penaltyOf([question(1)], wrong)).toBe(1);
+    expect(penaltyOf([question(4)], wrong)).toBe(0.25);
+    for (const value of [AnswerType.CORRECT, AnswerType.UNANSWERED]) {
+      expect(penaltyOf([question(1)], [answer(value)])).toBe(0);
+    }
+  });
+});
+
 describe('PlayBestOptionComponent', () => {
   let component: PlayBestOptionComponent;
   let fixture: ComponentFixture<PlayBestOptionComponent>;

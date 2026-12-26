@@ -19,6 +19,7 @@ import {
 import { ReviewItem } from 'src/app/activities-shared/components/review/activity-review.component';
 import {
   checkOptions,
+  penaltyOf,
   reviewItems,
   reviewText,
 } from './play-best-option.review-utils';
@@ -145,6 +146,7 @@ export class PlayBestOptionComponent
       total: questions.length,
       correct: count(AnswerType.CORRECT),
       incorrect: count(AnswerType.INCORRECT),
+      penalty: penaltyOf(questions, answers),
       pointsPerQuestion: this.activity.scores.scorePerQuestion,
       activityId: this.activity.id,
       userId: userId,

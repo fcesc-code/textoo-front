@@ -22,6 +22,18 @@ export function checkOptions(
   });
 }
 
+/** As in the API: choosing without knowing gives nothing on average. */
+export function penaltyOf(
+  questions: Question_ActivityBestOption[],
+  answers: AnswerOption[]
+): number {
+  return questions.reduce((sum, { options }, i) => {
+    if (answers[i].value !== AnswerType.INCORRECT) return sum;
+    const right = options.filter(({ correct }) => correct).length;
+    return sum + right / (options.length - right);
+  }, 0);
+}
+
 export function reviewItems(
   questions: Question_ActivityBestOption[],
   answers: AnswerOption[]

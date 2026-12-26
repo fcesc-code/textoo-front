@@ -76,9 +76,14 @@
               >
               <span class="w-[6rem] text-left">Punts</span>
               <span class="w-[6rem] text-right"
-                >{{ answer.points.total }} / {{ answer.points.maxPoints }}</span
+                >{{ answer.points.total | number }} / {{ answer.points.maxPoints }}</span
                 >
               </p>
+              @if (answer.points.lost) {
+                <p class="w-full mt-1 text-sm text-center sm:text-right" id="lostPoints">
+                  Els errors han restat {{ answer.points.lost | number }}.
+                </p>
+              }
             </div>
           </section>
         }

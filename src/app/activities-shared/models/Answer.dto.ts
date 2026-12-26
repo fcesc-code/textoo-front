@@ -3,6 +3,7 @@ export class Answer {
   protected _correct: number;
   protected _incorrect: number;
   protected _unanswered: number;
+  protected _penalty: number;
   protected _time: number;
   protected _maxTime: number;
   protected _pointsPerQuestion: number;
@@ -16,6 +17,7 @@ export class Answer {
     correct,
     incorrect,
     unanswered,
+    penalty,
     pointsPerQuestion,
     activityId,
     userId,
@@ -27,6 +29,7 @@ export class Answer {
     this._correct = correct;
     this._incorrect = incorrect;
     this._unanswered = unanswered ?? total - correct - incorrect;
+    this._penalty = penalty ?? 0;
     this._time = time ? time : 0;
     this._maxTime = maxTime ? maxTime : 0;
     this._pointsPerQuestion = pointsPerQuestion === 0 ? 1 : pointsPerQuestion;
@@ -54,9 +57,12 @@ export class Answer {
         incorrect: this._incorrect / all,
       },
       points: {
-        total: this._pointsPerQuestion * this._correct,
+        total: this.round(this._pointsPerQuestion * this.net),
+        lost: this.round(
+          this._pointsPerQuestion * (this._correct - this.net)
+        ),
         maxPoints: this._pointsPerQuestion * this._total,
-        percent: this._correct / this._total,
+        percent: this.net / this._total,
       },
       reference: {
         activityId: this._activityId,
@@ -66,12 +72,22 @@ export class Answer {
     };
   }
 
+  /** Without what the mistakes take away, but never less than nothing. */
+  private get net(): number {
+    return Math.max(0, this._correct - this._penalty);
+  }
+
+  private round(points: number): number {
+    return Math.round(points * 100) / 100;
+  }
+
   get basicData(): AnswerConstructor {
     return {
       total: this._total,
       correct: this._correct,
       incorrect: this._incorrect,
       unanswered: this._unanswered,
+      penalty: this._penalty,
       pointsPerQuestion: this._pointsPerQuestion,
       activityId: this._activityId,
       userId: this._userId,
@@ -131,6 +147,8 @@ export interface AnswerScores {
   };
   points: {
     total: number;
+    /** What the mistakes have taken away. */
+    lost: number;
     maxPoints: number;
     percent: number;
   };
@@ -173,6 +191,8 @@ export interface AnswerConstructor {
   incorrect: number;
   /** The rest of the total when it is not given. */
   unanswered?: number;
+  /** How many right answers the mistakes take away. */
+  penalty?: number;
   time?: number;
   maxTime?: number;
   pointsPerQuestion: number;
