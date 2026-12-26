@@ -1,13 +1,18 @@
+<h1 class="py-4 text-center text-2xl font-bold text-emerald-900">
+  Jugar en equip
+</h1>
+<app-page-intro for="learn">Juga una partida alhora amb els teus companys. Si t'hi han convidat, la veuràs aquí; si no, entra-hi amb el codi.</app-page-intro>
+<app-pending-games></app-pending-games>
 <section>
   <form
-    class="w-[85%] sm:w-[79%] md:w-[70%] lg:w-[58%] pb-6 flex flex-col justify-start items-center mb-6 border-2 border-slate-100 rounded-lg px-6 pt-6 bg-white drop-shadow-lg hover:drop-shadow-xl hover:shadow-emerald-300 hover:border-emerald-300 mx-auto mt-8"
+    class="w-[85%] sm:w-[79%] md:w-[70%] lg:w-[58%] pb-6 flex flex-col justify-start items-center mb-6 border-2 border-slate-100 rounded-lg px-6 pt-6 bg-white drop-shadow-lg hover:drop-shadow-xl hover:shadow-emerald-300 hover:border-emerald-300 mx-auto"
     [formGroup]="joinGroupForm"
     (ngSubmit)="join()"
     aria-label="Entrar a una partida"
     >
-    <h1 class="font-semibold text-xl py-3 text-center px-6 tracking-wide">
-      Entrar a una partida
-    </h1>
+    <h2 class="font-semibold text-xl py-3 text-center px-6 tracking-wide">
+      Entrar amb un codi
+    </h2>
     <div
       class="w-full flex flex-col sm:flex-row justify-start sm:justify-between items-center px-6 pb-3"
       >

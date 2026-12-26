@@ -1,148 +1,97 @@
 <div style="margin-left: auto; margin-right: auto">
   <p id="profileFeedback" role="alert"></p>
 </div>
-<h1 class="font-bold text-xl pb-6 text-center">El meu perfil</h1>
-<div
-  class="flex flex-col justify-start items-center sm:flex-row sm:justify-between sm:items-start"
-  >
-  <form
-    class="sm:mx-6 sm:mt-8 text-center"
-    [formGroup]="profileForm"
-    (ngSubmit)="updateUser()"
-    aria-label="Dades del perfil"
-    >
-    <section>
-      <mat-form-field class="mx-4" appearance="fill">
-        <mat-label>Alias</mat-label>
-        <input
-          matInput
-          type="text"
-          name="alias"
-          [formControl]="alias"
-          aria-required="true"
-          placeholder="El teu àlies..."
-          id="profileForm-alias"
-          />
-        @if (alias.dirty && alias.hasError('required')) {
-          <mat-error>
-            Cal proporcionar un alias.
-          </mat-error>
-        }
-        @if (
-          alias.dirty &&
-          alias.hasError('minlength') &&
-          !alias.hasError('required')
-          ) {
-          <mat-error
-            >
-            L'alias ha de tenir almenys 5 caràcters.
-          </mat-error>
-        }
-        @if (
-          alias.dirty &&
-          alias.hasError('maxlength') &&
-          !alias.hasError('required')
-          ) {
-          <mat-error
-            >
-            L'alias no pot excedir els 25 caràcters.
-          </mat-error>
-        }
-      </mat-form-field>
-      <mat-form-field class="mx-4" appearance="fill">
-        <mat-label>Correu electrònic</mat-label>
-        <input
-          matInput
-          type="email"
-          [formControl]="email"
-          aria-required="true"
-          placeholder="El teu correu electrònic..."
-          autocomplete="email"
-          id="profileForm-email"
-          />
-        @if (email.dirty && email.hasError('required')) {
-          <mat-error>
-            Cal proporcionar una adreça de correu electrònic.
-          </mat-error>
-        }
-        @if (
-          email.dirty &&
-          email.hasError('email') &&
-          !email.hasError('required')
-          ) {
-          <mat-error
-            >
-            Format de correu electrònic incorrecte.
-          </mat-error>
-        }
-      </mat-form-field>
-      <mat-form-field class="mx-4" appearance="fill">
-        <mat-label>Idioma</mat-label>
-        <mat-select
-          required
-          name="language"
-          [formControl]="language"
-          aria-label="Idioma preferit"
-          >
-          @for (lang of this.supportedLanguages; track lang) {
-            <mat-option
-              [value]="lang.short.toLowerCase()"
-              >{{ lang.long }}</mat-option
-              >
-            }
-          </mat-select>
-          @if (language.dirty && language.hasError('required')) {
-            <mat-error>
-              Cal seleccionar l'idioma preferit.
-            </mat-error>
-          }
-        </mat-form-field>
-        </section>
-        <section>
-          <mat-form-field class="mx-4" appearance="fill">
-            <mat-label>Avatar</mat-label>
+<div class="mx-auto mb-10 w-full max-w-6xl px-4">
+  <h1 class="py-4 text-center text-2xl font-bold text-emerald-900">
+    El meu perfil
+  </h1>
+  <app-page-intro for="all">Canvia les teves dades, la teva imatge o la clau.</app-page-intro>
+  <div class="grid gap-4 lg:grid-cols-3">
+    <form
+      class="grid gap-4 md:grid-cols-2 lg:col-span-2"
+      [formGroup]="profileForm"
+      (ngSubmit)="updateUser()"
+      aria-label="Dades del perfil"
+      >
+      <section class="rounded-lg border border-slate-200 bg-white p-4 sm:p-6">
+        <h2 class="mb-4 text-xl font-semibold text-emerald-900">Les meves dades</h2>
+        <div class="flex flex-col gap-2">
+          <mat-form-field class="w-full" appearance="fill">
+            <mat-label>Nom d'usuari (àlies)</mat-label>
             <input
               matInput
               type="text"
-              name="avatar"
-              [formControl]="avatar"
+              [formControl]="alias"
               aria-required="true"
-              placeholder="El teu àlies..."
-              id="profileForm-avatar"
+              autocomplete="username"
+              id="profileForm-alias"
               />
-            @if (avatar.dirty && avatar.hasError('required')) {
-              <mat-error>
-                Cal proporcionar un avatar.
-              </mat-error>
-            }
-            @if (
-              avatar.dirty &&
-              avatar.hasError('minlength') &&
-              !avatar.hasError('required')
-              ) {
-              <mat-error
-                >
-                L'avatar ha de tenir almenys 5 caràcters.
-              </mat-error>
+            @if (alias.hasError('required')) {
+              <mat-error>Escriu un nom d'usuari.</mat-error>
+            } @else if (alias.hasError('minlength')) {
+              <mat-error>Ha de tenir 5 caràcters com a mínim.</mat-error>
+            } @else if (alias.hasError('maxlength')) {
+              <mat-error>No pot passar de 25 caràcters.</mat-error>
             }
           </mat-form-field>
-        </section>
-        <div class="text-center">
-          <button
-            class="button-main my-2"
-            color="primary"
-            type="submit"
-            [disabled]="!profileForm.valid"
-            >
-            Desar
-          </button>
+          <mat-form-field class="w-full" appearance="fill">
+            <mat-label>Correu electrònic</mat-label>
+            <input
+              matInput
+              type="email"
+              [formControl]="email"
+              aria-required="true"
+              autocomplete="email"
+              id="profileForm-email"
+              />
+            @if (email.hasError('required')) {
+              <mat-error>Escriu el teu correu electrònic.</mat-error>
+            } @else if (email.hasError('email')) {
+              <mat-error>Aquest correu no està ben escrit.</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field class="w-full" appearance="fill">
+            <mat-label>Idioma</mat-label>
+            <mat-select
+              required
+              name="language"
+              [formControl]="language"
+              aria-label="Idioma preferit"
+              >
+              @for (lang of supportedLanguages; track lang) {
+                <mat-option [value]="lang.short.toLowerCase()">{{
+                  lang.long
+                }}</mat-option>
+              }
+            </mat-select>
+            @if (language.hasError('required')) {
+              <mat-error>Tria un idioma.</mat-error>
+            }
+          </mat-form-field>
         </div>
-      </form>
-      <img
-        class="max-h-[45vw] sm:max-h-[35vw] my-8 mx-10"
-        src="../../../../assets/illustrations/undraw_profile_details_re_ch9r.svg"
-        alt=""
-        />
-    </div>
-<app-change-password></app-change-password>
-<app-delete-account></app-delete-account>
+      </section>
+      <section class="rounded-lg border border-slate-200 bg-white p-4 sm:p-6 flex flex-col">
+        <h2 class="mb-4 text-xl font-semibold text-emerald-900">La meva imatge</h2>
+        <div class="mb-4 flex flex-col items-center gap-2">
+          <app-avatar
+            [avatar]="avatar.value"
+            [alias]="alias.value"
+            [size]="7"
+          ></app-avatar>
+          <p class="font-semibold">{{ alias.value }}</p>
+        </div>
+        <app-avatar-picker
+          [control]="avatar"
+          [alias]="alias.value"
+        ></app-avatar-picker>
+      </section>
+      <p class="text-center md:col-span-2">
+        <button class="button-main" type="submit" [disabled]="!profileForm.valid">
+          Desar les dades i la imatge
+        </button>
+      </p>
+    </form>
+    <app-change-password></app-change-password>
+  </div>
+  <app-delete-account></app-delete-account>
+</div>

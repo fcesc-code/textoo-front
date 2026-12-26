@@ -4,12 +4,13 @@
       routerLink="/progress/students"
       [queryParams]="{ days: days }"
       class="text-emerald-800 underline"
-      >← Resultats dels alumnes</a
+      >← Resultats de les classes</a
     >
   </p>
   <h1 class="py-4 text-center text-2xl font-bold text-emerald-900">
     {{ data?.title || "Resultats de l'activitat" }}
   </h1>
+  <app-page-intro for="teach">Com van els altres en aquesta activitat, pregunta per pregunta i sense noms.</app-page-intro>
   <app-period [days]="days" (daysChange)="load($event)"></app-period>
   @if (error) {
     <p class="py-6 text-center" role="alert">{{ error }}</p>

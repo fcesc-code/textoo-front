@@ -7,6 +7,7 @@
   <h1 class="py-4 text-center text-2xl font-bold text-emerald-900">
     {{ data?.alias || "Alumne" }}
   </h1>
+  <app-page-intro for="teach">Com avança aquest alumne en les activitats de la classe.</app-page-intro>
   @if (error) {
     <p class="py-4 text-center text-red-800" role="alert">{{ error }}</p>
   } @else if (!data) {

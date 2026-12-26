@@ -16,6 +16,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 /* Components */
 import { ConnectComponent } from './components/connect/connect.component';
+import { PendingGamesComponent } from './components/pending-games/pending-games.component';
 import { GameComponent } from './components/game/game.component';
 import { GameCodeComponent } from './components/game-code/game-code.component';
 import { GameDashboardComponent } from './components/edit-games/game-dashboard.component';
@@ -36,6 +37,7 @@ import { AddLeadingZeroPipe } from './pipes/addLeadingZero';
     FriendlyTimePipe,
     AddLeadingZeroPipe,
     ConnectComponent,
+    PendingGamesComponent,
     GameComponent,
     GameCodeComponent,
     UserGamesComponent,

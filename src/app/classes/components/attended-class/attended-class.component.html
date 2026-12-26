@@ -3,6 +3,7 @@
   <h1 class="pt-2 text-center text-2xl font-bold text-emerald-900">
     {{ data?.name || "Classe" }}
   </h1>
+  <app-page-intro for="learn">Aquí tens les activitats i les partides que t'ha preparat qui porta la classe.</app-page-intro>
   @if (error) {
     <p class="py-4 text-center text-red-800" role="alert">{{ error }}</p>
   } @else if (!data) {

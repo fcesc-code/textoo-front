@@ -23,6 +23,12 @@ export const CLASSES_ROUTES: Routes = [
         component: ClassesListComponent,
       },
       {
+        path: 'teaching',
+        title: 'Les meves classes',
+        data: { teaching: true },
+        component: ClassesListComponent,
+      },
+      {
         path: ':id',
         title: 'Classe',
         component: AttendedClassComponent,

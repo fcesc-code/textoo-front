@@ -2,6 +2,7 @@
   <h1 class="font-bold text-2xl py-4 text-center text-emerald-900">
     Les meves activitats
   </h1>
+  <app-page-intro for="teach">Crea activitats, canvia-les i tria si són per a tothom o només per a les teves classes.</app-page-intro>
   <p class="pb-2">Nova activitat de:</p>
   <nav class="flex flex-row flex-wrap justify-center gap-4">
     <a
@@ -23,7 +24,7 @@
   <a
     routerLink="/progress/students"
     class="mt-4 font-semibold text-emerald-800 underline"
-    >Resultats dels alumnes</a
+    >Resultats de les classes</a
   >
   @if (loadError) {
     <p class="py-6 px-4 text-center" role="alert">{{ loadError }}</p>

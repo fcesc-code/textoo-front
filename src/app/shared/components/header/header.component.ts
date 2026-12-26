@@ -4,6 +4,7 @@ import { MenuItem, menuFor } from '../../constants/menu';
 import { HeaderMenus } from '../../models/header-menus.dto';
 import { HeaderMenusService } from '../../services/header-menus.service';
 import { LocalStorageService } from '../../services/local-storage.service';
+import { ModeService } from '../../services/mode.service';
 import { Store } from '@ngrx/store';
 import { AppState } from 'src/app/app.reducer';
 import { AUTH_ACTIONS } from 'src/app/auth/actions/auth.actions';
@@ -26,6 +27,7 @@ export class HeaderComponent implements OnInit {
     private headerMenusService: HeaderMenusService,
     private localStorageService: LocalStorageService,
     private authService: AuthService,
+    private modeService: ModeService,
     private store: Store<AppState>
   ) {
     this.showAuthSection = false;
@@ -34,7 +36,7 @@ export class HeaderComponent implements OnInit {
   }
 
   get items(): MenuItem[] {
-    return menuFor(this.showAuthSection);
+    return menuFor(this.showAuthSection, this.modeService.mode);
   }
 
   ngOnInit(): void {

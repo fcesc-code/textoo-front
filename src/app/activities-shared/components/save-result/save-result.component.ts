@@ -26,6 +26,7 @@ import { SharedService } from 'src/app/shared/services/shared.service';
         <a
           class="font-semibold text-emerald-800 underline"
           routerLink="/user/register"
+          [queryParams]="{ returnUrl: address }"
           >crea un compte</a
         >
         per veure com avances.

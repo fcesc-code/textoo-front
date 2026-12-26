@@ -44,9 +44,15 @@ export interface StuckQuestion {
   failed: number;
 }
 
+export interface PlayedTotals extends ActivityTotals {
+  keywords: string[];
+}
+
 export interface MyProgress extends Overview {
+  /** All those that there are, also when the rest is only of one. */
+  languages: string[];
   types: TypeTotals[];
-  activities: ActivityTotals[];
+  activities: PlayedTotals[];
   stuck: StuckQuestion[];
   recent: {
     activity: string;

@@ -1,146 +1,110 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ReactiveFormsModule } from '@angular/forms';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { AuthToken } from 'src/app/auth/models/Auth.dto';
-import { RegisterComponent } from './register.component';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { of, throwError } from 'rxjs';
 import { AuthService } from 'src/app/auth/services/auth.service';
-import { MOCK_USERS } from 'mockdata/user.mock';
-import { AppState } from 'src/app/app.reducer';
-import { MatSelectModule } from '@angular/material/select';
-import { MatInputModule } from '@angular/material/input';
-import { USER_ACTIONS } from '../../actions/user.actions';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { AVATARS } from 'src/app/shared/constants/avatars';
 import { SharedService } from 'src/app/shared/services/shared.service';
-import { NewUserDto, UserDto } from '../../models/user.dto';
+import { USER_ACTIONS } from '../../actions/user.actions';
+import { UserModule } from '../../user.module';
+import { RegisterComponent } from './register.component';
 
-describe('user > components > register > registerComponent', () => {
-  const TITLE = 'test';
-  let component: RegisterComponent;
-  let fixture: ComponentFixture<RegisterComponent>;
-  let authService: AuthService;
-  let store: MockStore<AppState>;
-  let sharedService: SharedService;
-
-  const MOCK_USER = MOCK_USERS[0];
-  const mockAuthToken: AuthToken = {
-    userId: 'this is a string',
-    accessToken: 'this is another test string',
-  };
-  const initialState = {
-    user: {
-      user: MOCK_USER as Partial<UserDto>,
-      loading: false,
-      loaded: true,
-      error: null,
-    },
-    auth: {},
-  };
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [RegisterComponent],
-      imports: [
-        RouterTestingModule,
-        ReactiveFormsModule,
-        HttpClientTestingModule,
-        MatInputModule,
-        MatFormFieldModule,
-        MatSelectModule,
-        BrowserAnimationsModule,
-      ],
+describe('user > components > RegisterComponent', () => {
+  const SESSION = { userId: 'u', accessToken: 't' };
+  const PASSWORD = ['Aa', 12, '!', 'a'.repeat(5)].join('');
+  let auth: jasmine.SpyObj<AuthService>;
+  let store: MockStore;
+  let go: jasmine.Spy;
+  const page = (user = {}, returnUrl?: string) => {
+    auth = jasmine.createSpyObj('AuthService', ['login', 'setUser']);
+    auth.login.and.returnValue(of(SESSION));
+    const query = convertToParamMap(returnUrl ? { returnUrl } : {});
+    TestBed.configureTestingModule({
+      imports: [UserModule, RouterTestingModule, NoopAnimationsModule],
       providers: [
-        AuthService,
-        SharedService,
-        provideMockStore({ initialState }),
+        { provide: AuthService, useValue: auth },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: query } },
+        },
+        provideMockStore({
+          initialState: {
+            user: { user: {}, loading: false, loaded: true, ...user },
+          },
+        }),
       ],
     });
-  });
-
-  beforeEach(() => {
     store = TestBed.inject(MockStore);
-    authService = TestBed.inject(AuthService);
-    sharedService = TestBed.inject(SharedService);
-    fixture = TestBed.createComponent(RegisterComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
     spyOn(store, 'dispatch');
-  });
-
-  it(`${TITLE} 1 > should be created`, () => {
-    expect(component).toBeTruthy();
-  });
-
-  it(`${TITLE} 2 > register should dispatch an action from the store`, async () => {
-    authService.setUser(mockAuthToken);
-
-    component.alias.setValue(MOCK_USER.alias);
-    component.avatar.setValue(MOCK_USER.avatar);
-    component.email.setValue(MOCK_USER.email);
-    component.password.setValue(MOCK_USER.password);
-    component.passwordConfirmation.setValue(MOCK_USER.password);
-    component.preferences.setValue(MOCK_USER.preferences);
-    component.alias.markAsDirty();
+    const router = TestBed.inject(Router);
+    go = spyOn(router, 'navigateByUrl').and.resolveTo(true);
+    const fixture = TestBed.createComponent(RegisterComponent);
     fixture.detectChanges();
-    expect(component.registerForm.valid).toBe(true);
-
-    const registerUser = new NewUserDto({
-      ...component.registerForm.value,
-      likedActivities: [],
-      roles: [1],
-    });
-
-    await component.register();
-    expect(store.dispatch).toHaveBeenCalledWith(
-      USER_ACTIONS.create({ user: registerUser })
-    );
-  });
-
-  it(`${TITLE} 3 > register should call sharedService if a error exists`, async () => {
-    const newState: AppState = {
-      user: {
-        user: MOCK_USER as Partial<UserDto>,
-        loading: false,
-        loaded: false,
-        error: { status: 400, message: 'some error' },
-      },
-      auth: {
-        auth: {
-          userId: '',
-          accessToken: '',
-        },
-        loading: false,
-        loaded: false,
-        error: null,
-      },
+    const component = fixture.componentInstance;
+    const fill = () => {
+      component.alias.setValue('berta');
+      component.email.setValue('berta@example.test');
+      component.password.setValue(PASSWORD);
+      component.passwordConfirmation.setValue(PASSWORD);
+      fixture.detectChanges();
     };
-    const spy = spyOn(sharedService, 'managementToast');
-    store.setState({ ...newState });
-    authService.setUser(mockAuthToken);
-    await fixture.whenStable();
-    expect(component.registerForm.valid).toBe(false);
-    component.register();
-    expect(spy).toHaveBeenCalled();
-    expect(spy).toHaveBeenCalledWith(
-      'registerFeedback',
-      newState.user.loaded,
-      newState.user.error
+    const element = fixture.nativeElement as HTMLElement;
+    return { component, element, fill };
+  };
+
+  it('should have an avatar from the beginning', () => {
+    const { component, element, fill } = page();
+    expect(element.querySelectorAll('input[type=radio]').length).toBe(
+      AVATARS.length
     );
+    fill();
+    expect(component.registerForm.valid).toBeTrue();
   });
 
-  it(`${TITLE} 4 > the button should send the form only once`, () => {
-    component.alias.setValue(MOCK_USER.alias);
-    component.avatar.setValue(MOCK_USER.avatar);
-    component.email.setValue(MOCK_USER.email);
-    component.password.setValue(MOCK_USER.password);
-    component.passwordConfirmation.setValue(MOCK_USER.password);
-    fixture.detectChanges();
-    const register = spyOn(component, 'register');
+  it('should create the account only once and come in', async () => {
+    const { component, element, fill } = page({}, '/classes?code=ABC234');
+    fill();
+    element.querySelector<HTMLElement>('button[type=submit]')!.click();
+    await component.register();
+    await new Promise((done) => setTimeout(done));
+    expect(store.dispatch).toHaveBeenCalledTimes(1);
+    const action: any = (store.dispatch as jasmine.Spy).calls.first().args[0];
+    expect(action.type).toBe(USER_ACTIONS.create.type);
+    expect(action.user).toEqual(
+      jasmine.objectContaining({ alias: 'berta', password: PASSWORD })
+    );
+    expect(auth.setUser).toHaveBeenCalledOnceWith(SESSION);
+    expect(go).toHaveBeenCalledOnceWith('/classes?code=ABC234');
+  });
 
-    fixture.nativeElement.querySelector('button[type="submit"]').click();
+  it('should not send a weak password', async () => {
+    const { component, element, fill } = page();
+    fill();
+    component.password.setValue('aaaaaaaaaaaa');
+    await component.register();
+    expect(store.dispatch).not.toHaveBeenCalled();
+    expect(element.textContent).toContain('2 xifres');
+  });
 
-    expect(register).toHaveBeenCalledTimes(1);
+  it('should say why there is no account', async () => {
+    const error = { status: 400, message: 'some error' };
+    const { component, fill } = page({ loaded: false, error });
+    const toast = spyOn(TestBed.inject(SharedService), 'managementToast');
+    fill();
+    await component.register();
+    expect(toast).toHaveBeenCalledOnceWith('registerFeedback', false, error);
+    expect(auth.login).not.toHaveBeenCalled();
+    expect(component.busy).toBeFalse();
+  });
+
+  it('should ask to log in when it could not come in', async () => {
+    const { component, fill } = page();
+    auth.login.and.returnValue(throwError(() => new Error('no')));
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo();
+    fill();
+    await component.register();
+    expect(navigate.calls.first().args[0]).toEqual(['/login']);
   });
 });

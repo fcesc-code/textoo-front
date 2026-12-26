@@ -1,24 +1,43 @@
 <header class="top-0 sticky z-50" id="top">
-  <mat-toolbar>
+  <mat-toolbar [class.teaching]="teaching">
     <div
-      class="w-full box-border flex flex-row flex-nowrap justify-between items-center leading-10"
-      >
-      <div
-        class="w-full sm:w-[15%] flex flex-row flex-nowrap justify-start items-center leading-10"
+      class="box-border flex w-full flex-nowrap items-center justify-between gap-2 leading-10"
+    >
+      <div class="flex items-center">
+        <button
+          class="block lg:hidden"
+          type="button"
+          aria-label="Menú"
+          (click)="sidenav.toggle()"
         >
-        <div class="mx-22">
-          <button
-            class="block lg:hidden"
-            type="button"
-            aria-label="Menú"
-            (click)="sidenav.toggle()"
+          <mat-icon class="leading-12 align-middle">menu</mat-icon>
+        </button>
+        <a class="px-3" routerLink="/home">Textoo</a>
+        @if (showAuthSection) {
+          <div
+            id="modes"
+            role="group"
+            aria-label="Què vols fer?"
+            class="flex rounded-full border border-current p-0.5 text-sm font-semibold leading-7"
+          >
+            <a
+              class="rounded-full px-3"
+              [class]="teaching ? 'hover:underline' : 'bg-emerald-800 text-white'"
+              [attr.aria-current]="teaching ? null : 'true'"
+              routerLink="/home"
+              >Aprendre</a
             >
-            <mat-icon class="leading-12 align-middle">menu</mat-icon>
-          </button>
-        </div>
-        <a class="ml-2 px-4" routerLink="/home">Textoo</a>
+            <a
+              class="rounded-full px-3"
+              [class]="teaching ? 'bg-white text-emerald-900' : 'hover:underline'"
+              [attr.aria-current]="teaching ? 'true' : null"
+              routerLink="/activities/dashboard"
+              >Ensenyar</a
+            >
+          </div>
+        }
       </div>
-      <nav class="w-[30%] sm:w-[80%]" aria-label="Principal">
+      <nav aria-label="Principal">
         <app-header></app-header>
       </nav>
     </div>
@@ -31,6 +50,14 @@
     class="snap-none overflow-x-hidden overflow-y-auto lg:hidden"
   >
     <nav aria-label="Menú">
+      @if (showAuthSection) {
+        <p
+          class="px-6 py-3 font-semibold"
+          [class]="teaching ? 'bg-emerald-900 text-white' : 'bg-emerald-100 text-emerald-900'"
+        >
+          {{ teaching ? "Ensenyar" : "Aprendre" }}
+        </p>
+      }
       <ul>
         @for (item of items; track item.path) {
           <li>
@@ -38,7 +65,6 @@
               class="flex w-full items-center py-3 pr-6 text-left hover:bg-teal-200"
               [routerLink]="item.path"
               routerLinkActive="font-semibold"
-              [routerLinkActiveOptions]="{ exact: item.path === '/progress' }"
               ariaCurrentWhenActive="page"
               (click)="sidenav.close()"
             >
@@ -65,7 +91,7 @@
                   <mat-sidenav-content styles="width: 100vw; overflow:hidden">
                     <main class="min-h-[78vh] sm:min-h-[85vh]">
                       @if (isLoading) {
-                        <mat-spinner diameter="60" class="py-3"></mat-spinner>
+                        <mat-spinner aria-label="Carregant" diameter="60" class="py-3"></mat-spinner>
                       }
                       <router-outlet></router-outlet>
                     </main>

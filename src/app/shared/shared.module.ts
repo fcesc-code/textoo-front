@@ -1,10 +1,14 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 /*Material*/
 import { MatIconModule } from '@angular/material/icon';
 /*Components*/
 import { HeaderComponent } from './components/header/header.component';
+import { PageIntroComponent } from './components/page-intro/page-intro.component';
+import { AvatarComponent } from './components/avatar/avatar.component';
+import { AvatarPickerComponent } from './components/avatar/avatar-picker.component';
 import { FooterComponent } from './components/footer/footer.component';
 import { ButtonComponent } from './utils components/button/button.component';
 import { PageNotFoundComponent } from './components/PageNotFound/page-not-found.component';
@@ -15,6 +19,9 @@ import { TypeNamePipe } from './pipes/type-name.pipe';
 
 @NgModule({
   declarations: [
+    AvatarComponent,
+    AvatarPickerComponent,
+    PageIntroComponent,
     HeaderComponent,
     FooterComponent,
     ButtonComponent,
@@ -23,8 +30,11 @@ import { TypeNamePipe } from './pipes/type-name.pipe';
     SanitizePipe,
     TypeNamePipe,
   ],
-  imports: [CommonModule, RouterModule, MatIconModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, MatIconModule],
   exports: [
+    AvatarComponent,
+    AvatarPickerComponent,
+    PageIntroComponent,
     ButtonComponent,
     HeaderComponent,
     FooterComponent,

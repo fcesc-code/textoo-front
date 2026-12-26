@@ -56,6 +56,8 @@ it('for who has an account', { timeout: 90_000 }, async () => {
     '/games/create',
     '/games/join',
     '/classes',
+    '/classes/teaching',
+    '/games/dashboard',
     `/classes/${group._id}/results`,
     '/progress',
     '/progress/students',

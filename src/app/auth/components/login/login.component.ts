@@ -33,6 +33,8 @@ export class LoginComponent implements OnDestroy {
   subscription?: Subscription;
 
   hide: boolean;
+  /** Maybe there is no account yet. */
+  failed = false;
 
   /** The page that asked for a session, to go back to it. */
   returnUrl: string | null;
@@ -92,6 +94,7 @@ export class LoginComponent implements OnDestroy {
             this.router.navigateByUrl(this.returnUrl || 'home');
           }
           if (error) {
+            this.failed = error.status === 401;
             this.headerMenusService.unauthorize();
             this.sharedService.errorLog(error);
             await this.sharedService.managementToast(

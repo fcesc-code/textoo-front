@@ -1,0 +1,68 @@
+@if (games.length) {
+  <section class="mx-auto mb-6 max-w-3xl px-4" aria-labelledby="pending">
+    <h2 id="pending" class="mb-3 text-center text-xl font-semibold text-emerald-900">
+      {{ games.length === 1 ? "Tens una partida" : "Tens partides" }}
+    </h2>
+    <ul class="flex flex-col gap-4">
+      @for (game of games; track game.code) {
+        <li
+          class="rounded-lg border-2 bg-white p-4 text-center sm:p-6"
+          [class]="connected === game.code ? 'border-emerald-700' : 'border-slate-200'"
+        >
+          <h3 class="break-words text-lg font-semibold">{{ game.title }}</h3>
+          <p class="text-slate-600">
+            {{ game.activityTitle }} · {{ game.startsAt | date: "d/M/y, H:mm" }}
+          </p>
+          @if (hasStarted(game)) {
+            <p class="my-3 text-lg font-semibold text-emerald-800">
+              Ja ha començat!
+            </p>
+          } @else {
+            <app-countdown
+              class="flex justify-center"
+              title="Comença en"
+              [targetDate]="game.startsAt"
+            ></app-countdown>
+          }
+          @let friends = here(game);
+          @let all = others(game).length;
+          <p role="status">
+            @if (all) {
+              {{ friends.length }} de {{ all }}
+              {{ all === 1 ? "company connectat" : "companys connectats" }}
+            } @else {
+              De moment no hi ha ningú més
+            }
+          </p>
+          @if (friends.length) {
+            <ul class="my-3 flex flex-wrap justify-center gap-2">
+              @for (player of friends; track player.userId) {
+                <li class="flex items-center gap-2 rounded-full bg-emerald-50 py-1 pl-1 pr-3">
+                  <app-avatar
+                    [avatar]="player.userAvatar"
+                    [alias]="player.userAlias"
+                  ></app-avatar>
+                  {{ player.userAlias }}
+                </li>
+              }
+            </ul>
+          }
+          @if (connected === game.code) {
+            <p class="mb-3 text-sm text-slate-600">
+              Els altres ja et veuen connectat. No tanquis la pàgina: hi
+              entraràs sol quan comenci.
+            </p>
+          }
+          <button
+            type="button"
+            class="button mt-2"
+            [attr.aria-label]="'Entrar a ' + game.title"
+            (click)="enter(game.code)"
+          >
+            Entrar
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+}

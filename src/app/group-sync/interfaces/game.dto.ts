@@ -30,6 +30,21 @@ export interface GameInput {
   classId?: string;
 }
 
+/** One that I can play and is not over. */
+export interface PendingGame {
+  code: string;
+  title: string;
+  activityTitle: string;
+  start: string;
+  maxTime: number;
+}
+
+export interface PendingGames {
+  games: PendingGame[];
+  /** The clock of the API. */
+  now: number;
+}
+
 export interface GameArrival {
   answered: boolean;
   /** The clock of the API. */

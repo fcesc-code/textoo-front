@@ -20,6 +20,7 @@ import {
   Game,
   GameArrival,
   GameInput,
+  PendingGames,
   SavedAnswer,
 } from '../interfaces/game.dto';
 import { toGame } from '../utils/game.utils';
@@ -60,6 +61,11 @@ export class GroupGameService {
         })
       )
     );
+  }
+
+  /** Those where I am invited. It is asked for often: without the spinner. */
+  async getPendingGames(): Promise<PendingGames> {
+    return (await this.quietly('GET', `${this.API}/pending`)).json();
   }
 
   /** Those that I organize. */
@@ -119,12 +125,17 @@ export class GroupGameService {
 
   /** Without the spinner, and also while the page is closing. */
   private async tell(gameId: string, what: string): Promise<void> {
-    const { ok, status } = await fetch(this.address(gameId, what), {
-      method: 'POST',
+    await this.quietly('POST', this.address(gameId, what));
+  }
+
+  private async quietly(method: string, address: string): Promise<Response> {
+    const response = await fetch(address, {
+      method,
       keepalive: true,
       headers: { Authorization: `Bearer ${this.authService.getToken()}` },
     });
-    if (!ok) throw new Error(`The API answered ${status} to ${what}`);
+    if (response.ok) return response;
+    throw new Error(`The API answered ${response.status} to ${address}`);
   }
 
   private address(gameId: string, action = ''): string {

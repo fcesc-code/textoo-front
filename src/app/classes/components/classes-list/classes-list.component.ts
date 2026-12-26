@@ -12,6 +12,8 @@ import { ClassesService } from '../../services/classes.service';
   templateUrl: './classes-list.component.html',
 })
 export class ClassesListComponent implements OnInit {
+  /** Those that I teach, or those where I am a student. */
+  readonly teaching: boolean;
   data: ClassesList | null = null;
   error = '';
   joinError = '';
@@ -25,7 +27,9 @@ export class ClassesListComponent implements OnInit {
     private sharedService: SharedService,
     private route: ActivatedRoute,
     private router: Router
-  ) {}
+  ) {
+    this.teaching = !!this.route.snapshot.data['teaching'];
+  }
 
   ngOnInit(): void {
     // The link that the teacher shares.

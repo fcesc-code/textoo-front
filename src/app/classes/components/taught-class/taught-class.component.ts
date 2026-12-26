@@ -109,7 +109,7 @@ export class TaughtClassComponent implements OnInit {
       'Esborrar',
       this.classesService.delete(this.id)
     ).subscribe({
-      next: () => this.router.navigate(['/classes']),
+      next: () => this.router.navigate(['/classes/teaching']),
       error: (error) =>
         (this.settingsError = this.sharedService.errorMessage(error)),
     });
