@@ -28,6 +28,7 @@ import {
   AnswerType,
 } from '../../../activities-shared/models/Answer.dto';
 import { checkSelections } from './play-select-text.check-utils';
+import { reviewItems, reviewText } from './play-select-text.review-utils';
 import { textSelection } from './play-select-text.get-selection-utils';
 import {
   addSelection,
@@ -35,6 +36,7 @@ import {
   orderSelectionArray,
   removeSubsets,
 } from './play-select-text.selections-utils';
+import { ReviewItem } from '../../../activities-shared/components/review/activity-review.component';
 import { AuthService } from 'src/app/auth/services/auth.service';
 
 @Component({
@@ -60,6 +62,9 @@ export class PlaySelectTextComponent
   idHighlightedSelector: string = 'activityHighlightedText';
   answers!: Answer;
   completed: boolean = false;
+
+  reviewText = '';
+  reviewItems: ReviewItem[] = [];
 
   openingError = '';
 
@@ -167,6 +172,10 @@ export class PlaySelectTextComponent
     const answers = checkSelections(this.selectedText, this.activity.positions);
     const count = (type: AnswerType) =>
       answers.filter(({ value }) => value === type).length;
+
+    const { text, positions } = this.activity;
+    this.reviewText = reviewText(text, answers, positions);
+    this.reviewItems = reviewItems(text, answers, positions);
 
     const { userId } = this.authService.getUser();
 

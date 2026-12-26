@@ -1,0 +1,35 @@
+<section class="mt-10" aria-labelledby="reviewTitle">
+  <h3 id="reviewTitle" class="mb-3 font-semibold text-xl text-emerald-800">
+    Repàs
+  </h3>
+  <ng-content></ng-content>
+  <ul class="my-6 flex flex-col gap-2" id="reviewList">
+    @for (item of items; track $index) {
+      <li class="flex flex-row items-baseline gap-2">
+        @switch (item.value) {
+          @case (types.CORRECT) {
+            <span class="shrink-0 font-semibold text-emerald-800">✓ Bé:</span>
+            <span>{{ item.given }}</span>
+          }
+          @case (types.INCORRECT) {
+            <span class="shrink-0 font-semibold text-red-800">✗ Error:</span>
+            <span>
+              {{ item.given }}.
+              @if (item.right) {
+                La resposta bona és <strong>{{ item.right }}</strong>
+              } @else {
+                Això no s'havia de marcar.
+              }
+            </span>
+          }
+          @default {
+            <span class="shrink-0 font-semibold text-amber-800">○ Omesa:</span>
+            <span>
+              la resposta bona és <strong>{{ item.right }}</strong>
+            </span>
+          }
+        }
+      </li>
+    }
+  </ul>
+</section>

@@ -22,6 +22,7 @@ import { EditorComponent } from './components/text-editor/editor.component';
 import { EditCommonComponent } from './components/edit-common/edit-common.component';
 import { EditActivityComponent } from './components/edit-activity/edit-activity.component';
 import { ActivityResultsComponent } from './components/results/activity-results.component';
+import { ActivityReviewComponent } from './components/review/activity-review.component';
 
 @NgModule({
   declarations: [
@@ -30,6 +31,7 @@ import { ActivityResultsComponent } from './components/results/activity-results.
     KeywordsEditorComponent,
     EditCommonComponent,
     ActivityResultsComponent,
+    ActivityReviewComponent,
     EditActivityComponent,
   ],
   imports: [
@@ -51,6 +53,7 @@ import { ActivityResultsComponent } from './components/results/activity-results.
     KeywordsEditorComponent,
     EditCommonComponent,
     ActivityResultsComponent,
+    ActivityReviewComponent,
     EditActivityComponent,
   ],
 })
