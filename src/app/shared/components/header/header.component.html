@@ -30,6 +30,15 @@
         jugar
       </button>
     }
+    @if (showAuthSection) {
+      <button
+        type="button"
+        class="hidden md:block px-4 hover:text-emerald-600 hover:font-semibold"
+        [routerLink]="['/progress']"
+        >
+        el meu progrés
+      </button>
+    }
   </div>
   <div class="flex flex-wrap justify-end items-center">
     @if (showAuthSection) {

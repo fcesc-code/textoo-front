@@ -47,6 +47,11 @@ export const routes: Routes = [
       import('src/app/user/user.module').then((m) => m.UserModule),
   },
   {
+    path: 'progress',
+    loadChildren: () =>
+      import('src/app/progress/progress.module').then((m) => m.ProgressModule),
+  },
+  {
     path: 'activity/select_text',
     loadChildren: () =>
       import('src/app/activity-select-text/activity-select-text.module').then(
