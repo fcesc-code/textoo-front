@@ -8,7 +8,7 @@
         >
         <div class="mx-22">
           <button
-            class="block md:hidden"
+            class="block lg:hidden"
             aria-label="Menu button"
             (click)="sidenav.toggle()"
             >
@@ -32,7 +32,7 @@
   <mat-sidenav
     #sidenav
     mode="over"
-    class="snap-none overflow-x-hidden overflow-y-auto md:hidden"
+    class="snap-none overflow-x-hidden overflow-y-auto lg:hidden"
     ><ul>
     @if (showNoAuthSection) {
       <li
@@ -89,6 +89,16 @@
                     >
                     <mat-icon aria-hidden="true" class="mx-4">trending_up</mat-icon
                       ><span class="px-2">el meu progrés</span>
+                    </li>
+                  }
+                @if (showAuthSection) {
+                  <li
+                    class="cursor-pointer list-none py-3 text-left hover:bg-teal-200 w-full flex flex-row flex-nowrap justify-start items-center hover:font-semibold"
+                    [routerLink]="['/progress/students']"
+                    (click)="sidenav.toggle()"
+                    >
+                    <mat-icon aria-hidden="true" class="mx-4">school</mat-icon
+                      ><span class="px-2">resultats dels alumnes</span>
                     </li>
                   }
                 @if (showAuthSection) {
