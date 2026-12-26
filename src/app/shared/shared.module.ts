@@ -9,6 +9,7 @@ import { FooterComponent } from './components/footer/footer.component';
 import { ButtonComponent } from './utils components/button/button.component';
 import { PageNotFoundComponent } from './components/PageNotFound/page-not-found.component';
 import { LogoutComponent } from './components/logout/logout.component';
+import { PrivacyComponent } from './components/privacy/privacy.component';
 /*Pipes*/
 import { SanitizePipe } from './pipes/sanitize.pipe';
 import { TypeNamePipe } from './pipes/type-name.pipe';
@@ -20,6 +21,7 @@ import { TypeNamePipe } from './pipes/type-name.pipe';
     ButtonComponent,
     PageNotFoundComponent,
     LogoutComponent,
+    PrivacyComponent,
     SanitizePipe,
     TypeNamePipe,
   ],
