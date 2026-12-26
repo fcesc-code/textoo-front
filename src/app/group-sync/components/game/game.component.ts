@@ -4,6 +4,7 @@ import {
   HostListener,
   OnDestroy,
   OnInit,
+  ViewChild,
 } from '@angular/core';
 import { interval, Subscription } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -13,6 +14,7 @@ import { Game } from '../../interfaces/game.dto';
 import { PublicUser } from '../../interfaces/player.dto';
 import { GroupGameService } from '../../services/group-game.service';
 import { SharedService } from 'src/app/shared/services/shared.service';
+import { ActivityPlayer } from 'src/app/activities-shared/components/play-activity/activity-player';
 import { ActivityType } from 'src/app/activities-shared/models/Activity.dto';
 import { Answer } from 'src/app/activities-shared/models/Answer.dto';
 import {
@@ -28,6 +30,8 @@ import {
 /* Browsers run the timers of hidden tabs only once a minute */
 const SIGN_OF_LIFE_EVERY = 20_000;
 const SILENT_AFTER = 90_000;
+/* The answers have to arrive before anybody closes the game */
+const COLLECT_BEFORE = 2_000;
 
 @Component({
   standalone: false,
@@ -42,6 +46,7 @@ export class GameComponent implements OnInit, OnDestroy {
   feedback = '';
   activityTypes = ActivityType;
   multiplayer = true;
+  @ViewChild('player') private player?: ActivityPlayer;
   protected gameId = '';
   protected user: PublicUser | null = null;
   private subscriptions = new Subscription();
@@ -92,7 +97,10 @@ export class GameComponent implements OnInit, OnDestroy {
       })
     );
     this.subscriptions.add(
-      interval(1000).subscribe(() => this.closeWhenEnded())
+      interval(1000).subscribe(() => {
+        this.collectAnswers();
+        this.closeWhenEnded();
+      })
     );
     this.subscriptions.add(
       interval(SIGN_OF_LIFE_EVERY).subscribe(() => {
@@ -189,6 +197,14 @@ export class GameComponent implements OnInit, OnDestroy {
         this.feedback = "No s'ha pogut desar la teva resposta.";
         this.sharedService.errorLog(error);
       });
+  }
+
+  /** Just before the end, what is answered is sent without having to validate. */
+  collectAnswers(now = Date.now()): void {
+    if (!this.game?.status.maxTime || !this.hasStarted()) return;
+    if (this.getEndDate().getTime() - now <= COLLECT_BEFORE) {
+      this.player?.finish();
+    }
   }
 
   /** The first player who sees the end of the game saves the results. */

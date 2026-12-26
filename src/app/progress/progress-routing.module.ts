@@ -6,14 +6,21 @@ import { StudentsActivityComponent } from './components/students-activity/studen
 import { StudentsResultsComponent } from './components/students-results/students-results.component';
 
 export const PROGRESS_ROUTES: Routes = [
-  { path: '', component: MyProgressComponent, canActivate: [sessionGuard] },
+  {
+    path: '',
+    title: 'El meu progrés',
+    component: MyProgressComponent,
+    canActivate: [sessionGuard],
+  },
   {
     path: 'students',
+    title: 'Resultats dels alumnes',
     component: StudentsResultsComponent,
     canActivate: [sessionGuard],
   },
   {
     path: 'students/:id',
+    title: "Resultats de l'activitat",
     component: StudentsActivityComponent,
     canActivate: [sessionGuard],
   },

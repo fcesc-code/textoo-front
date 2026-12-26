@@ -12,26 +12,32 @@ import { LogoutComponent } from './shared/components/logout/logout.component';
 export const routes: Routes = [
   {
     path: 'home',
+    title: 'Totes les activitats',
     component: MosaicComponent,
   },
   {
     path: 'login',
+    title: 'Connexió',
     component: LoginComponent,
   },
   {
     path: 'logout',
+    title: 'Desconnexió',
     component: LogoutComponent,
   },
   {
     path: 'welcome',
+    title: 'Benvinguda',
     component: WelcomeComponent,
   },
   {
     path: 'activities/dashboard',
+    title: 'Activitats creades per mi',
     component: DashboardComponent,
   },
   {
     path: 'activities/mosaic',
+    title: 'Totes les activitats',
     component: MosaicComponent,
   },
   {
@@ -77,6 +83,7 @@ export const routes: Routes = [
   },
   {
     path: '404',
+    title: 'Pàgina no trobada',
     component: PageNotFoundComponent,
   },
   {

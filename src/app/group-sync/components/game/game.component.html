@@ -83,6 +83,7 @@
       >
       @if (game.info.type === activityTypes.BEST_OPTION && !hasEnded()) {
         <app-play-best-option
+          #player
           [multiplayer]="multiplayer"
           [game]="game.info.activityId"
           (answerEvent)="onAnswerEvent($event)"
@@ -91,6 +92,7 @@
       }
       @if (game.info.type === activityTypes.SELECT_TEXT && !hasEnded()) {
         <app-play-select-text
+          #player
           [multiplayer]="multiplayer"
           [game]="game.info.activityId"
           (answerEvent)="onAnswerEvent($event)"

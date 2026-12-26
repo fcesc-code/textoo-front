@@ -16,7 +16,7 @@ export class AddOptionPipe implements PipeTransform {
 
     for (let question of questions) {
       const leftSlice = TEXT.slice(pointer, question.position);
-      textWithQuestions = `${textWithQuestions}${leftSlice} ${QUESTION.PREFIX}${question.id}${QUESTION.SUFFIX} ${SELECT.PREFIX.OPEN_TAG}${question.id}${SELECT.PREFIX.CLOSE_TAG}`;
+      textWithQuestions = `${textWithQuestions}${leftSlice} ${QUESTION.PREFIX}${question.id}${QUESTION.SUFFIX} ${SELECT.PREFIX.OPEN_TAG}${question.id}${SELECT.PREFIX.LABEL}${question.id}${SELECT.PREFIX.CLOSE_TAG}`;
       for (let option of question.options) {
         textWithQuestions = `${textWithQuestions}${OPTION.PREFIX.OPEN_TAG}${escapeHtml(option.text)}${OPTION.PREFIX.CLOSE_TAG}${escapeHtml(option.text)}${OPTION.SUFFIX}`;
       }

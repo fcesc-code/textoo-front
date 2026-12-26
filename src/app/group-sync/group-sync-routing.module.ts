@@ -9,26 +9,32 @@ import { UserGamesComponent } from './components/manage-games/user-games.compone
 export const routes: Routes = [
   {
     path: 'edit/:id',
+    title: 'Editar la partida',
     component: GameDashboardComponent,
   },
   {
     path: 'create',
+    title: 'Nova partida',
     component: GameDashboardComponent,
   },
   {
     path: 'join/:id',
+    title: 'Entrar a una partida',
     component: ConnectComponent,
   },
   {
     path: 'join',
+    title: 'Entrar a una partida',
     component: ConnectComponent,
   },
   {
     path: 'dashboard',
+    title: 'Les meves partides',
     component: UserGamesComponent,
   },
   {
     path: 'play/:id',
+    title: 'Partida',
     component: GameComponent,
   },
 ];
