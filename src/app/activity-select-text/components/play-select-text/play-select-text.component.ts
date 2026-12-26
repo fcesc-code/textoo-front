@@ -38,6 +38,7 @@ import {
 } from './play-select-text.selections-utils';
 import { ReviewItem } from '../../../activities-shared/components/review/activity-review.component';
 import { AuthService } from 'src/app/auth/services/auth.service';
+import { PlayedActivity } from 'src/app/progress/services/results.service';
 
 @Component({
   standalone: false,
@@ -63,6 +64,8 @@ export class PlaySelectTextComponent
   answers!: Answer;
   completed: boolean = false;
 
+  played!: PlayedActivity;
+  private startedAt = Date.now();
   reviewText = '';
   reviewItems: ReviewItem[] = [];
 
@@ -102,6 +105,7 @@ export class PlaySelectTextComponent
         .subscribe({
           next: (activity: ActivitySelectText) => {
             this.classInitializer(activity);
+            this.startedAt = Date.now();
           },
           error: (error) => {
             this.openingError =
@@ -170,6 +174,10 @@ export class PlaySelectTextComponent
 
   setAnswers(): Answer {
     const answers = checkSelections(this.selectedText, this.activity.positions);
+    this.played = {
+      ...this.whatWasPlayed(),
+      selections: this.selectedText.map(({ start, end }) => ({ start, end })),
+    };
     const count = (type: AnswerType) =>
       answers.filter(({ value }) => value === type).length;
 
@@ -194,6 +202,16 @@ export class PlaySelectTextComponent
     return ANSWER;
   }
 
+  private whatWasPlayed() {
+    const seconds = Math.round((Date.now() - this.startedAt) / 1000);
+    return {
+      activityId: this.activity.id,
+      // A page can be open for days, or the clock can change.
+      seconds: Math.min(Math.max(seconds, 0), 86_400),
+      game: this.multiplayer,
+    };
+  }
+
   getResults(): void {
     this.answers = this.setAnswers();
     this.completed = true;
@@ -201,6 +219,7 @@ export class PlaySelectTextComponent
 
   replay(): void {
     this.completed = !this.completed;
+    this.startedAt = Date.now();
   }
 
   removeSelections(): void {

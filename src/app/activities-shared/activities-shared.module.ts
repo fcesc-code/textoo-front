@@ -23,6 +23,7 @@ import { EditCommonComponent } from './components/edit-common/edit-common.compon
 import { EditActivityComponent } from './components/edit-activity/edit-activity.component';
 import { ActivityResultsComponent } from './components/results/activity-results.component';
 import { ActivityReviewComponent } from './components/review/activity-review.component';
+import { SaveResultComponent } from './components/save-result/save-result.component';
 
 @NgModule({
   declarations: [
@@ -33,6 +34,7 @@ import { ActivityReviewComponent } from './components/review/activity-review.com
     ActivityResultsComponent,
     ActivityReviewComponent,
     EditActivityComponent,
+    SaveResultComponent,
   ],
   imports: [
     CommonModule,
@@ -55,6 +57,7 @@ import { ActivityReviewComponent } from './components/review/activity-review.com
     ActivityResultsComponent,
     ActivityReviewComponent,
     EditActivityComponent,
+    SaveResultComponent,
   ],
 })
 export class ActivitiesSharedModule {}

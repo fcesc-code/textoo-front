@@ -34,6 +34,7 @@
         [multiplayer]="multiplayer"
         [answer]="this.answers.scores"
       ></app-activity-results>
+      <app-save-result [played]="played"></app-save-result>
       @if (!multiplayer) {
         <app-activity-review [items]="reviewItems">
           <div

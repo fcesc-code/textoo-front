@@ -11,6 +11,7 @@ export const API_CONTROLLERS = {
   users: 'users',
   auth: 'auth',
   account: 'account',
+  results: 'results',
 };
 
 export const API_SYNC_ROUTES = {
