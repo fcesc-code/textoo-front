@@ -5,7 +5,7 @@ import { UserChanges } from '../interfaces/user.interfaces';
 import { SharedService } from 'src/app/shared/services/shared.service';
 import { Observable } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
-import { API_CONTROLLERS, API_ROUTES } from 'src/routes/API_ROUTES';
+import { API_CONTROLLERS, API_URL } from 'src/routes/API_ROUTES';
 
 @Injectable({
   providedIn: 'root',
@@ -14,7 +14,7 @@ export class UserService {
   private API: string;
 
   constructor(private http: HttpClient, private sharedService: SharedService) {
-    this.API = `${API_ROUTES.production}/${API_CONTROLLERS.users}`;
+    this.API = `${API_URL}/${API_CONTROLLERS.users}`;
   }
 
   register(user: NewUserDto): Observable<UserDto> {
@@ -41,7 +41,7 @@ export class UserService {
   /** The activities stay, without an author. */
   deleteAccount(currentPassword: string): Observable<unknown> {
     return this.http
-      .post(`${API_ROUTES.production}/${API_CONTROLLERS.account}/delete`, {
+      .post(`${API_URL}/${API_CONTROLLERS.account}/delete`, {
         currentPassword,
       })
       .pipe(catchError(this.sharedService.handleError));

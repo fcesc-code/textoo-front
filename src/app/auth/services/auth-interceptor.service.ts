@@ -12,7 +12,7 @@ import { catchError, finalize } from 'rxjs/operators';
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { HeaderMenusService } from 'src/app/shared/services/header-menus.service';
 import { SpinnerService } from 'src/app/shared/services/spinner.service';
-import { API_CONTROLLERS, API_ROUTES } from 'src/routes/API_ROUTES';
+import { API_CONTROLLERS, API_URL } from 'src/routes/API_ROUTES';
 
 @Injectable({
   providedIn: 'root',
@@ -59,7 +59,7 @@ export class AuthInterceptorService implements HttpInterceptor {
 
   private isLogin(request: HttpRequest<any>): boolean {
     return (
-      request.url === `${API_ROUTES.production}/${API_CONTROLLERS.auth}/`
+      request.url === `${API_URL}/${API_CONTROLLERS.auth}/`
     );
   }
 

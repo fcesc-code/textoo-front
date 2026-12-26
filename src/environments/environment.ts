@@ -4,6 +4,8 @@ import { FIREBASE_CONFIG } from './firebase.config';
 // The list of file replacements can be found in `angular.json`.
 
 export const environment = {
+  // The one of this computer, to never develop with the real data.
+  api: 'http://localhost:3000',
   firebase: FIREBASE_CONFIG,
   production: false,
 };

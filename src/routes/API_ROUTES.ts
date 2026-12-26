@@ -1,8 +1,6 @@
-export const API_ROUTES = {
-  production: 'https://europe-west1-textoo-backend.cloudfunctions.net/api',
-  // production: 'http://localhost:3000',
-  development: 'http://localhost:3000',
-};
+import { environment } from 'src/environments/environment';
+
+export const API_URL = environment.api;
 
 export const API_CONTROLLERS = {
   activities: 'activities',
@@ -13,10 +11,4 @@ export const API_CONTROLLERS = {
   account: 'account',
   results: 'results',
   classes: 'classes',
-};
-
-export const API_SYNC_ROUTES = {
-  production: 'https://europe-west1-textoo-sync.cloudfunctions.net/api/games',
-  // production: 'http://localhost:3010/games',
-  development: 'http://localhost:3010/games',
 };

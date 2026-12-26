@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { catchError, map, Observable } from 'rxjs';
 import { PLAYABLE_TYPES } from 'src/app/activities-shared/models/Activity.dto';
-import { API_ROUTES, API_CONTROLLERS } from 'src/routes/API_ROUTES';
+import { API_CONTROLLERS, API_URL } from 'src/routes/API_ROUTES';
 import { HttpClient } from '@angular/common/http';
 import { SharedService } from 'src/app/shared/services/shared.service';
 
@@ -14,7 +14,7 @@ const onlyPlayable = (activities: any[]): any[] =>
 export class ActivitiesGlobalService {
   API: string;
   constructor(private http: HttpClient, private sharedService: SharedService) {
-    this.API = `${API_ROUTES.production}/${API_CONTROLLERS.activities}`;
+    this.API = `${API_URL}/${API_CONTROLLERS.activities}`;
   }
   getAllActivities(): Observable<any> {
     return this.http

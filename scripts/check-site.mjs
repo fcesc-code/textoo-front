@@ -24,6 +24,11 @@ const texts = ['index.html', 'manifest.webmanifest', ...built]
 const images = new Set(texts.match(/assets\/[\w/.-]+\.\w+/g));
 if (!images.size) problems.push('No images were found: is this the site?');
 
+// The address of the API of a computer: it is not the build to publish.
+if (texts.includes('http://localhost:3000')) {
+  problems.push('The site asks for an API in localhost');
+}
+
 for (const image of images) {
   if (!existsSync(join(dir, image))) problems.push(`Missing: ${image}`);
 }
