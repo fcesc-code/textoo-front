@@ -44,7 +44,7 @@ export class DeleteAccountComponent {
     this.confirmService
       .ask({
         title: 'Vols esborrar el teu compte?',
-        text: "Aquesta acció no es pot desfer. Les teves activitats es conservaran sense autor i ja no les podràs canviar ni esborrar.",
+        text: "Aquesta acció no es pot desfer. Les teves activitats per a tothom es conservaran sense autor i ja no les podràs canviar ni esborrar. Les altres s'esborraran.",
         yes: 'Esborrar el compte',
         no: 'Cancel·lar',
       })

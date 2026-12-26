@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { ActivitiesGlobalService } from 'src/app/activities-global/services/activities-global.service';
+import { AuthService } from 'src/app/auth/services/auth.service';
 import { SharedService } from 'src/app/shared/services/shared.service';
 import { ListedActivity } from 'src/app/activities-shared/models/Activity.dto';
 
@@ -34,12 +35,13 @@ export class ActivitiesPickerComponent implements OnInit, OnDestroy {
 
   constructor(
     private activitiesGlobalService: ActivitiesGlobalService,
+    private authService: AuthService,
     private sharedService: SharedService
   ) {}
 
   ngOnInit(): void {
     this.subscription = this.activitiesGlobalService
-      .getAllActivities()
+      .getActivitiesToTeach(this.authService.getUser().userId)
       .subscribe({
         next: (activities) => (this.activities = activities),
         error: (error) =>

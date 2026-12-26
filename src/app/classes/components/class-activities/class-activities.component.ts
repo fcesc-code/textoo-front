@@ -51,7 +51,7 @@ export class ClassActivitiesComponent implements OnInit {
     // First those that are already in the class, and then the own ones.
     const rank = ({ _id, author }: Choice) =>
       this.chosen.includes(_id) ? 0 : author === this.me ? 1 : 2;
-    this.activitiesService.getAllActivities().subscribe({
+    this.activitiesService.getActivitiesToTeach(this.me).subscribe({
       next: (activities: Choice[]) =>
         (this.activities = [...activities].sort(
           (a, b) => rank(a) - rank(b) || a.title.localeCompare(b.title, 'ca')

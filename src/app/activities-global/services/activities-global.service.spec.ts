@@ -77,4 +77,16 @@ describe('activities-global > services > sharedService', () => {
 
     req.flush(FILTERED_MOCK_ACTIVITIES);
   });
+
+  it(`${TITLE} 4 > getActivitiesToTeach should add the own ones that are not for everybody`, () => {
+    const everybody = { ...MOCK_ACTIVITY_BEST_OPTION, _id: 'a' };
+    const own = { ...everybody, _id: 'b', visibility: 'classes' };
+    let ids: string[] = [];
+    service
+      .getActivitiesToTeach('me')
+      .subscribe((all) => (ids = all.map(({ _id }) => _id)));
+    mockHttp.expectOne(`${API}/byUser/me`).flush([everybody, own]);
+    mockHttp.expectOne(`${API}/all`).flush([everybody]);
+    expect(ids).toEqual(['b', 'a']);
+  });
 });

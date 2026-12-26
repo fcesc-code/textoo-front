@@ -24,7 +24,7 @@ describe('group-sync > components > edit-games > activitiesPickerComponent', () 
       declarations: [ActivitiesPickerComponent],
       imports: [ActivitiesGlobalModule, RouterTestingModule],
     }).overrideProvider(ActivitiesGlobalService, {
-      useValue: { getAllActivities: () => of(ALL) },
+      useValue: { getActivitiesToTeach: () => of(ALL) },
     });
     fixture = TestBed.createComponent(ActivitiesPickerComponent);
     picked = spyOn(fixture.componentInstance.pickedActivity, 'emit');
