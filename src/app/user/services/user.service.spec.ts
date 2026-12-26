@@ -32,7 +32,6 @@ describe(`User > Services > User`, () => {
     },
     likedActivities: ['b3e7a302-0052-4622-8781-dc7934e7bac6'],
     roles: [UserRoles.learner],
-    activeGroups: ['b3e7a302-0052-4622-8781-dc7934e7bac7'],
   });
 
   beforeEach(() => {

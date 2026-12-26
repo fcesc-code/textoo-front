@@ -35,7 +35,6 @@ export class RegisterComponent implements OnDestroy {
   passwordConfirmation: FormControl;
   roles: UserRoles[];
   likedActivities: string[];
-  activeGroups: string[];
 
   registerForm: FormGroup;
 
@@ -56,14 +55,12 @@ export class RegisterComponent implements OnDestroy {
       email: '',
       password: '',
       preferences: { language: SupportedLanguages.CA },
-      activeGroups: [],
       roles: [UserRoles.learner.valueOf()],
       likedActivities: [],
     });
 
     this.roles = [UserRoles.learner];
     this.likedActivities = [];
-    this.activeGroups = [];
     this.alias = new FormControl(this.registerUser.alias, [
       Validators.required,
       Validators.minLength(5),
@@ -117,7 +114,6 @@ export class RegisterComponent implements OnDestroy {
     this.registerUser = new NewUserDto({
       ...this.registerForm.value,
       likedActivities: this.likedActivities,
-      activeGroups: this.activeGroups,
       roles: this.roles,
     });
 

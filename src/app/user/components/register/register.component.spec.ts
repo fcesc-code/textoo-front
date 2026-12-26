@@ -89,7 +89,6 @@ describe('user > components > register > registerComponent', () => {
     const registerUser = new NewUserDto({
       ...component.registerForm.value,
       likedActivities: [],
-      activeGroups: [],
       roles: [1],
     });
 
