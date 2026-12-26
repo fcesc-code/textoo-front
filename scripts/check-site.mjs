@@ -29,7 +29,8 @@ if (texts.includes('http://localhost:3000')) {
   problems.push('The site asks for an API in localhost');
 }
 
-if (texts.includes('127.0.0.1')) {
+// The port of the emulator: its address is also in the code of Firebase.
+if (/\b8085\b/.test(texts)) {
   problems.push('The site asks for a Firestore in this computer');
 }
 
