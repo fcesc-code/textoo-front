@@ -1,109 +1,40 @@
-<div class="flex flex-wrap justify-between items-center">
-  <div class="flex flex-wrap justify-start items-center">
-    @if (showAuthSection) {
-      <button
-        type="button"
-        class="hidden lg:block px-3 hover:text-emerald-600 hover:font-semibold"
-        aria-label="Les meves activitats"
-        [routerLink]="['/activities/dashboard']"
-        >
-        activitats
-      </button>
-    }
-    @if (showAuthSection) {
-      <button
-        type="button"
-        class="hidden lg:block px-3 hover:text-emerald-600 hover:font-semibold"
-        aria-label="Veure els meus jocs"
-        [routerLink]="['/games/dashboard']"
-        >
-        partides
-      </button>
-    }
-    @if (showAuthSection) {
-      <button
-        type="button"
-        class="hidden lg:block px-3 hover:text-emerald-600 hover:font-semibold"
-        aria-label="començar joc"
-        [routerLink]="['/games/join']"
-        >
-        jugar
-      </button>
-    }
-    @if (showAuthSection) {
-      <button
-        type="button"
-        class="hidden lg:block px-3 hover:text-emerald-600 hover:font-semibold"
-        [routerLink]="['/classes']"
-        >
-        classes
-      </button>
-    }
-    @if (showAuthSection) {
-      <button
-        type="button"
-        class="hidden lg:block px-3 hover:text-emerald-600 hover:font-semibold"
-        [routerLink]="['/progress']"
-        >
-        progrés
-      </button>
-    }
-    @if (showAuthSection) {
-      <button
-        type="button"
-        class="hidden lg:block px-3 hover:text-emerald-600 hover:font-semibold"
-        [routerLink]="['/progress/students']"
-        >
-        resultats
-      </button>
-    }
-  </div>
-  <div class="flex flex-wrap justify-end items-center">
-    @if (showAuthSection) {
-      <button
-        type="button"
-        class="hidden lg:block px-3 hover:text-emerald-600 hover:font-semibold"
-        aria-label="Gestionar perfil"
-        [routerLink]="['/user/profile']"
-        >
-        <mat-icon class="leading-12 align-middle" title="perfil"
-          >account_circle</mat-icon
+<div class="flex items-center justify-between">
+  <ul class="flex items-center">
+    @for (item of items; track item.path) {
+      @if (item.short) {
+        <li class="hidden lg:block">
+          <a
+            class="px-3 hover:text-emerald-700"
+            [routerLink]="item.path"
+            routerLinkActive="underline decoration-2 underline-offset-8"
+            [routerLinkActiveOptions]="{ exact: item.path === '/progress' }"
+            ariaCurrentWhenActive="page"
+            [title]="item.name"
+            >{{ item.short }}</a
           >
-        </button>
+        </li>
       }
-      @if (showAuthSection) {
-        <button
-          type="button"
-          class="hidden lg:block px-3 hover:text-emerald-600 hover:font-semibold"
-          aria-label="Desconnexió"
-          (click)="logout()"
-          >
-          <mat-icon class="leading-12 align-middle" title="desconnexió"
-            >power_settings_new</mat-icon
-            >
-          </button>
-        }
-        @if (showNoAuthSection) {
-          <button
-            type="button"
-            class="hidden lg:block px-3 hover:text-emerald-600 hover:font-semibold"
-            aria-label="Inscriure'm"
-            [routerLink]="['/user/register']"
-            >
-            registre
-          </button>
-        }
-        @if (showNoAuthSection) {
-          <button
-            type="button"
-            class="hidden lg:block px-3 hover:text-emerald-600 hover:font-semibold"
-            aria-label="Connectar-me"
-            [routerLink]="['/login']"
-            >
-            <mat-icon class="leading-12 align-middle" title="connexió"
-              >login</mat-icon
-              >
-            </button>
-          }
-        </div>
-      </div>
+    }
+  </ul>
+  @if (showAuthSection) {
+    <div class="hidden items-center lg:flex">
+      <a
+        class="px-3 hover:text-emerald-700"
+        routerLink="/user/profile"
+        aria-label="El meu perfil"
+        title="El meu perfil"
+      >
+        <mat-icon class="align-middle">account_circle</mat-icon>
+      </a>
+      <button
+        type="button"
+        class="px-3 hover:text-emerald-700"
+        aria-label="Sortir"
+        title="Sortir"
+        (click)="logout()"
+      >
+        <mat-icon class="align-middle">power_settings_new</mat-icon>
+      </button>
+    </div>
+  }
+</div>
