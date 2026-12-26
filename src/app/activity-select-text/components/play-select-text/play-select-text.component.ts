@@ -18,11 +18,10 @@ import {
 } from '../../models/ActivitySelectText.dto';
 import {
   debounceTime,
-  filter,
   fromEvent,
-  map,
   merge,
   Subscription,
+  tap,
 } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import {
@@ -66,6 +65,9 @@ export class PlaySelectTextComponent
   );
   idHighlightedSelector: string = 'activityHighlightedText';
   answers!: Answer;
+
+  /** Something may have been selected, and it is not kept yet. */
+  private justSelected = false;
 
   reviewText = '';
   reviewItems: ReviewItem[] = [];
@@ -117,31 +119,31 @@ export class PlaySelectTextComponent
   }
 
   ngAfterViewInit(): void {
-    const UItouchEvents$ = fromEvent(document, 'touchend');
-    const UImouseEvents$ = fromEvent(document, 'mouseup');
-    this.UIevents$ = merge(UItouchEvents$, UImouseEvents$)
-      .pipe(
-        debounceTime(500),
-        map((): Selection => {
-          const selection: Selection | null = window.getSelection();
-          return selection as Selection;
-        }),
-        filter((selection: Selection) => {
-          const directParentId = selection?.anchorNode?.parentElement?.id || '';
-          const isMainSelector = directParentId === this.idMainSelector;
-          const isSecondarySelector = this.idSecondarySelectorExp.test(
-            directParentId || ''
-          );
-          const isHighlightedSelector =
-            directParentId === this.idHighlightedSelector;
-          return isMainSelector || isSecondarySelector || isHighlightedSelector;
-        }),
-        filter((selection: Selection) => !selection.isCollapsed),
-        map((selection: Selection) => this.getTextSelection(selection))
-      )
-      .subscribe((selection) => {
-        if (selection) this.updateSelectionArray(selection);
-      });
+    const ended = (event: string, wait: number) =>
+      fromEvent(document, event).pipe(
+        tap(() => (this.justSelected = true)),
+        debounceTime(wait)
+      );
+    // Phones can take a while to select what was touched.
+    this.UIevents$ = merge(ended('touchend', 500), ended('mouseup', 0)).subscribe(
+      () => this.takeSelection()
+    );
+  }
+
+  /** Keeps what has just been selected in the page. */
+  private takeSelection(): void {
+    if (!this.justSelected) return;
+    this.justSelected = false;
+    const selection = window.getSelection();
+    if (!selection || selection.isCollapsed) return;
+    const { id = '' } = selection.anchorNode?.parentElement ?? {};
+    const isInTheText =
+      id === this.idMainSelector ||
+      id === this.idHighlightedSelector ||
+      this.idSecondarySelectorExp.test(id);
+    if (!isInTheText) return;
+    const selected = this.getTextSelection(selection);
+    if (selected) this.updateSelectionArray(selected);
   }
 
   ngOnDestroy(): void {
@@ -173,10 +175,12 @@ export class PlaySelectTextComponent
   }
 
   protected hasAnswers(): boolean {
+    this.takeSelection();
     return this.selectedText.length > 0;
   }
 
   protected readAnswers(): PlayedActivity {
+    this.takeSelection();
     return {
       ...this.whatWasPlayed(this.activity.id),
       selections: this.selectedText.map(({ start, end }) => ({ start, end })),
@@ -212,6 +216,7 @@ export class PlaySelectTextComponent
 
 
   removeSelections(): void {
+    this.justSelected = false;
     this.selectedText = [];
   }
 }

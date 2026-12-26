@@ -137,6 +137,43 @@ describe('PlaySelectTextComponent', () => {
     });
   });
 
+  describe('selecting quickly', () => {
+    let text: HTMLElement;
+    const select = (from: number, to: number, event: string) => {
+      const line = text.querySelector('#activitySecondaryText-0') ?? text;
+      const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+      const node = walker.nextNode()!;
+      window.getSelection()!.setBaseAndExtent(node, from, node, to);
+      document.dispatchEvent(new Event(event));
+    };
+    const kept = () => component.selectedText.map(({ selected }) => selected);
+
+    beforeEach(() => {
+      document.body.append(fixture.nativeElement);
+      text = fixture.nativeElement.querySelector('#activityMainText');
+    });
+    afterEach(() => window.getSelection()!.removeAllRanges());
+
+    it('should keep at once what is selected with the mouse', async () => {
+      select(0, 2, 'mouseup');
+      await new Promise((done) => setTimeout(done, 20));
+      expect(kept().length).toBe(1);
+    });
+
+    it('should count what is selected just before finishing', () => {
+      select(0, 2, 'touchend');
+      expect(kept()).toEqual([]);
+      component.finish();
+      expect(component.played.selections).toEqual([{ start: 0, end: 1 }]);
+    });
+
+    it('should not count what is still being selected', () => {
+      select(0, 2, 'mousemove');
+      component.getResults();
+      expect(component.played.selections).toEqual([]);
+    });
+  });
+
   it('should ask for the solutions only to correct', () => {
     expect(getSolutions).not.toHaveBeenCalled();
     component.getResults();
