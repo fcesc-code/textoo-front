@@ -11,4 +11,5 @@ export const API_CONTROLLERS = {
   account: 'account',
   results: 'results',
   classes: 'classes',
+  games: 'games',
 };

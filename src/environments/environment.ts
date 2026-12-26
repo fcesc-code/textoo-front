@@ -7,6 +7,8 @@ export const environment = {
   // The one of this computer, to never develop with the real data.
   api: 'http://localhost:3000',
   firebase: FIREBASE_CONFIG,
+  // The games of this computer: `npm run firestore` starts it.
+  firestoreEmulator: { host: '127.0.0.1', port: 8085 } as { host: string; port: number } | null,
   production: false,
 };
 

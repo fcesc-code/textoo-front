@@ -81,7 +81,7 @@ export class PlaySelectTextComponent
     this.selectedText = [];
   }
   @Input() game: string = '';
-  @Output() answerEvent: EventEmitter<Answer> = new EventEmitter();
+  @Output() answerEvent: EventEmitter<PlayedActivity> = new EventEmitter();
 
   ngOnInit(): void {
     const activityId = this.getId();
@@ -204,7 +204,7 @@ export class PlaySelectTextComponent
       answers,
     });
 
-    this.answerEvent.emit(ANSWER);
+    this.answerEvent.emit(this.played);
     return ANSWER;
   }
 

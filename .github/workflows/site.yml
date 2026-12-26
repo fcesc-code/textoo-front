@@ -40,9 +40,24 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  rules:
+    name: Rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      # The emulator of Firestore needs this version of Java.
+      - run: JAVA_HOME=$JAVA_HOME_21_X64 PATH=$JAVA_HOME_21_X64/bin:$PATH npm run test:rules
+
   deploy:
     name: Deploy
-    needs: check
+    needs: [check, rules]
     # Without the permission of Google there is nothing to do.
     if: >-
       github.ref == 'refs/heads/main' &&

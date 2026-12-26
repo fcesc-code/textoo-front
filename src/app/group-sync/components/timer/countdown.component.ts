@@ -40,7 +40,6 @@ export class CountdownComponent implements OnInit, OnDestroy {
   @Input() title: string = '';
 
   ngOnInit(): void {
-    this.finishTime = new Date(this.targetDate).getTime();
     this.updateTime();
     this.counter$ = interval(1000).subscribe(() => this.updateTime());
   }
@@ -50,6 +49,8 @@ export class CountdownComponent implements OnInit, OnDestroy {
   }
 
   updateTime() {
+    // It changes a little when the clock of the API is known.
+    this.finishTime = new Date(this.targetDate).getTime();
     const now = new Date();
     const timeGap = Math.max(0, this.finishTime - now.getTime());
 

@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Who has the code of a game sees it. Only the API changes the games, and
+    // it does not need any permission here.
+    match /games/{code} {
+      allow get: if true;
+      allow list, write: if false;
+    }
+    // Everything else is closed by default.
+  }
+}

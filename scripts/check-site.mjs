@@ -29,6 +29,10 @@ if (texts.includes('http://localhost:3000')) {
   problems.push('The site asks for an API in localhost');
 }
 
+if (texts.includes('127.0.0.1')) {
+  problems.push('The site asks for a Firestore in this computer');
+}
+
 for (const image of images) {
   if (!existsSync(join(dir, image))) problems.push(`Missing: ${image}`);
 }

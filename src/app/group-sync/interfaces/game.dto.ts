@@ -1,4 +1,3 @@
-import { AnswerConstructor } from 'src/app/activities-shared/models/Answer.dto';
 import { Player } from './player.dto';
 
 export interface gameStatus {
@@ -19,23 +18,38 @@ export interface gameInfo {
   type: string;
 }
 
-export interface gameScore extends AnswerConstructor {
-  id: string;
+/** What is needed to create or change a game. The API knows the rest. */
+export interface GameInput {
+  title: string;
+  activityId: string;
+  /** With the time zone, so that it starts at once for everybody. */
+  start: string;
+  /** In seconds. Without a limit, 0. */
+  maxTime: number;
+  /** The ids of those who are invited. */
+  players: string[];
 }
 
-export interface newGame {
+export interface GameArrival {
+  answered: boolean;
+  /** The clock of the API. */
+  now: number;
+}
+
+export interface SavedAnswer {
+  points: number;
+  maxPoints: number;
+  /** There was already one, which is the one that counts. */
+  repeated: boolean;
+}
+
+export interface Game {
+  id: string;
   title: string;
   players: Player[];
-  scores: gameScore[];
   groupScores: GroupScore;
   status: gameStatus;
   info: gameInfo;
-}
-
-export interface Game extends newGame {
-  id: string;
-  /** Last sign of life of each player, by user id. */
-  seen?: Record<string, number>;
 }
 
 export interface GroupScore {

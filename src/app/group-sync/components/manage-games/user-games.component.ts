@@ -33,7 +33,7 @@ export class UserGamesComponent {
     const { userId } = this.authService.getUser();
     if (!userId) return;
     try {
-      this.userGames = await this.db.getGamesByUser(userId);
+      this.userGames = await this.db.getMyGames();
       this.filteredUserGames = [...this.userGames];
       this.filterByNotClosed();
       this.loadError = '';

@@ -76,6 +76,16 @@ export class SharedService {
     if (/too many classes/i.test(message)) {
       return "Tens massa classes. Esborra'n alguna abans de crear-ne més.";
     }
+    if (/game not found/i.test(message)) {
+      return 'Aquesta partida no existeix. Revisa el codi.';
+    }
+    if (/game is full/i.test(message)) return 'La partida és plena.';
+    if (/has to start later/i.test(message)) {
+      return "L'hora d'inici ja ha passat.";
+    }
+    if (/does not accept answers/i.test(message)) {
+      return "La partida no accepta respostes: ja s'ha acabat o encara no ha començat.";
+    }
     return (
       BY_STATUS[status] ||
       "Alguna cosa ha fallat. Torna-ho a provar d'aquí a una estona."

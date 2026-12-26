@@ -29,7 +29,10 @@
     "clean": "npm-run-all clean:build clean:report clean:cache",
     "ci": "npm-run-all lint:ci test:ci clean:ci",
     "deploy": "npm-run-all build:ci deploy:firebase",
-    "deploy:firebase": "firebase deploy",
+    "deploy:firebase": "firebase deploy --only hosting:frontend --project textoo",
+    "deploy:rules": "npx --yes firebase-tools@15.40.0 deploy --only firestore:rules --project textoo",
+    "firestore": "npx --yes firebase-tools@15.40.0 emulators:start --only firestore --project textoo",
+    "test:rules": "npx --yes firebase-tools@15.40.0 emulators:exec --only firestore --project demo-textoo \"node scripts/check-rules.mjs\"",
     "analyze:build": "ng build --stats-json && webpack-bundle-analyzer ./dist/textoo/stats.json",
     "analyze:current": "webpack-bundle-analyzer ./dist/textoo/stats.json"
   },

@@ -6,7 +6,7 @@ import { CountdownComponent } from './countdown.component';
 describe('group-sync > components > CountdownComponent', () => {
   const remaining = (seconds: number) => {
     const component = new CountdownComponent();
-    component.finishTime = Date.now() + seconds * 1000 + 500;
+    component.targetDate = new Date(Date.now() + seconds * 1000 + 500);
     component.updateTime();
     return component.remainingTime;
   };
