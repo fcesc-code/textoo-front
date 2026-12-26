@@ -136,6 +136,18 @@ describe('group-sync > utils > game', () => {
     ]);
   });
 
+  it('should count the mistakes out of the questions', () => {
+    const wrong = { ...score('a', 4, 4), total: 4, unanswered: 0 };
+    const { average, points } = calculateGroupScores(game({ scores: [wrong] }));
+    expect(average).toEqual({
+      correct: 50,
+      incorrect: 50,
+      answered: 100,
+      unanswered: 0,
+    });
+    expect(points.highest).toBe(20);
+  });
+
   it('should calculate the results when nobody has answered', () => {
     const result = calculateGroupScores(game());
     expect(result.average.answered).toBe(0);

@@ -137,8 +137,11 @@ export function calculateGroupScores(game: Game): GroupScore {
   const average = (value: (score: gameScore) => number) =>
     game.scores.reduce((sum, score) => sum + value(score), 0) /
     game.scores.length;
+  // More than the total when there are mistakes out of the questions.
+  const all = ({ total, correct, incorrect, unanswered }: gameScore) =>
+    unanswered === undefined ? total : correct + incorrect + unanswered;
   const percent = (value: (score: gameScore) => number) =>
-    average((score) => (score.total ? (value(score) / score.total) * 100 : 0));
+    average((score) => (all(score) ? (value(score) / all(score)) * 100 : 0));
   const points = (score: gameScore) => score.correct * score.pointsPerQuestion;
 
   result.average.correct = percent((score) => score.correct);
