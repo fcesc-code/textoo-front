@@ -3,7 +3,7 @@
     @if (showAuthSection) {
       <button
         type="button"
-        class="hidden lg:block px-4 hover:text-emerald-600 hover:font-semibold"
+        class="hidden lg:block px-3 hover:text-emerald-600 hover:font-semibold"
         aria-label="Les meves activitats"
         [routerLink]="['/activities/dashboard']"
         >
@@ -13,7 +13,7 @@
     @if (showAuthSection) {
       <button
         type="button"
-        class="hidden lg:block px-4 hover:text-emerald-600 hover:font-semibold"
+        class="hidden lg:block px-3 hover:text-emerald-600 hover:font-semibold"
         aria-label="Veure els meus jocs"
         [routerLink]="['/games/dashboard']"
         >
@@ -23,7 +23,7 @@
     @if (showAuthSection) {
       <button
         type="button"
-        class="hidden lg:block px-4 hover:text-emerald-600 hover:font-semibold"
+        class="hidden lg:block px-3 hover:text-emerald-600 hover:font-semibold"
         aria-label="començar joc"
         [routerLink]="['/games/join']"
         >
@@ -33,19 +33,28 @@
     @if (showAuthSection) {
       <button
         type="button"
-        class="hidden lg:block px-4 hover:text-emerald-600 hover:font-semibold"
-        [routerLink]="['/progress']"
+        class="hidden lg:block px-3 hover:text-emerald-600 hover:font-semibold"
+        [routerLink]="['/classes']"
         >
-        el meu progrés
+        classes
       </button>
     }
     @if (showAuthSection) {
       <button
         type="button"
-        class="hidden lg:block px-4 hover:text-emerald-600 hover:font-semibold"
+        class="hidden lg:block px-3 hover:text-emerald-600 hover:font-semibold"
+        [routerLink]="['/progress']"
+        >
+        progrés
+      </button>
+    }
+    @if (showAuthSection) {
+      <button
+        type="button"
+        class="hidden lg:block px-3 hover:text-emerald-600 hover:font-semibold"
         [routerLink]="['/progress/students']"
         >
-        alumnes
+        resultats
       </button>
     }
   </div>
@@ -53,7 +62,7 @@
     @if (showAuthSection) {
       <button
         type="button"
-        class="hidden lg:block px-4 hover:text-emerald-600 hover:font-semibold"
+        class="hidden lg:block px-3 hover:text-emerald-600 hover:font-semibold"
         aria-label="Gestionar perfil"
         [routerLink]="['/user/profile']"
         >
@@ -65,7 +74,7 @@
       @if (showAuthSection) {
         <button
           type="button"
-          class="hidden lg:block px-4 hover:text-emerald-600 hover:font-semibold"
+          class="hidden lg:block px-3 hover:text-emerald-600 hover:font-semibold"
           aria-label="Desconnexió"
           (click)="logout()"
           >
@@ -77,7 +86,7 @@
         @if (showNoAuthSection) {
           <button
             type="button"
-            class="hidden lg:block px-4 hover:text-emerald-600 hover:font-semibold"
+            class="hidden lg:block px-3 hover:text-emerald-600 hover:font-semibold"
             aria-label="Inscriure'm"
             [routerLink]="['/user/register']"
             >
@@ -87,7 +96,7 @@
         @if (showNoAuthSection) {
           <button
             type="button"
-            class="hidden lg:block px-4 hover:text-emerald-600 hover:font-semibold"
+            class="hidden lg:block px-3 hover:text-emerald-600 hover:font-semibold"
             aria-label="Connectar-me"
             [routerLink]="['/login']"
             >

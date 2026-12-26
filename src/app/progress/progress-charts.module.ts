@@ -1,0 +1,29 @@
+import { CommonModule } from '@angular/common';
+import { NgModule } from '@angular/core';
+import { RouterModule } from '@angular/router';
+import { SharedModule } from '../shared/shared.module';
+import { AnswersBarComponent } from './components/charts/answers-bar.component';
+import { MeterComponent } from './components/charts/meter.component';
+import { QuestionTableComponent } from './components/charts/question-table.component';
+import { StatTileComponent } from './components/charts/stat-tile.component';
+import { TypeTotalsComponent } from './components/charts/type-totals.component';
+import { WeekChartComponent } from './components/charts/week-chart.component';
+import { DurationPipe } from './pipes/duration.pipe';
+
+const CHARTS = [
+  AnswersBarComponent,
+  MeterComponent,
+  QuestionTableComponent,
+  StatTileComponent,
+  TypeTotalsComponent,
+  WeekChartComponent,
+  DurationPipe,
+];
+
+/** What the pages with results have in common. */
+@NgModule({
+  declarations: CHARTS,
+  imports: [CommonModule, RouterModule, SharedModule],
+  exports: CHARTS,
+})
+export class ProgressChartsModule {}

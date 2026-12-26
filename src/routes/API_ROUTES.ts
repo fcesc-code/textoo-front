@@ -12,6 +12,7 @@ export const API_CONTROLLERS = {
   auth: 'auth',
   account: 'account',
   results: 'results',
+  classes: 'classes',
 };
 
 export const API_SYNC_ROUTES = {
