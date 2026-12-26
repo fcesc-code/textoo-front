@@ -1,172 +1,131 @@
-<div class="w-full flex flex-col justify-start items-center mb-6">
-  <section class="w-[95%] sm:w-[90%] md:w-[80%] lg:w-screen-md mt-4">
-    <div
-      class="py-4 flex flex-row justify-center items-center hover:text-green-600 hover:shadow-green-600/30 hover:font-semibold hover:cursor-pointer"
-      [routerLink]="['/games/create']"
+<div class="mx-auto mb-6 w-full max-w-3xl px-4">
+  <h1 class="py-6 text-center text-3xl font-semibold tracking-wide text-emerald-800">
+    Les meves partides
+  </h1>
+  <div class="text-center">
+    <a
+      class="inline-flex items-center rounded-md bg-teal-700 px-6 py-2 font-semibold text-white hover:bg-teal-800"
+      routerLink="/games/create"
+    >
+      <mat-icon class="mr-2" aria-hidden="true">add_circle_outline</mat-icon>
+      Crear una partida
+    </a>
+  </div>
+  @if (loadError) {
+    <p class="px-4 py-4 text-center text-red-700" role="alert">{{ loadError }}</p>
+  } @else if (userGames.length === 0) {
+    <div class="px-6 py-6">
+      <p>Encara no has creat cap partida. És molt fàcil:</p>
+      <ol class="list-decimal py-2 pl-6">
+        <li>Tria una activitat de la llista.</li>
+        <li>Tria el temps màxim i l'hora d'inici.</li>
+        <li>Comparteix el codi o l'enllaç amb qui vulguis que jugui.</li>
+      </ol>
+    </div>
+  } @else {
+    <p class="pt-6 text-center" role="status">
+      @if (filtersApplied()) {
+        {{ filteredUserGames.length }} de {{ userGames.length }} partides.
+      } @else {
+        {{ userGames.length }}
+        {{ userGames.length === 1 ? "partida" : "partides" }}.
+      }
+    </p>
+    <div class="flex flex-wrap justify-center gap-2 py-2">
+      <button
+        type="button"
+        class="rounded-md border border-teal-700 px-4 py-1 font-semibold text-teal-800 hover:bg-teal-50"
+        (click)="filterByNotClosed()"
       >
-      <mat-icon class="leading-18 text-xl mx-3" title="esborra"
-        >add_circle_outline</mat-icon
+        Només les que no han començat
+      </button>
+      @if (filtersApplied()) {
+        <button
+          type="button"
+          class="rounded-md border border-teal-700 px-4 py-1 font-semibold text-teal-800 hover:bg-teal-50"
+          (click)="removeFilters()"
         >
-        <p class="leading-18 mx-3 text-lg font-semibold">Crea un nou joc</p>
-      </div>
-      <h1
-        class="font-semibold text-3xl text-center text-emerald-800 mx-4 px-6 py-2 my-2 tracking-wide"
+          Veure-les totes
+        </button>
+      }
+    </div>
+  }
+  <ul class="w-full">
+    @for (game of filteredUserGames; track game.id) {
+      <li
+        class="my-4 rounded-lg border-2 border-slate-100 bg-white px-6 py-4 shadow-lg shadow-gray-200 hover:border-emerald-100 hover:shadow-emerald-300/20"
+      >
+        <div
+          class="my-3 flex flex-col items-center justify-between sm:flex-row sm:items-start"
         >
-        Properes partides
-      </h1>
-      @if (userGames.length > 0) {
-        <p class="mx-4 px-6 py-2">
-          Només podràs editar i eliminar els jocs que no hagin començat fins a una
-          setmana abans del seu inici.
-        </p>
-      }
-      @if (loadError) {
-        <p class="mx-4 px-6 py-2 text-center" role="alert">{{ loadError }}</p>
-      }
-      @if (userGames.length === 0 && !loadError) {
-        <div class="mx-4 px-6 py-2">
-          <p>
-            Encara no has creat cap joc? Cap problema! Crear-ne un és molt fàcil:
-          </p>
-          <ol>
-            <li>Tria l'activitat que vols realitzar al joc de la llista</li>
-            <li>Tria el temps màxim que vols que duri el joc</li>
-            <li>Tria la data i l'hora prevista d'inici</li>
-          </ol>
-          <p>
-            I ja està! Amb això hauràs creat un joc. Només cal que comparteixis el
-            link que es mostra per a què pugui participar-hi qui vulguis.
-          </p>
-        </div>
-      }
-    </section>
-    <section class="w-[95%] sm:w-[90%] md:w-[80%] lg:w-screen-md">
-      <nav class="w-full flex flex-col justify-start items-center">
-        @if (filtersApplied()) {
-          <button
-            class="mx-auto px-8 py-2 my-2 rounded-md drop-shadow-lg bg-emerald-100 hover:bg-teal-700 hover:text-white hover:font-semibold hover:tracking-wide hover:shadow-md hover:shadow-teal-100"
-            (click)="removeFilters()"
+          <h2 class="text-2xl font-semibold text-black">
+            <a class="hover:underline" [routerLink]="['/games/join', game.id]">{{
+              game.title
+            }}</a>
+          </h2>
+          <div class="flex whitespace-nowrap text-slate-600">
+            <a
+              class="ml-3 rounded-md p-1 hover:text-green-700"
+              [routerLink]="['/games/edit', game.id]"
+              [attr.aria-label]="'Editar ' + game.title"
+              title="Editar"
+              ><mat-icon class="align-middle">edit</mat-icon></a
             >
-            Esborrar filtre
-          </button>
-        }
-      </nav>
-      @if (filteredUserGames && filteredUserGames.length > 0) {
-        <ul
-          class="w-full"
-          >
-          @for (game of this.filteredUserGames; track game) {
-            <li
-              class="my-4 mx-4 border-2 border-slate-100 rounded-lg px-6 py-4 bg-white shadow-lg shadow-gray-200 hover:shadow-emerald-300/20 hover:border-emerald-100"
-              >
-              <div
-                class="my-3 flex flex-col justify-start items-center sm:flex-row sm:justify-between sm:items-start"
-                >
-                <h2
-                  class="leading-18 font-semibold text-2xl text-black cursor-pointer"
-                  [routerLink]="['/games/join/', game.id]"
-                  >
-                  {{ game.title }}
-                </h2>
-                <div>
-                  <mat-icon
-                    class="mt-1 leading-14 text-2xl align-middle ml-3 text-slate-600 hover:text-green-700"
-                    title="edita"
-                    [routerLink]="['/games/edit', game.id]"
-                    >edit</mat-icon
-                    >
-                    <mat-icon
-                      class="mt-1 leading-14 text-2xl align-middle ml-3 text-slate-600 hover:text-red-700"
-                      title="esborra"
-                      (click)="deleteGame(game.id)"
-                      >delete_outlined</mat-icon
-                      >
-                    </div>
-                  </div>
-                  <section>
-                    <h3
-                      class="pt-3 font-medium text-emerald-800 text-center sm:text-left"
-                      >
-                      Estat del joc
-                    </h3>
-                    <div
-                      class="flex flex-col justify-start items-center sm:flex-row sm:flex-wrap sm:justify-between sm:items-start"
-                      >
-                      <p>Inici programat: {{ game.status.start | date: "short" }}</p>
-                      <p>Tancat: {{ game.status.closed | booleanLocale }}</p>
-                      <p
-                        [routerLink]="['/games/join/', game.id]"
-                        title="anar al joc"
-                        class="cursor-pointer"
-                        >
-                        {{ game.id }}
-                      </p>
-                    </div>
-                    <section class="mt-2">
-                      <h3
-                        class="pt-3 font-medium text-emerald-800 text-center sm:text-left"
-                        >
-                        Activitat
-                      </h3>
-                      <div
-                        class="flex flex-col justify-start items-center sm:flex-row sm:flex-wrap sm:justify-between sm:items-start"
-                        >
-                        <p>{{ game.info.activityTitle }}</p>
-                        @if (game.status.maxTime) {
-                          <p>
-                            Temps màxim:
-                            {{ game.status.maxTime | friendlyTime }}
-                          </p>
-                        }
-                        @if (!game.status.maxTime) {
-                          <p>
-                            Programat sense límit de temps.
-                          </p>
-                        }
-                      </div>
-                    </section>
-                  </section>
-                  <section
-                    class="flex flex-row flex-wrap justify-center items-center my-3"
-                    >
-                    <p
-                      (click)="filterByLanguage(game.info.language)"
-                      class="px-6 py-2 mx-3 mt-2 mb-6 rounded-md shadow-md shadow-gray-100 bg-green-200 hover:bg-green-300 hover:shadow-green-200/80 hover:font-semibold"
-                      >
-                      {{ game.info.language | getLanguage }}
-                    </p>
-                    <p
-                      (click)="filterByType(game.info.type)"
-                      class="px-6 py-2 mx-3 mt-2 mb-6 rounded-md shadow-md shadow-gray-100 bg-lime-100 hover:bg-lime-200 hover:shadow-lime-200/80 hover:font-semibold"
-                      >
-                      {{ game.info.type }}
-                    </p>
-                    @if (game.info.keywords && game.info.keywords.length > 0) {
-                      <p>
-                        @for (keyword of game.info.keywords; track keyword) {
-                          <span
-                            class="px-6 py-2 mx-3 mt-2 mb-6 rounded-md shadow-md shadow-gray-100 bg-emerald-100 hover:bg-emerald-200 hover:shadow-emerald-200/80 hover:font-semibold"
-                            (click)="filterByKeyword(keyword)"
-                            >
-                            {{ keyword }}</span
-                            >
-                          }
-                        </p>
-                      }
-                    </section>
-                    @if (game.users) {
-                      <section>
-                        <h3>Jugadors</h3>
-                        <p>
-                          @for (user of game.users; track user) {
-                            <span>{{ user.id }}</span>
-                          }
-                        </p>
-                      </section>
-                    }
-                  </li>
-                }
-              </ul>
-            }
-          </section>
+            <button
+              type="button"
+              class="ml-3 rounded-md p-1 hover:text-red-700"
+              [attr.aria-label]="'Esborrar ' + game.title"
+              title="Esborrar"
+              (click)="askAndDelete(game)"
+            >
+              <mat-icon class="align-middle">delete_outline</mat-icon>
+            </button>
+          </div>
         </div>
+        <div class="flex flex-col justify-between gap-4 sm:flex-row">
+          <div class="text-center sm:text-left">
+            <p>Activitat: {{ game.info.activityTitle }}</p>
+            <p>Comença: {{ game.status.start | date: "d/M/y, H:mm" }}</p>
+            <p>
+              Temps màxim:
+              {{
+                game.status.maxTime
+                  ? (game.status.maxTime | friendlyTime)
+                  : "sense límit"
+              }}
+            </p>
+            @if (game.status.closed) {
+              <p>Partida acabada</p>
+            }
+          </div>
+          <app-game-code [code]="game.id"></app-game-code>
+        </div>
+        <div class="mt-3 flex flex-wrap justify-center sm:justify-start">
+          <button
+            type="button"
+            class="mx-1 my-1 rounded-md bg-green-200 hover:bg-green-300 px-4 py-1"
+            (click)="filterByLanguage(game.info.language)"
+          >
+            {{ game.info.language | getLanguage }}
+          </button>
+          <button
+            type="button"
+            class="mx-1 my-1 rounded-md bg-lime-100 hover:bg-lime-200 px-4 py-1"
+            (click)="filterByType(game.info.type)"
+          >
+            {{ game.info.type | typeName }}
+          </button>
+          @for (keyword of game.info.keywords ?? []; track keyword) {
+            <button
+              type="button"
+              class="mx-1 my-1 rounded-md bg-emerald-100 hover:bg-emerald-200 px-4 py-1"
+              (click)="filterByKeyword(keyword)"
+            >
+              {{ keyword }}
+            </button>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+</div>

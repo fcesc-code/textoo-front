@@ -23,6 +23,7 @@
         </li>
       }
     </ul>
+    @if (someOffline()) {
     <h3 class="text-center font-light">Desconnectats</h3>
     <ul class="w-full px-6 flex flex-col justify-start items-center">
       @for (player of players; track player) {
@@ -42,5 +43,6 @@
         </li>
       }
     </ul>
+    }
   </section>
 </article>

@@ -22,7 +22,9 @@ import { environment } from 'src/environments/environment';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterTestingModule } from '@angular/router/testing';
 import { GroupGameService } from '../../services/group-game.service';
-import { BooleanLocalePipe } from '../../pipes/booleanLocale.pipe';
+import { ConfirmService } from 'src/app/shared/services/confirm.service';
+import { SharedModule } from 'src/app/shared/shared.module';
+import { GameCodeComponent } from '../game-code/game-code.component';
 import { FriendlyTimePipe } from '../../pipes/friendlyTime.pipe';
 describe('group-sync > components > manage-games > userGamesComponent', () => {
   const TITLE = 'test';
@@ -47,11 +49,12 @@ describe('group-sync > components > manage-games > userGamesComponent', () => {
         HttpClientTestingModule,
         RouterTestingModule,
         MatIconModule,
+        SharedModule,
       ],
       declarations: [
         UserGamesComponent,
         GetLanguagePipe,
-        BooleanLocalePipe,
+        GameCodeComponent,
         FriendlyTimePipe,
       ],
       providers: [
@@ -204,5 +207,21 @@ describe('group-sync > components > manage-games > userGamesComponent', () => {
     const POST = component.userGames.length;
     expect(PREVIOUS).toEqual(POST);
     expect(component.filtersApplied()).toBe(false);
+  });
+
+  it('should ask before deleting a game', () => {
+    const ask = spyOn(TestBed.inject(ConfirmService), 'ask');
+    const deleteGame = spyOn(component, 'deleteGame');
+    component.userGames = MOCK_GAMES as any;
+    component.filteredUserGames = MOCK_GAMES;
+    fixture.detectChanges();
+    const press = () =>
+      fixture.nativeElement.querySelector('[title=Esborrar]').click();
+    ask.and.returnValue(of(false));
+    press();
+    expect(deleteGame).not.toHaveBeenCalled();
+    ask.and.returnValue(of(true));
+    press();
+    expect(deleteGame).toHaveBeenCalledOnceWith(MOCK_GAMES[0].id);
   });
 });

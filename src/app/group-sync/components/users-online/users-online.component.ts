@@ -10,4 +10,8 @@ import { Player } from '../../interfaces/player.dto';
 })
 export class UsersOnlineComponent {
   @Input() players: Player[] = [];
+
+  someOffline(): boolean {
+    return this.players.some(({ online }) => !online);
+  }
 }

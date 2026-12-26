@@ -41,6 +41,7 @@ export class CountdownComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.finishTime = new Date(this.targetDate).getTime();
+    this.updateTime();
     this.counter$ = interval(1000).subscribe(() => this.updateTime());
   }
 
@@ -50,7 +51,7 @@ export class CountdownComponent implements OnInit, OnDestroy {
 
   updateTime() {
     const now = new Date();
-    const timeGap = this.finishTime - now.getTime();
+    const timeGap = Math.max(0, this.finishTime - now.getTime());
 
     const days = Math.floor(timeGap / (1000 * 60 * 60 * 24));
     const hours = Math.floor(timeGap / (1000 * 60 * 60));

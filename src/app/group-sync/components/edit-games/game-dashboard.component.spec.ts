@@ -44,7 +44,7 @@ describe('group-sync > components > edit-games > GameDashboardComponent', () => 
       'updateGame',
       'getGame',
     ]);
-    db.createGame.and.resolveTo({ id: 'new' } as any);
+    db.createGame.and.resolveTo('ABC234');
     db.updateGame.and.resolveTo();
     router = jasmine.createSpyObj('Router', ['navigateByUrl']);
     await TestBed.configureTestingModule({

@@ -7,6 +7,11 @@
   @if (feedback) {
     <p class="my-6 text-center text-red-700" role="alert">{{ feedback }}</p>
   }
+  @if (game) {
+    <header>
+      <h1 class="text-center text-2xl font-medium">{{ game.title }}</h1>
+    </header>
+  }
   @if (game && !hasStarted()) {
     <section>
       <app-countdown
@@ -27,7 +32,7 @@
             <h3
               class="pt-3 text-2xl font-medium text-center sm:text-left tracking-wide"
               >
-              Menys de dos minuts !
+              Menys de dos minuts!
             </h3>
             <p class="my-3 text-center sm:text-left">
               Paciència, els altres participants s'estan connectant.
@@ -46,36 +51,30 @@
             </p>
           </div>
         }
-        <ul
-          class="flex flex-col justify-start items-center sm:items-start mx-6 sm:ml-0"
+        <div class="mx-6 flex flex-col items-center sm:ml-0 sm:items-start">
+          <a
+            class="my-1 w-48 rounded-md border-2 px-4 py-2 text-center hover:bg-emerald-100 md:text-left"
+            routerLink="/home"
+            >Fer activitats</a
           >
-          <li
-            class="my-1 py-2 px-4 w-48 text-center md:text-left hover:bg-emerald-100 hover:rounded-lg border-2 cursor-pointer rounded-md"
-            [routerLink]="'/home'"
-            >
-            Fer activitats
-          </li>
-          <li
-            class="my-1 py-2 px-4 w-48 text-center md:text-left hover:bg-emerald-100 hover:rounded-lg border-2 cursor-pointer rounded-md"
-            [routerLink]="'/games/dashboard'"
-            >
-            Altres partides
-          </li>
-          <li
-            class="my-1 py-2 px-4 w-48 text-center md:text-left hover:bg-emerald-100 hover:rounded-lg border-2 cursor-pointer rounded-md"
-            [routerLink]="'/activities/dashboard'"
-            >
-            Crear activitats
-          </li>
-        </ul>
+          <a
+            class="my-1 w-48 rounded-md border-2 px-4 py-2 text-center hover:bg-emerald-100 md:text-left"
+            routerLink="/games/dashboard"
+            >Altres partides</a
+          >
+          <a
+            class="my-1 w-48 rounded-md border-2 px-4 py-2 text-center hover:bg-emerald-100 md:text-left"
+            routerLink="/activities/dashboard"
+            >Crear activitats</a
+          >
+        </div>
+        <div class="mx-6 my-6 sm:ml-0">
+          <p class="pb-2 text-center font-light">Falta gent?</p>
+          <app-game-code [code]="game.id"></app-game-code>
+        </div>
       </div>
       </nav>
     </section>
-  }
-  @if (game) {
-    <header>
-      <h1 class="text-center text-2xl font-medium">{{ game.title }}</h1>
-    </header>
   }
   @if (game && hasStarted()) {
     <section
@@ -107,7 +106,6 @@
       }
       @if (hasEnded() && game.status.closed) {
         <app-group-results
-          [answers]="game.scores"
           [groupScores]="game.groupScores"
         ></app-group-results>
       }
@@ -129,20 +127,13 @@
           class="w-full"
         ></app-users-online>
         <div
-          class="w-full my-4 border-2 border-slate-100 rounded-lg py-4 bg-white shadow-lg shadow-gray-200 hover:shadow-emerald-300/20 hover:border-emerald-100 cursor-pointer"
+          class="w-full my-4 border-2 border-slate-100 rounded-lg px-6 py-4 bg-white shadow-lg shadow-gray-200"
           >
-          @if (!hasEnded()) {
-            <p class="px-6 font-light pb-2 text-center">
-              Falta gent? Comparteix el codi
-            </p>
-          }
           @if (hasEnded()) {
-            <p class="px-6 font-light pb-2 text-center">
-              Partida acabada !
-            </p>
-          }
-          @if (!hasEnded()) {
-            <p class="px-6 text-center">{{ game.id }}</p>
+            <p class="font-light text-center">Partida acabada!</p>
+          } @else {
+            <p class="font-light pb-2 text-center">Falta gent?</p>
+            <app-game-code [code]="game.id"></app-game-code>
           }
         </div>
       </aside>

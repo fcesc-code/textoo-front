@@ -16,11 +16,10 @@ describe('group-sync > components > GroupResultsComponent', () => {
     };
     fixture.detectChanges();
     const element: HTMLElement = fixture.nativeElement;
-    expect(element.textContent).toMatch(/omeses\s*25\.5 %/);
+    expect(element.textContent).toMatch(/Sense resposta\s*26 %/);
     const players = Array.from(element.querySelectorAll('li'));
-    expect(players.map((li) => li.textContent?.trim())).toEqual([
-      'Biel15.0',
-      'Anna5.0',
-    ]);
+    expect(
+      players.map((li) => li.textContent?.replace(/\s+/g, ' ').trim())
+    ).toEqual(['1. Biel15 punts', '2. Anna5 punts']);
   });
 });

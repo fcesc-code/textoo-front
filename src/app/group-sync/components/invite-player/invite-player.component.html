@@ -8,6 +8,7 @@
   >
   <div class="w-full flex flex-row justify-center items-center">
     <button
+      type="button"
       class="px-8 py-2 mx-4 my-2 rounded-md drop-shadow-lg bg-emerald-100 hover:bg-teal-700 hover:text-white hover:font-semibold hover:tracking-wide hover:shadow-md hover:shadow-teal-100"
       aria-label="convidar a tothom"
       (click)="inviteAll()"
@@ -15,8 +16,9 @@
       Tothom
     </button>
     <button
+      type="button"
       class="px-8 py-2 mx-4 my-2 rounded-md drop-shadow-lg bg-emerald-100 hover:bg-teal-700 hover:text-white hover:font-semibold hover:tracking-wide hover:shadow-md hover:shadow-teal-100"
-      aria-label="convidar a tothom"
+      aria-label="treure tots els convidats"
       (click)="reset()"
       >
       Desfés
@@ -28,22 +30,17 @@
     <h3 class="mb-2 text-center font-light">Convidats</h3>
     <ul class="w-full flex flex-col justify-start items-center">
       @for (user of players; track user) {
-        <li
-          (click)="uninviteUser(user)"
-          class="w-full my-1 py-2 px-4 flex flew-row justify-between items-center text-center sm:text-left hover:bg-emerald-100 hover:rounded-lg border-2 cursor-pointer rounded-md"
+        <li class="w-full">
+          <button
+            type="button"
+            (click)="uninviteUser(user)"
+            [attr.aria-label]="'Treure ' + user.userAlias"
+            class="my-1 flex w-full items-center justify-between rounded-md border-2 px-4 py-2 text-left hover:bg-emerald-100"
           >
-          <span>
-            {{ user.userAlias }}
-          </span>
-          <span class="hidden">
-            {{ user.userId }}
-          </span>
-          <mat-icon
-            title="afegir jugador"
-            class="align-baseline hover:text-red-700"
-            >delete_outline</mat-icon
-            >
-          </li>
+            <span>{{ user.userAlias }}</span>
+            <mat-icon class="align-baseline">delete_outline</mat-icon>
+          </button>
+        </li>
         }
       </ul>
     </section>
@@ -53,22 +50,17 @@
       <h3 class="mb-2 text-center font-light">No convidats</h3>
       <ul class="w-full flex flex-col justify-start items-center">
         @for (user of uninvitedUsers; track user) {
-          <li
+        <li class="w-full">
+          <button
+            type="button"
             (click)="inviteUser(user)"
-            class="w-full my-1 py-2 px-4 flex flew-row justify-between items-center text-center sm:text-left hover:bg-emerald-100 hover:rounded-lg border-2 cursor-pointer rounded-md"
-            >
-            <span>
-              {{ user.userAlias }}
-            </span>
-            <span class="hidden">
-              {{ user.userId }}
-            </span>
-            <mat-icon
-              title="afegir jugador"
-              class="align-baseline hover:text-red-700"
-              >add</mat-icon
-              >
-            </li>
+            [attr.aria-label]="'Convidar ' + user.userAlias"
+            class="my-1 flex w-full items-center justify-between rounded-md border-2 px-4 py-2 text-left hover:bg-emerald-100"
+          >
+            <span>{{ user.userAlias }}</span>
+            <mat-icon class="align-baseline">add</mat-icon>
+          </button>
+        </li>
           }
         </ul>
       </section>
