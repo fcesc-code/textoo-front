@@ -7,7 +7,7 @@ const LAST_RELOAD = 'lastReload';
 const MIN_TIME_BETWEEN_RELOADS = 10_000;
 
 /* Chrome, Firefox and Safari use different words. */
-const MISSING_FILE =
+export const MISSING_FILE =
   /dynamically imported module|importing a module script failed/i;
 
 /**

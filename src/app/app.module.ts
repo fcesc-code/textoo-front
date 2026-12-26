@@ -5,6 +5,7 @@ import {
   withInterceptorsFromDi,
 } from '@angular/common/http';
 import {
+  ErrorHandler,
   inject,
   NgModule,
   provideAppInitializer,
@@ -45,6 +46,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { AuthInterceptorService } from 'src/app/auth/services/auth-interceptor.service';
 import { TitleStrategy } from '@angular/router';
 import { PageTitleStrategy } from 'src/app/shared/services/page-title.strategy';
+import { SiteErrorHandler } from 'src/app/shared/services/site-error-handler';
 import { UpdateService } from 'src/app/shared/services/update.service';
 /* globals and indexes */
 
@@ -76,6 +78,7 @@ import { UpdateService } from 'src/app/shared/services/update.service';
   ],
   providers: [
     provideZoneChangeDetection(),
+    { provide: ErrorHandler, useClass: SiteErrorHandler },
     { provide: TitleStrategy, useExisting: PageTitleStrategy },
     provideAppInitializer(() => inject(UpdateService).start()),
     provideHttpClient(withInterceptorsFromDi()),

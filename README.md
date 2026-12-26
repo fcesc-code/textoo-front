@@ -64,6 +64,10 @@ The browsers can only see the games, with the rules of `firestore.rules`: the AP
 
 Each pull request passes the linter, the tests and the build. When it is merged into `main`, the web is published and checked. If a version is wrong, revert its pull request.
 
+## When something fails
+
+The site tells the API what fails in the browsers, without saying who it was. The README of [textoo-back](https://github.com/fcesc-code/textoo-back#when-something-fails) says where to see it.
+
 ## License
 
 This application is developed under the creative commons license. Check out the details in the [LICENSE](https://github.com/fcesc-code/textoo-front/blob/main/LICENSE.md) :open_book:.
