@@ -8,6 +8,7 @@ import { PageNotFoundComponent } from 'src/app/shared/components/PageNotFound/pa
 import { DashboardComponent } from 'src/app/activities-global/components/dashboard/dashboard.component';
 import { MosaicComponent } from 'src/app/activities-global/components/mosaic/mosaic.component';
 import { LogoutComponent } from './shared/components/logout/logout.component';
+import { PrivacyComponent } from './shared/components/privacy/privacy.component';
 
 export const routes: Routes = [
   {
@@ -24,6 +25,11 @@ export const routes: Routes = [
     path: 'logout',
     title: 'Desconnexió',
     component: LogoutComponent,
+  },
+  {
+    path: 'privacy',
+    title: 'Privadesa',
+    component: PrivacyComponent,
   },
   {
     path: 'welcome',
