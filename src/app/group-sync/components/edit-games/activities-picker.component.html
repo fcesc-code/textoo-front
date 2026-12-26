@@ -14,7 +14,7 @@
       <button
         type="button"
         id="changeActivity"
-        class="mt-4 rounded-md border border-teal-700 px-4 py-2 font-semibold text-teal-800 hover:bg-teal-50"
+        class="mt-4 button"
         (click)="pick()"
       >
         Triar-ne una altra
@@ -41,7 +41,7 @@
           ></app-activity-tags>
           <button
             type="button"
-            class="rounded-md border border-teal-700 px-4 py-2 font-semibold text-teal-800 hover:bg-teal-50"
+            class="button"
             [attr.aria-label]="'Triar ' + activity.title"
             (click)="pick(activity)"
           >

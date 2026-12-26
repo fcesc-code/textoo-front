@@ -56,7 +56,8 @@
       id="saveActivity"
       (click)="editor.save()"
       [disabled]="editor.saving"
-      [text]="editor.saving ? 'desant...' : 'guardar'"
+      [text]="editor.saving ? 'Desant...' : 'Desar'"
+      [main]="true"
     ></app-button>
     @if (editor.isNew) {
       <p class="pt-4 text-center">

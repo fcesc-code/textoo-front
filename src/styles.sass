@@ -10,3 +10,18 @@
 
 html
   background-color: #fafafa
+
+// The same look for the same kind of action, in all the pages.
+@layer components
+  .button, .button-main, .button-danger
+    @apply inline-block rounded-md border px-4 py-2 text-center font-semibold disabled:cursor-not-allowed disabled:opacity-60
+
+  // What the page is for: only one in each.
+  .button-main
+    @apply border-teal-700 bg-teal-700 text-white hover:bg-teal-800
+
+  .button
+    @apply border-teal-700 bg-white text-teal-800 hover:bg-teal-50
+
+  .button-danger
+    @apply border-red-700 bg-white text-red-800 hover:bg-red-50

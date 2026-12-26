@@ -4,7 +4,7 @@
   </h1>
   <div class="text-center">
     <a
-      class="inline-flex items-center rounded-md bg-teal-700 px-6 py-2 font-semibold text-white hover:bg-teal-800"
+      class="button-main inline-flex items-center"
       routerLink="/games/create"
     >
       <mat-icon class="mr-2" aria-hidden="true">add_circle_outline</mat-icon>
@@ -34,7 +34,7 @@
     <div class="flex flex-wrap justify-center gap-2 py-2">
       <button
         type="button"
-        class="rounded-md border border-teal-700 px-4 py-1 font-semibold text-teal-800 hover:bg-teal-50"
+        class="button py-1"
         (click)="filterByNotClosed()"
       >
         Només les que no han començat
@@ -42,7 +42,7 @@
       @if (filtersApplied()) {
         <button
           type="button"
-          class="rounded-md border border-teal-700 px-4 py-1 font-semibold text-teal-800 hover:bg-teal-50"
+          class="button py-1"
           (click)="removeFilters()"
         >
           Veure-les totes

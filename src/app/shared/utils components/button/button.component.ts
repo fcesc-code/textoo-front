@@ -9,5 +9,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 })
 export class ButtonComponent {
   @Input() text = '';
+  /** What the page is for, against the rest of the actions. */
+  @Input() main = false;
   @Input() disabled = false;
 }
