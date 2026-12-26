@@ -172,12 +172,14 @@ export enum ActivityType {
 export const PLAYABLE_TYPES: string[] = [
   ActivityType.BEST_OPTION,
   ActivityType.SELECT_TEXT,
+  ActivityType.TRANSFORM_ASPECT,
 ];
 
 /** The types that have an editor. */
 export const EDITABLE_TYPES: string[] = [
   ActivityType.BEST_OPTION,
   ActivityType.SELECT_TEXT,
+  ActivityType.TRANSFORM_ASPECT,
 ];
 
 export enum SupportedLanguages {

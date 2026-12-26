@@ -83,11 +83,12 @@ describe('activities-global > components > dashboard > dashboardComponent', () =
   });
 
   it(`${TITLE} 10 > should offer to edit only what has an editor`, () => {
-    component.activities = MOCK_ACTIVITIES;
+    const other = { ...MOCK_ACTIVITY_BEST_OPTION, type: 'fill_gaps' };
+    component.activities = [MOCK_ACTIVITY_BEST_OPTION, other as any];
     fixture.detectChanges();
 
     const edit = fixture.nativeElement.querySelectorAll('[title=edita]');
-    expect(edit.length).toBe(2);
+    expect(edit.length).toBe(1);
   });
 
   describe('delete', () => {

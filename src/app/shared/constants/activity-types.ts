@@ -11,5 +11,5 @@ export const TYPE_NAMES: Record<string, string> = {
   flexive_words: 'paraules flexives',
   remove_surplus_words: 'treure paraules que sobren',
   add_missing_words: 'afegir paraules que falten',
-  transform_aspect: "transformar l'aspecte",
+  transform_aspect: 'transformar frases',
 };

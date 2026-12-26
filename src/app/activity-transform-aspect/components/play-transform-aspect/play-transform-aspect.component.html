@@ -1,0 +1,112 @@
+@if (openingError) {
+  <p class="py-10 px-4 text-center text-lg" role="alert">{{ openingError }}</p>
+} @else {
+<article
+  class="mx-auto my-6 px-4 sm:px-2 md:px-0 py-6 max-w-[90%] flex flex-col justify-start items-center overflow-hidden shadow-lg bg-white"
+  >
+  <div
+    role="heading"
+    [attr.aria-level]="multiplayer ? 2 : 1"
+    class="font-semibold text-2xl py-3 text-center tracking-wide"
+  >
+    {{ activity?.title }}
+  </div>
+  @if (!activity) {
+    <p role="status">Carregant l'activitat...</p>
+  }
+  @if (activity && !completed) {
+    <div class="mx-auto w-[95%] sm:w-[90%] md:w-[85%]">
+      <p class="font-medium text-emerald-800 my-2">{{ activity.task }}</p>
+      <p class="text-sm text-slate-600">
+        Les majúscules i la puntuació no compten; els accents, sí.
+      </p>
+      <ol class="my-4 flex flex-col gap-6">
+        @for (question of activity.questions; track $index) {
+          <li>
+            <label
+              class="block mb-2 leading-relaxed"
+              [attr.for]="'sentence-' + $index"
+              >{{ $index + 1 }}. {{ question.providedText }}</label
+            >
+            <textarea
+              class="w-full rounded-md border-2 border-slate-300 px-3 py-2 focus:border-emerald-700"
+              rows="2"
+              maxlength="1000"
+              autocapitalize="sentences"
+              spellcheck="false"
+              [id]="'sentence-' + $index"
+              [attr.lang]="activity.language"
+              [value]="given[$index]"
+              (input)="write($index, $event)"
+            ></textarea>
+          </li>
+        }
+      </ol>
+    </div>
+  }
+  @if (completed && multiplayer) {
+    <p class="my-6 text-center" id="waiting">
+      Espera a que completin la resta de jugadors per veure els resultats de tothom.
+    </p>
+  }
+  @if (checkError) {
+    <p class="my-4 text-center text-red-800" role="alert" id="checkError">
+      No s'ha pogut corregir. {{ checkError }}
+    </p>
+  }
+  @if (completed && !multiplayer && answers) {
+    <div class="mx-auto w-[95%] sm:w-[90%] md:w-[85%]">
+      <app-activity-results [answer]="answers.scores"></app-activity-results>
+      <app-save-result [played]="played"></app-save-result>
+      <app-activity-review [items]="reviewItems"></app-activity-review>
+    </div>
+  }
+  @if (activity) {
+    <footer
+      class="mx-auto w-[95%] sm:w-[90%] md:w-[85%] my-4 flex flex-col justify-start items-center sm:flex-row sm:justify-between"
+      >
+      <section class="w-[35%] mr-6">
+        @if (activity.font.display) {
+          <p class="italic text-left">{{ activity.font.author }}</p>
+          <p class="text-left">
+            <a [attr.href]="activity.font.reference || null">{{
+              activity.font.work
+            }}</a>
+            @if (activity.font.year) {
+              <time [dateTime]="activity.font.year">, {{ activity.font.year }}</time>
+            }
+          </p>
+        }
+      </section>
+      <section
+        class="ml-6 flex flex-col justify-start items-center sm:flex-row sm:flex-wrap sm:justify-end lg:flex-nowrap"
+        >
+        @if (!completed) {
+          <app-button
+            class="my-2 mx-3"
+            id="showResults"
+            (click)="getResults()"
+            [text]="checking ? 'Corregint...' : 'Validar'"
+            [disabled]="checking"
+            [main]="true"
+          ></app-button>
+        }
+        @if (completed && !multiplayer) {
+          <app-button
+            class="my-2 mx-3"
+            id="replayActivity"
+            (click)="replay()"
+            text="Tornar-hi"
+          ></app-button>
+          <app-button
+            class="my-2 mx-3"
+            id="moreActivities"
+            [routerLink]="['/home']"
+            text="Més activitats"
+          ></app-button>
+        }
+      </section>
+    </footer>
+  }
+</article>
+}

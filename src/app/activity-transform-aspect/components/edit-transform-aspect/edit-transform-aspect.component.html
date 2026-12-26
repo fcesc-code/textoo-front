@@ -1,0 +1,64 @@
+<app-edit-activity [editor]="this">
+  <section
+    class="mb-6 border-2 border-slate-100 rounded-lg px-6 py-6 bg-white drop-shadow-lg hover:drop-shadow-xl hover:shadow-emerald-300 hover:border-emerald-300 lg:max-w-screen-lg mx-auto"
+    >
+    <h2
+      class="font-semibold text-lg pb-3 text-center sm:text-left text-emerald-900"
+      >
+      Frases
+    </h2>
+    <p class="pb-4">
+      Escriu totes les respostes que donaries per bones. Les majúscules i la
+      puntuació no compten; els accents, sí.
+    </p>
+    @if (activity) {
+      <ol class="flex flex-col gap-6">
+        @for (row of rows; track row.key) {
+          <li class="border-t-2 border-slate-100 pt-4">
+            <div class="flex flex-row justify-between items-center">
+              <h3 class="font-semibold">Frase {{ $index + 1 }}</h3>
+              <button
+                type="button"
+                class="ml-3 hover:text-red-600"
+                title="eliminar la frase"
+                [attr.aria-label]="'eliminar la frase ' + ($index + 1)"
+                (click)="remove(row.key)"
+                >
+                <mat-icon class="align-middle">delete</mat-icon>
+              </button>
+            </div>
+            <label class="block mt-2" [attr.for]="'sentenceText-' + $index"
+              >Frase original</label
+            >
+            <textarea
+              class="w-full rounded-md border-2 border-slate-300 px-3 py-2"
+              rows="2"
+              maxlength="1000"
+              [id]="'sentenceText-' + $index"
+              [value]="row.text"
+              (input)="write(row.key, 'text', $event)"
+            ></textarea>
+            <label class="block mt-2" [attr.for]="'sentenceSolutions-' + $index"
+              >Respostes vàlides, una a cada línia</label
+            >
+            <textarea
+              class="w-full rounded-md border-2 border-slate-300 px-3 py-2"
+              rows="3"
+              maxlength="10000"
+              [id]="'sentenceSolutions-' + $index"
+              [value]="row.solutions"
+              (input)="write(row.key, 'solutions', $event)"
+            ></textarea>
+          </li>
+        }
+      </ol>
+      <app-button
+        class="mt-6 block"
+        id="addSentence"
+        (click)="add()"
+        text="Afegir una frase"
+        [disabled]="rows.length >= max"
+      ></app-button>
+    }
+  </section>
+</app-edit-activity>

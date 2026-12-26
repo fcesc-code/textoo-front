@@ -121,11 +121,14 @@
           >
         </app-play-select-text>
       }
-      @if (game.info.type === activityTypes.TRANSFORM_ASPECT && !hasEnded()) {
-        <p
+      @if (game.info.type === activityTypes.TRANSFORM_ASPECT && showActivity()) {
+        <app-play-transform-aspect
+          #player
+          [multiplayer]="multiplayer"
+          [game]="game.info.activityId"
+          (answerEvent)="onAnswerEvent($event)"
           >
-          Ho sento, encara no hem implementat aquest tipus d'activitat. Textoo.
-        </p>
+        </app-play-transform-aspect>
       }
       @if (hasEnded() && game.status.closed) {
         <app-group-results

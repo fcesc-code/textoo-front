@@ -70,6 +70,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'activity/transform_aspect',
+    loadChildren: () =>
+      import(
+        'src/app/activity-transform-aspect/activity-transform-aspect.module'
+      ).then((m) => m.ActivityTransformAspectModule),
+  },
+  {
     path: 'activity/best_option',
     loadChildren: () =>
       import('src/app/activity-best-option/activity-best-option.module').then(
