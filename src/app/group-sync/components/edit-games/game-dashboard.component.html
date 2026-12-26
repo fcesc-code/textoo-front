@@ -13,16 +13,12 @@
     >
     <div class="min-w-[80%] flex flex-row justify-center items-center">
       @if (newGame) {
-        <h1
-          class="font-medium text-3xl pb-4 text-center text-emerald-900"
-          >
+        <h1 class="page-title">
           {{ title.value ? title.value : "Nova partida" }}
         </h1>
       }
       @if (!newGame) {
-        <h1
-          class="font-medium text-3xl pb-4 text-center text-emerald-900"
-          >
+        <h1 class="page-title">
           {{ title.value }}
         </h1>
       }
@@ -153,7 +149,10 @@
         ></app-activities-picker>
       </section>
       <section>
-        <app-class-picker [(classId)]="classId"></app-class-picker>
+        <app-class-picker
+          [(classId)]="classId"
+          [(gradable)]="gradable"
+        ></app-class-picker>
       </section>
     </div>
   </div>

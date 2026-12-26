@@ -1,4 +1,4 @@
-<header class="top-0 sticky z-50" id="top">
+<header class="print:hidden top-0 sticky z-50" id="top">
   <mat-toolbar [class.teaching]="teaching">
     <div
       class="box-border flex w-full flex-nowrap items-center justify-between gap-2 leading-10"
@@ -12,7 +12,7 @@
         >
           <mat-icon class="leading-12 align-middle">menu</mat-icon>
         </button>
-        <a class="px-3" routerLink="/home">Textoo</a>
+        <a class="px-3" routerLink="/about" aria-label="Textoo: què és i per a qui">Textoo</a>
         @if (showAuthSection) {
           <div
             id="modes"
@@ -64,8 +64,8 @@
             <a
               class="flex w-full items-center py-3 pr-6 text-left hover:bg-teal-200"
               [routerLink]="item.path"
-              routerLinkActive="font-semibold"
-              ariaCurrentWhenActive="page"
+              [class]="item.path === section ? 'font-semibold' : ''"
+              [attr.aria-current]="item.path === section ? 'page' : null"
               (click)="sidenav.close()"
             >
               <mat-icon class="mx-4">{{ item.icon }}</mat-icon>
@@ -97,4 +97,4 @@
                     </main>
                   </mat-sidenav-content>
                 </mat-sidenav-container>
-                <app-footer></app-footer>
+                <app-footer class="print:hidden"></app-footer>

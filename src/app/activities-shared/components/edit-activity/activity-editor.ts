@@ -34,6 +34,8 @@ const newActivity = (type: ActivityType) => ({
   title: '',
   task: '',
   language: SupportedLanguages.CA,
+  level: '',
+  variety: '',
   scores: { scorePerQuestion: 1, timeToComplete: 0 },
   font: { display: false, author: '', year: null, work: '', reference: '' },
   keywords: [],
@@ -125,7 +127,12 @@ export abstract class ActivityEditor<T extends ActivityConstructor = ActivityCon
   }
 
   private open(
-    activity: Opened<T> & { keywords?: string[]; visibility?: Visibility }
+    activity: Opened<T> & {
+      keywords?: string[];
+      visibility?: Visibility;
+      level?: string;
+      variety?: string;
+    }
   ): void {
     // The address can have the id of an activity of another type.
     if (activity.type !== this.type) {
@@ -133,8 +140,9 @@ export abstract class ActivityEditor<T extends ActivityConstructor = ActivityCon
       return;
     }
     const { title, task, language, scores, font, keywords } = activity;
-    this.common = { title, task, language, scores };
-    this.font = font;
+    const { level = '', variety = '' } = activity;
+    this.common = { title, task, language, level, variety, scores };
+    this.font = font ?? newActivity(this.type).font;
     this.keywords = keywords || [];
     this.visibility = activity.visibility || Visibility.PUBLIC;
     this.openText(activity);
@@ -230,12 +238,14 @@ export abstract class ActivityEditor<T extends ActivityConstructor = ActivityCon
 
   /** What is sent to the server. */
   private content(): string {
-    const { title, task, language, scores } = this.common;
+    const { title, task, language, level, variety, scores } = this.common;
     const { display, author, year, work, reference } = this.font;
     return JSON.stringify({
       title,
       task,
       language,
+      level,
+      variety,
       scores: {
         scorePerQuestion: scores.scorePerQuestion,
         timeToComplete: scores.timeToComplete,

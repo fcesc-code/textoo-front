@@ -9,6 +9,8 @@ describe('activities-shared > components > EditCommonComponent', () => {
     title: 'A title long enough',
     task: 'A description of the task',
     language: SupportedLanguages.CA,
+    level: 'secondary',
+    variety: 'ca-balearic',
     scores: { scorePerQuestion: 5, timeToComplete: 60 },
   };
   let component: EditCommonComponent;
@@ -24,6 +26,18 @@ describe('activities-shared > components > EditCommonComponent', () => {
     const emit = spyOn(component.commonResponse, 'emit');
     component.emit();
     expect(emit).toHaveBeenCalledOnceWith(COMMON);
+  });
+
+  it('should forget the variety when the language changes', () => {
+    const emit = spyOn(component.commonResponse, 'emit');
+    component.language.setValue('en');
+    expect(component.varieties.map(({ id }) => id)).toContain('en-british');
+    const last = emit.calls.mostRecent().args[0]!;
+    expect([last.language, last.variety, last.level]).toEqual([
+      SupportedLanguages.EN,
+      '',
+      'secondary',
+    ]);
   });
 
   it('should send the scores as numbers', () => {

@@ -1,6 +1,6 @@
 <div class="mx-auto mb-10 w-full max-w-3xl px-4">
   <p class="pt-4"><a routerLink="/classes" class="text-emerald-800 underline">← Classes</a></p>
-  <h1 class="pt-2 text-center text-2xl font-bold text-emerald-900">
+  <h1 class="page-title">
     {{ data?.name || "Classe" }}
   </h1>
   <app-page-intro for="learn">Aquí tens les activitats i les partides que t'ha preparat qui porta la classe.</app-page-intro>
@@ -10,6 +10,9 @@
     <p class="py-6 text-center" role="status">Estan arribant les dades...</p>
   }
   @if (data) {
+    @if (describe(data)) {
+      <p class="text-center">{{ describe(data) }}</p>
+    }
     <p class="py-2 text-center text-slate-600">
       La porta {{ data.teacher }}. Has fet {{ done }} de
       {{ data.activities.length }}
@@ -17,15 +20,28 @@
     </p>
     <section class="mt-4 rounded-lg border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="todo">
       <h2 id="todo" class="mb-4 text-xl font-semibold text-emerald-900">Activitats de la classe</h2>
+      <app-list-tools
+        #list="listTools"
+        [items]="data.activities"
+        [texts]="texts"
+        [nouns]="['activitat', 'activitats']"
+        hint="Títol"
+        [facets]="facets"
+        [orders]="orders"
+        [from]="6"
+      >
       <ul class="flex flex-col gap-4">
-        @for (activity of data.activities; track activity.activity) {
+        @for (activity of list.visible; track activity.activity) {
           <li
             class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-slate-100 pb-4"
           >
             <span class="min-w-0">
-              <span class="block break-words font-semibold">{{
-                activity.title
-              }}</span>
+              <span class="block break-words font-semibold">
+                <app-highlight [text]="activity.title" [words]="list.words"></app-highlight>
+                @if (activity.gradable) {
+                  <app-tag class="ml-2" kind="plain" value="Puntuable"></app-tag>
+                }
+              </span>
               <span class="text-slate-600">
                 <span class="inline-block first-letter:uppercase">{{
                   activity.type | typeName
@@ -50,10 +66,12 @@
               >{{ activity.played ? "Repetir" : "Fer-la" }}</a
             >
           </li>
-        } @empty {
-          <li>Encara no hi ha cap activitat. Torna-hi més endavant.</li>
         }
       </ul>
+      </app-list-tools>
+      @if (!data.activities.length) {
+        <p>Encara no hi ha cap activitat. Torna-hi més endavant.</p>
+      }
     </section>
     <app-class-games [classId]="data._id"></app-class-games>
     <p class="mt-6 text-center">

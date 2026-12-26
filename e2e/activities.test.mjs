@@ -145,4 +145,14 @@ it('shows the public ones to everybody, and the others to nobody', async () => {
   assert.doesNotMatch(await textOf(visitor), /Només per a la classe/);
 });
 
+it('finds them, and puts a star', async () => {
+  await goTo(page, '/home');
+  await write(page, '#filterSearch', 'animals');
+  await see(page, /animals/i, 'mark');
+  await click(page, 'app-favourite button');
+  await see(page, /Afegida a les teves preferides/, 'mat-snack-bar-container');
+  await goTo(page, '/home?favourite=yes');
+  await see(page, /^1 activitat/, 'app-list-tools [role=status]');
+});
+
 it('has no errors in the pages', () => assert.deepEqual(world.errors, []));

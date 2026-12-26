@@ -1,0 +1,194 @@
+@if (needed) {
+  <form
+    role="search"
+    [attr.aria-label]="'Cerca i filtres: ' + nouns[1]"
+    class="flex w-full flex-wrap items-end gap-3 rounded-lg border border-slate-200 bg-white p-4 print:hidden"
+    (submit)="$event.preventDefault()"
+  >
+    <p class="min-w-[14rem] flex-[2]">
+      <label [attr.for]="name + 'Search'" class="mb-1 block">Cerca</label>
+      <input
+        [id]="name + 'Search'"
+        type="search"
+        class="w-full rounded-md border border-slate-500 bg-white px-3 py-2"
+        [formControl]="search"
+        [placeholder]="hint"
+        autocomplete="off"
+      />
+    </p>
+    @if (offered) {
+      <button
+        type="button"
+        class="button flex w-full items-center justify-center gap-2 sm:hidden"
+        [attr.aria-expanded]="open"
+        [attr.aria-controls]="name + 'Filters'"
+        (click)="open = !open"
+      >
+        <mat-icon aria-hidden="true">tune</mat-icon>
+        {{ open ? "Amagar els filtres" : "Filtres i ordre" }}
+        @if (chips.length) {
+          <span>({{ chips.length }})</span>
+        }
+      </button>
+    }
+    <div
+      [id]="name + 'Filters'"
+      class="w-full flex-wrap items-end gap-3 sm:contents"
+      [class]="open ? 'flex' : 'hidden'"
+    >
+    @for (facet of facets; track facet.name) {
+      @if (facet.flag) {
+        @if (options(facet).length) {
+          <button
+            type="button"
+            [id]="name + '-' + facet.name"
+            class="rounded-md border px-3 py-2"
+            [class]="
+              chosenOf(facet.name).length
+                ? 'border-teal-700 bg-teal-50 font-semibold'
+                : 'border-slate-500 bg-white'
+            "
+            [attr.aria-pressed]="!!chosenOf(facet.name).length"
+            (click)="
+              choose(facet.name, chosenOf(facet.name).length ? [] : ['yes'])
+            "
+          >
+            {{ facet.label }}
+          </button>
+        }
+      } @else if (options(facet).length > 1 || chosenOf(facet.name).length) {
+        <app-multi-select
+          class="min-w-[9rem] flex-1 sm:max-w-[14rem]"
+          [name]="name + '-' + facet.name"
+          [label]="facet.label"
+          [kind]="facet.kind ?? 'plain'"
+          [options]="options(facet)"
+          [chosen]="chosenOf(facet.name)"
+          (chosenChange)="choose(facet.name, $event)"
+        ></app-multi-select>
+      }
+    }
+    @if (orders.length > 1) {
+      <p class="min-w-[10rem]">
+        <label [attr.for]="name + 'Order'" class="mb-1 block">Ordre</label>
+        <select
+          #sorted
+          [id]="name + 'Order'"
+          class="w-full rounded-md border border-slate-500 bg-white px-3 py-2"
+          (change)="sortBy(sorted.value)"
+        >
+          @for (option of orders; track option.id) {
+            <option
+              [value]="option.id"
+              [selected]="option.id === (order || orders[0].id)"
+            >
+              {{ option.name }}
+            </option>
+          }
+        </select>
+      </p>
+    }
+    </div>
+  </form>
+  <div class="my-3 flex flex-col gap-3 print:hidden">
+    <app-chips
+      [chips]="chips"
+      (removed)="remove($event)"
+      (cleared)="clear()"
+    ></app-chips>
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+      <p role="status">{{ summary }}</p>
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+        @if (views) {
+          <div role="group" aria-label="Com es veu la llista" class="flex">
+            <button
+              type="button"
+              class="flex items-center gap-1 rounded-l-md border border-teal-700 px-3 py-1"
+              [class]="view === 'cards' ? 'bg-teal-700 text-white' : 'bg-white text-teal-800'"
+              [attr.aria-pressed]="view === 'cards'"
+              (click)="setView('cards')"
+            >
+              <mat-icon aria-hidden="true">grid_view</mat-icon> Targetes
+            </button>
+            <button
+              type="button"
+              class="flex items-center gap-1 rounded-r-md border border-l-0 border-teal-700 px-3 py-1"
+              [class]="view === 'table' ? 'bg-teal-700 text-white' : 'bg-white text-teal-800'"
+              [attr.aria-pressed]="view === 'table'"
+              (click)="setView('table')"
+            >
+              <mat-icon aria-hidden="true">table_rows</mat-icon> Taula
+            </button>
+          </div>
+        }
+        <p class="flex items-center gap-2">
+          <label [attr.for]="name + 'Size'">Per pàgina</label>
+          <select
+            #many
+            [id]="name + 'Size'"
+            class="rounded-md border border-slate-500 bg-white px-2 py-1"
+            (change)="setSize(+many.value)"
+          >
+            @for (option of sizes; track option) {
+              <option [value]="option" [selected]="option === size">
+                {{ option }}
+              </option>
+            }
+          </select>
+        </p>
+      </div>
+    </div>
+  </div>
+}
+<ng-content></ng-content>
+@if (items.length && !shown.length) {
+  <div class="flex flex-col items-center gap-2 py-10 text-center" id="noResults">
+    <mat-icon aria-hidden="true" class="!h-12 !w-12 !text-5xl text-slate-500"
+      >search_off</mat-icon
+    >
+    <p class="text-lg font-semibold">No s'ha trobat cap resultat.</p>
+    <p>Prova amb unes altres paraules o treu algun filtre.</p>
+    <button type="button" class="button" (click)="clear()">
+      Veure-ho tot
+    </button>
+  </div>
+}
+@if (pages > 1) {
+  <nav
+    class="my-4 flex flex-wrap items-center justify-center gap-2 print:hidden"
+    [attr.aria-label]="'Pàgines: ' + nouns[1]"
+  >
+    <button
+      type="button"
+      class="button px-3 py-1"
+      [disabled]="current === 1"
+      (click)="go(current - 1)"
+    >
+      Anterior
+    </button>
+    @for (page of numbers; track $index) {
+      @if (page) {
+        <button
+          type="button"
+          class="min-w-[2.25rem] rounded-md border border-teal-700 px-2 py-1"
+          [class]="page === current ? 'bg-teal-700 font-semibold text-white' : 'bg-white text-teal-800 hover:bg-teal-50'"
+          [attr.aria-label]="'Pàgina ' + page"
+          [attr.aria-current]="page === current ? 'page' : null"
+          (click)="go(page)"
+        >
+          {{ page }}
+        </button>
+      } @else {
+        <span aria-hidden="true">…</span>
+      }
+    }
+    <button
+      type="button"
+      class="button px-3 py-1"
+      [disabled]="current === pages"
+      (click)="go(current + 1)"
+    >
+      Següent
+    </button>
+  </nav>
+}

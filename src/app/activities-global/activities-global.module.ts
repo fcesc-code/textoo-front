@@ -15,15 +15,17 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 /* Components */
-import { ActivityFiltersComponent } from './components/filters/activity-filters.component';
-import { ActivityTagsComponent } from './components/filters/activity-tags.component';
+import { ActivityListComponent } from './components/list/activity-list.component';
+import { ActivityTagsComponent } from './components/list/activity-tags.component';
+import { FavouriteComponent } from './components/list/favourite.component';
 import { MosaicComponent } from './components/mosaic/mosaic.component';
 import { DashboardComponent } from './components/dashboard/dashboard.component';
 
 @NgModule({
   declarations: [
-    ActivityFiltersComponent,
+    ActivityListComponent,
     ActivityTagsComponent,
+    FavouriteComponent,
     GetLanguagePipe,
     MosaicComponent,
     DashboardComponent,
@@ -39,6 +41,6 @@ import { DashboardComponent } from './components/dashboard/dashboard.component';
     SharedModule,
   ],
   providers: [ActivitiesGlobalService, UserService],
-  exports: [ActivityFiltersComponent, ActivityTagsComponent, GetLanguagePipe],
+  exports: [ActivityListComponent, ActivityTagsComponent, GetLanguagePipe],
 })
 export class ActivitiesGlobalModule {}

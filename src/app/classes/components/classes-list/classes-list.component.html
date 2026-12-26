@@ -1,8 +1,9 @@
 <div class="mx-auto mb-10 w-full max-w-5xl px-4">
-  <h1 class="py-4 text-center text-2xl font-bold text-emerald-900">
+  <h1 class="page-title">
     {{ teaching ? "Les meves classes" : "Classes" }}
   </h1>
   @if (teaching) {
+    <app-tabs label="Les meves classes" [tabs]="tabs"></app-tabs>
     <app-page-intro for="teach">Crea una classe, convida-hi alumnes amb un codi i posa-hi activitats.</app-page-intro>
   } @else {
     <app-page-intro for="learn">Entra a la classe amb el codi que t'han donat i fes les activitats que t'hi han preparat.</app-page-intro>
@@ -12,7 +13,7 @@
   } @else if (!data) {
     <p class="py-6 text-center" role="status">Estan arribant les dades...</p>
   }
-  <div class="mx-auto max-w-2xl">
+  <div class="mx-auto" [class]="teaching ? 'max-w-5xl' : 'max-w-3xl'">
     @if (!teaching) {
     <section class="rounded-lg border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="attending">
       <h2 id="attending" class="mb-4 text-xl font-semibold text-emerald-900">Les classes on estic apuntat</h2>
@@ -42,67 +43,94 @@
       @if (joinError) {
         <p class="mt-3 text-red-800" role="alert">{{ joinError }}</p>
       }
-      <ul class="mt-4 flex flex-col gap-3">
-        @for (item of data?.attending; track item._id) {
-          <li class="border-t border-slate-200 pt-3">
-            <a class="font-semibold text-emerald-800 underline" [routerLink]="['/classes', item._id]">{{
-              item.name
-            }}</a>
-            <span class="block text-slate-600">
-              La porta {{ item.teacher }} · {{ item.activities }}
-              {{ item.activities === 1 ? "activitat" : "activitats" }}
-            </span>
-          </li>
-        }
-      </ul>
+      @if (data?.attending?.length) {
+        <app-list-tools
+          #attended="listTools"
+          class="mt-6 block"
+          name="attended"
+          [items]="data!.attending"
+          [texts]="attendedTexts"
+          [nouns]="['classe', 'classes']"
+          hint="Nom, assignatura o professor"
+          [facets]="facets"
+          [orders]="orders"
+          [from]="6"
+        >
+          <ul class="flex flex-col gap-3">
+            @for (item of attended.visible; track item._id) {
+              <li class="border-t border-slate-200 pt-3">
+                <a class="font-semibold text-emerald-800 underline" [routerLink]="['/classes', item._id]"
+                  ><app-highlight [text]="item.name" [words]="attended.words"></app-highlight
+                ></a>
+                <span class="block text-slate-600">
+                  <app-highlight [text]="describe(item)" [words]="attended.words"></app-highlight>
+                </span>
+                <span class="block text-slate-600">
+                  La porta
+                  <app-highlight [text]="item.teacher" [words]="attended.words"></app-highlight>
+                  · {{ item.activities }}
+                  {{ item.activities === 1 ? "activitat" : "activitats" }}
+                </span>
+              </li>
+            }
+          </ul>
+        </app-list-tools>
+      }
       @if (data && !data.attending.length) {
         <p class="text-slate-600">Encara no ets a cap classe.</p>
       }
     </section>
     } @else {
-    <section class="rounded-lg border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="teaching">
-      <h2 id="teaching" class="mb-4 text-xl font-semibold text-emerald-900">Les classes que porto</h2>
-      <form (submit)="create($event)">
-        <label for="className" class="mb-1 block font-semibold"
-          >Nom de la classe nova</label
+    <section class="panel" aria-labelledby="teaching">
+      <h2 id="teaching" class="panel-title">Les classes que porto</h2>
+      @if (data?.teaching?.length) {
+        <app-list-tools
+          #taught="listTools"
+          [items]="data!.teaching"
+          [texts]="taughtTexts"
+          [nouns]="['classe', 'classes']"
+          hint="Nom, assignatura o curs"
+          [facets]="facets"
+          [orders]="orders"
+          [remember]="true"
+          [from]="2"
         >
-        <div class="flex gap-2">
-          <input
-            id="className"
-            class="w-full rounded-md border border-slate-500 bg-white px-3 py-2"
-            [formControl]="name"
-            autocomplete="off"
-            maxlength="80"
-            placeholder="per exemple, 3r B"
-          />
-          <button type="submit" [disabled]="busy" class="button-main">Crear</button>
-        </div>
-      </form>
-      @if (createError) {
-        <p class="mt-3 text-red-800" role="alert">{{ createError }}</p>
+          <ul class="flex flex-col gap-3">
+            @for (item of taught.visible; track item._id) {
+              <li class="border-t border-slate-200 pt-3">
+                <a
+                  class="font-semibold text-emerald-800 underline"
+                  [routerLink]="['/classes', item._id, 'results']"
+                  ><app-highlight [text]="item.name" [words]="taught.words"></app-highlight
+                ></a>
+                <span class="block">
+                  <app-highlight [text]="describe(item)" [words]="taught.words"></app-highlight>
+                </span>
+                <span class="block text-slate-600">
+                  Codi {{ item.code }} · {{ item.members }}
+                  {{ item.members === 1 ? "alumne" : "alumnes" }} ·
+                  {{ item.activities }}
+                  {{ item.activities === 1 ? "activitat" : "activitats" }}
+                </span>
+              </li>
+            }
+          </ul>
+        </app-list-tools>
       }
-      <ul class="mt-4 flex flex-col gap-3">
-        @for (item of data?.teaching; track item._id) {
-          <li class="border-t border-slate-200 pt-3">
-            <a
-              class="font-semibold text-emerald-800 underline"
-              [routerLink]="['/classes', item._id, 'results']"
-              >{{ item.name }}</a
-            >
-            <span class="block text-slate-600">
-              Codi {{ item.code }} · {{ item.members }}
-              {{ item.members === 1 ? "alumne" : "alumnes" }} ·
-              {{ item.activities }}
-              {{ item.activities === 1 ? "activitat" : "activitats" }}
-            </span>
-          </li>
-        }
-      </ul>
       @if (data && !data.teaching.length) {
         <p class="text-slate-600">
           Crea una classe per posar activitats als alumnes i veure com avancen.
         </p>
       }
+    </section>
+    <section class="panel mt-4" aria-labelledby="new">
+      <h2 id="new" class="panel-title">Crear una classe</h2>
+      <app-class-form
+        button="Crear"
+        [busy]="busy"
+        [error]="createError"
+        (saved)="create($event)"
+      ></app-class-form>
     </section>
     }
   </div>

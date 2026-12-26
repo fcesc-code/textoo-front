@@ -2,10 +2,11 @@ import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { PLAYABLE_TYPES } from 'src/app/activities-shared/models/Activity.dto';
+import { Chip } from 'src/app/shared/components/lists/chips.component';
 import { SharedService } from 'src/app/shared/services/shared.service';
 import { MyProgress, PlayedTotals } from '../../models/progress.dto';
 import { ResultsService } from '../../services/results.service';
-import { inOrder, ORDERS } from '../../utils/order';
+import { KEYWORD_FACET, ORDERS, TYPE_FACET } from '../../utils/order';
 import { trendText } from '../../utils/trend';
 
 @Component({
@@ -19,10 +20,10 @@ export class MyProgressComponent implements OnInit {
   trend = '';
   answers = 0;
   readonly orders = ORDERS;
-  order = ORDERS[0].id;
-  keyword = '';
+  readonly facets = [TYPE_FACET, KEYWORD_FACET];
+  readonly texts = ({ title, keywords }: PlayedTotals) => [title, ...keywords];
   /** Nothing for all of them. */
-  language = '';
+  languages: string[] = [];
   private request?: Subscription;
   error = '';
 
@@ -35,25 +36,24 @@ export class MyProgressComponent implements OnInit {
 
   ngOnInit(): void {
     const { queryParamMap } = this.route.snapshot;
-    this.load(queryParamMap.get('language') ?? '');
+    this.load(queryParamMap.getAll('language').filter(Boolean));
   }
 
-  choose(language: string): void {
+  choose(languages: string[]): void {
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { language: language || null },
+      queryParams: { language: languages.length ? languages : null },
       replaceUrl: true,
     });
-    this.load(language);
+    this.load(languages);
   }
 
-  private load(language: string): void {
-    this.language = language;
-    this.keyword = '';
+  private load(languages: string[]): void {
+    this.languages = languages;
     this.error = '';
-    // Only the last language that was chosen is shown.
+    // Only the last languages that were chosen are shown.
     this.request?.unsubscribe();
-    this.request = this.resultsService.mine(language).subscribe({
+    this.request = this.resultsService.mine(languages).subscribe({
       next: (data) => {
         const { correct, incorrect, unanswered } = data.totals;
         this.answers = correct + incorrect + unanswered;
@@ -64,18 +64,17 @@ export class MyProgressComponent implements OnInit {
     });
   }
 
-  get keywords(): string[] {
-    const all = this.data?.activities.flatMap(({ keywords }) => keywords);
-    return [...new Set(all)].sort((a, b) => a.localeCompare(b, 'ca'));
+  get chips(): Chip[] {
+    return this.languages.map((value) => ({
+      name: 'language',
+      label: 'Idioma',
+      kind: 'language',
+      value,
+    }));
   }
 
-  get activities(): PlayedTotals[] {
-    const { keyword, order } = this;
-    const all = this.data?.activities ?? [];
-    return inOrder(
-      all.filter(({ keywords }) => !keyword || keywords.includes(keyword)),
-      order
-    );
+  remove({ value }: Chip): void {
+    this.choose(this.languages.filter((other) => other !== value));
   }
 
   canPlay(type: string): boolean {

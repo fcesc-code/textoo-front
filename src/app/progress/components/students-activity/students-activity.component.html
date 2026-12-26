@@ -1,13 +1,13 @@
 <div class="mx-auto mb-10 w-full max-w-5xl px-4">
   <p class="pt-4">
     <a
-      routerLink="/progress/students"
+      routerLink="/classes/teaching/results"
       [queryParams]="{ days: days }"
       class="text-emerald-800 underline"
       >← Resultats de les classes</a
     >
   </p>
-  <h1 class="py-4 text-center text-2xl font-bold text-emerald-900">
+  <h1 class="page-title">
     {{ data?.title || "Resultats de l'activitat" }}
   </h1>
   <app-page-intro for="teach">Com van els altres en aquesta activitat, pregunta per pregunta i sense noms.</app-page-intro>

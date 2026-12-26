@@ -28,6 +28,8 @@ export interface GameInput {
   maxTime: number;
   /** Its students are invited. The others need the code. */
   classId?: string;
+  /** Only those of a class can count for its mark. */
+  gradable?: boolean;
 }
 
 /** One that I can play and is not over. */
@@ -63,6 +65,7 @@ export interface Game {
   title: string;
   /** The class that plays it, if there is one. */
   classId?: string;
+  gradable?: boolean;
   players: Player[];
   groupScores: GroupScore;
   status: gameStatus;

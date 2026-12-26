@@ -208,10 +208,23 @@ export interface ListedActivity {
   /** Nothing when the account does not exist any more. */
   authorName?: string;
   visibility?: Visibility;
+  /** Nothing when its author has not said it. */
+  level?: string;
+  variety?: string;
+  /** How many times it has been finished. */
+  plays?: number;
+  /** How many people have it as a favourite, and if I do. */
+  favourites?: number;
+  favourite?: boolean;
+  /** Nobody has used it for a long time: only its author sees it. */
+  archived?: boolean;
+  lastUse?: string;
   timestamps: Timestamps;
 }
 
 export interface CommonData {
+  level: string;
+  variety: string;
   title: string;
   task: string;
   language: SupportedLanguages;

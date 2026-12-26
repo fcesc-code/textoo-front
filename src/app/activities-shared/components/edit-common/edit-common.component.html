@@ -56,6 +56,34 @@
         }
       </mat-form-field>
     </div>
+    <div class="flex flex-wrap gap-x-6">
+      <mat-form-field class="min-w-[14rem] flex-1">
+        <mat-label>Varietat</mat-label>
+        <mat-select
+          [formControl]="variety"
+          aria-label="Varietat geogràfica de l'idioma"
+          id="commonForm-variety"
+        >
+          <mat-option value="">Sense indicar</mat-option>
+          @for (option of varieties; track option.id) {
+            <mat-option [value]="option.id">{{ option.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field class="min-w-[14rem] flex-1">
+        <mat-label>Nivell</mat-label>
+        <mat-select
+          [formControl]="level"
+          aria-label="Nivell de l'activitat"
+          id="commonForm-level"
+        >
+          <mat-option value="">Sense indicar</mat-option>
+          @for (option of levels; track option.id) {
+            <mat-option [value]="option.id">{{ option.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
     <div class="w-full">
       <mat-form-field style="width: 100%">
         <mat-label>Enunciat</mat-label>

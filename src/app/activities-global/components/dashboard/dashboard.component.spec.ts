@@ -87,7 +87,7 @@ describe('activities-global > components > dashboard > dashboardComponent', () =
     component.activities = [MOCK_ACTIVITY_BEST_OPTION, other as any];
     fixture.detectChanges();
 
-    const edit = fixture.nativeElement.querySelectorAll('[title=edita]');
+    const edit = fixture.nativeElement.querySelectorAll('[title=Editar]');
     expect(edit.length).toBe(1);
   });
 
@@ -95,8 +95,14 @@ describe('activities-global > components > dashboard > dashboardComponent', () =
     const own = { ...MOCK_ACTIVITY_SELECT_TEXT, visibility: 'classes' };
     component.activities = [MOCK_ACTIVITY_BEST_OPTION, own as any];
     fixture.detectChanges();
-    const text = fixture.nativeElement.textContent;
-    expect(text.match(/Només per a les teves classes/g).length).toBe(1);
+    const tags = fixture.nativeElement.querySelectorAll('li p app-tag');
+    const states = Array.from<Element, string>(tags, (tag) =>
+      tag.querySelector('app-highlight')!.textContent!.trim()
+    );
+    expect(states.sort()).toEqual([
+      'Només per a les teves classes',
+      'Publicada',
+    ]);
   });
 
   describe('delete', () => {
@@ -107,10 +113,10 @@ describe('activities-global > components > dashboard > dashboardComponent', () =
         MOCK_ACTIVITY_SELECT_TEXT,
       ];
       fixture.detectChanges();
-      fixture.nativeElement.querySelectorAll('[title=esborra]')[1].click();
+      fixture.nativeElement.querySelector(`[aria-label="Esborrar ${MOCK_ACTIVITY_SELECT_TEXT.title}"]`).click();
       return TestBed.inject(HttpTestingController);
     };
-    const titles = () => fixture.nativeElement.querySelectorAll('h2').length;
+    const titles = () => fixture.nativeElement.querySelectorAll('.activity-title').length;
     const { _id } = MOCK_ACTIVITY_SELECT_TEXT;
 
     it(`${TITLE} 11 > should delete only when the person is sure`, () => {

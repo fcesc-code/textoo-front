@@ -1,11 +1,29 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
-import { FormControl } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { filter, Observable, switchMap } from 'rxjs';
+import { filter, Observable, Subscription, switchMap } from 'rxjs';
+import { TYPE_FACET } from 'src/app/progress/utils/order';
+import {
+  Facet,
+  Order,
+} from 'src/app/shared/components/lists/list-tools.component';
+import { Tab } from 'src/app/shared/components/tabs/tabs.component';
 import { ConfirmService } from 'src/app/shared/services/confirm.service';
+import { NoticeService } from 'src/app/shared/services/notice.service';
 import { SharedService } from 'src/app/shared/services/shared.service';
-import { Student, TaughtClass } from '../../models/class.dto';
+import { ClassInput, Student, TaughtClass } from '../../models/class.dto';
 import { ClassesService } from '../../services/classes.service';
+import { describeClass } from '../../utils/courses';
+
+type Given = TaughtClass['activities'][number];
+
+const TABS: Record<string, { name: string; icon: string }> = {
+  students: { name: 'Alumnes', icon: 'groups' },
+  activities: { name: 'Activitats', icon: 'edit_note' },
+  games: { name: 'Partides', icon: 'group_work' },
+  results: { name: 'Resultats', icon: 'bar_chart' },
+  report: { name: 'Informe', icon: 'assignment' },
+  settings: { name: 'Configuració', icon: 'settings' },
+};
 
 @Component({
   standalone: false,
@@ -13,30 +31,95 @@ import { ClassesService } from '../../services/classes.service';
   selector: 'app-taught-class',
   templateUrl: './taught-class.component.html',
 })
-export class TaughtClassComponent implements OnInit {
+export class TaughtClassComponent implements OnDestroy, OnInit {
   data: TaughtClass | null = null;
   error = '';
   activitiesError = '';
   settingsError = '';
-  copied = '';
-  renamed = '';
+  /** Only when the browser does not let copy it. */
+  link = '';
+  tab = 'students';
   busy = false;
   choosing = false;
   chosen: string[] = [];
-  readonly name = new FormControl('', { nonNullable: true });
+  readonly describe = describeClass;
+  readonly studentTexts = ({ alias }: Student) => [alias];
+  readonly studentOrders: Order<Student>[] = [
+    {
+      id: 'alias',
+      name: 'Àlies (A-Z)',
+      compare: (a, b) => a.alias.localeCompare(b.alias, 'ca'),
+    },
+    {
+      id: 'worst',
+      name: 'Menys encerts primer',
+      compare: (a, b) => (a.accuracy ?? 0) - (b.accuracy ?? 0),
+    },
+    {
+      id: 'joined',
+      name: 'Últims que hi han entrat',
+      compare: (a, b) => b.joined.localeCompare(a.joined),
+    },
+  ];
+  readonly activityTexts = ({ title }: Given) => [title];
+  readonly activityFacets: Facet<Given>[] = [
+    TYPE_FACET,
+    {
+      name: 'gradable',
+      label: 'Puntuació',
+      values: ({ gradable }) => [gradable ? 'Puntuable' : 'No puntuable'],
+    },
+  ];
+  readonly activityOrders: Order<Given>[] = [
+    {
+      id: 'assigned',
+      name: 'Últimes assignades',
+      compare: (a, b) => (b.assigned ?? '').localeCompare(a.assigned ?? ''),
+    },
+    {
+      id: 'title',
+      name: 'Títol (A-Z)',
+      compare: (a, b) => a.title.localeCompare(b.title, 'ca'),
+    },
+    {
+      id: 'worst',
+      name: 'Menys encerts primer',
+      compare: (a, b) => (a.accuracy ?? 0) - (b.accuracy ?? 0),
+    },
+  ];
   private id = '';
+  private address?: Subscription;
 
   constructor(
     private classesService: ClassesService,
     private sharedService: SharedService,
     private confirmService: ConfirmService,
+    private notice: NoticeService,
     private route: ActivatedRoute,
     private router: Router
   ) {}
 
   ngOnInit(): void {
     this.id = this.route.snapshot.paramMap.get('id') ?? '';
+    this.address = this.route.queryParamMap.subscribe((params) => {
+      const wanted = params.get('tab') ?? '';
+      this.tab = wanted in TABS ? wanted : 'students';
+    });
     this.load();
+  }
+
+  ngOnDestroy(): void {
+    this.address?.unsubscribe();
+  }
+
+  get tabs(): Tab[] {
+    return Object.entries(TABS).map(([id, { name, icon }]) => ({
+      name,
+      icon,
+      path: `/classes/${this.id}/results`,
+      query: { tab: id },
+      active: id === this.tab,
+    }));
   }
 
   async copy(): Promise<void> {
@@ -44,10 +127,10 @@ export class TaughtClassComponent implements OnInit {
     const link = `${origin}/classes?code=${this.data?.code}`;
     try {
       await navigator.clipboard.writeText(link);
-      this.copied = 'Enllaç copiat.';
+      this.notice.say("S'ha copiat l'enllaç.");
     } catch {
       // Some browsers do not let it.
-      this.copied = link;
+      this.link = link;
     }
   }
 
@@ -58,6 +141,7 @@ export class TaughtClassComponent implements OnInit {
       next: () => {
         this.busy = false;
         this.choosing = false;
+        this.notice.say("S'han desat les activitats de la classe.");
         this.load();
       },
       error: (error) => {
@@ -74,26 +158,49 @@ export class TaughtClassComponent implements OnInit {
       'Treure',
       this.classesService.removeStudent(this.id, user)
     ).subscribe({
-      next: () => this.load(),
+      next: () => {
+        this.notice.say(`${alias} ja no és a la classe.`);
+        this.load();
+      },
       error: (error) => (this.error = this.sharedService.errorMessage(error)),
     });
   }
 
-  rename(event: Event): void {
-    event.preventDefault();
-    this.renamed = '';
-    this.settingsError = '';
-    const name = this.name.value.trim();
-    if (name.length < 2) {
-      this.settingsError = 'Posa-hi un nom de dues lletres com a mínim.';
-      return;
-    }
+  setGradable(activity: Given): void {
+    const gradable = !activity.gradable;
+    const all = this.data!.activities;
+    const counted = all.filter((other) =>
+      other === activity ? gradable : other.gradable
+    );
+    const ids = (list: Given[]) => list.map((other) => other.activity);
     this.busy = true;
-    this.classesService.rename(this.id, name).subscribe({
+    this.classesService
+      .setActivities(this.id, ids(all), ids(counted))
+      .subscribe({
+        next: () => {
+          this.busy = false;
+          activity.gradable = gradable;
+          this.notice.say(
+            `«${activity.title}» ${gradable ? 'ja' : 'ja no'} compta per a la nota.`
+          );
+        },
+        error: (error) => {
+          this.busy = false;
+          this.notice.fail(this.sharedService.errorMessage(error));
+          // The box goes back to what is saved.
+          this.load();
+        },
+      });
+  }
+
+  save(input: ClassInput): void {
+    this.settingsError = '';
+    this.busy = true;
+    this.classesService.update(this.id, input).subscribe({
       next: () => {
         this.busy = false;
-        this.renamed = 'Nom desat.';
-        this.data!.name = name;
+        this.data = { ...this.data!, ...input };
+        this.notice.say("S'ha desat la configuració.");
       },
       error: (error) => {
         this.busy = false;
@@ -109,7 +216,10 @@ export class TaughtClassComponent implements OnInit {
       'Esborrar',
       this.classesService.delete(this.id)
     ).subscribe({
-      next: () => this.router.navigate(['/classes/teaching']),
+      next: () => {
+        this.notice.say("S'ha esborrat la classe.");
+        this.router.navigate(['/classes/teaching']);
+      },
       error: (error) =>
         (this.settingsError = this.sharedService.errorMessage(error)),
     });
@@ -133,7 +243,6 @@ export class TaughtClassComponent implements OnInit {
       next: (data) => {
         this.data = data;
         this.chosen = data.activities.map(({ activity }) => activity);
-        this.name.setValue(data.name);
       },
       error: (error) => (this.error = this.sharedService.errorMessage(error)),
     });

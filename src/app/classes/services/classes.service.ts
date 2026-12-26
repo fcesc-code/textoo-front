@@ -9,6 +9,8 @@ import {
   ClassesList,
   StudentProgress,
   TaughtClass,
+  ClassInput,
+  ClassReport,
 } from '../models/class.dto';
 
 interface ClassName {
@@ -26,8 +28,8 @@ export class ClassesService {
     return this.request('GET', '');
   }
 
-  create(name: string): Observable<ClassName> {
-    return this.request('POST', '', { name });
+  create(input: ClassInput): Observable<ClassName> {
+    return this.request('POST', '', input);
   }
 
   join(code: string): Observable<ClassName> {
@@ -50,12 +52,29 @@ export class ClassesService {
     return this.request('GET', `/${id}/results/${user}`);
   }
 
-  rename(id: string, name: string): Observable<void> {
-    return this.request('PUT', `/${id}`, { name });
+  update(id: string, input: ClassInput): Observable<void> {
+    return this.request('PUT', `/${id}`, input);
   }
 
-  setActivities(id: string, activities: string[]): Observable<void> {
-    return this.request('PUT', `/${id}/activities`, { activities });
+  /** With those that count for the mark, or leaving them as they are. */
+  setActivities(
+    id: string,
+    activities: string[],
+    gradable?: string[]
+  ): Observable<void> {
+    return this.request('PUT', `/${id}/activities`, { activities, gradable });
+  }
+
+  setGameGradable(code: string, gradable: boolean): Observable<void> {
+    return this.http
+      .put<void>(`${API_URL}/${API_CONTROLLERS.games}/${code}/gradable`, {
+        gradable,
+      })
+      .pipe(catchError(this.sharedService.handleError));
+  }
+
+  report(id: string): Observable<ClassReport> {
+    return this.request('GET', `/${id}/report`);
   }
 
   removeStudent(id: string, user: string): Observable<void> {

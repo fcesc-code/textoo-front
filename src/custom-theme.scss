@@ -144,7 +144,10 @@ $my-custom-theme: mat.m2-define-light-theme(
       accent: $my-custom-accent,
       warn: $my-custom-warn,
     ),
-    typography: mat.m2-define-typography-config(),
+    typography: mat.m2-define-typography-config(
+      // The same letter as the rest of the page.
+      $font-family: 'ui-sans-serif, system-ui, sans-serif',
+    ),
     density: 0,
   )
 );

@@ -1,15 +1,22 @@
 <div class="mx-auto mb-10 w-full max-w-5xl px-4">
   <p class="pt-4"><a routerLink="/classes/teaching" class="text-emerald-800 underline">← Les meves classes</a></p>
-  <h1 class="py-2 text-center text-2xl font-bold text-emerald-900">
+  <h1 class="page-title">
     {{ data?.name || "Classe" }}
   </h1>
-  <app-page-intro for="teach">Tria les activitats de la classe i mira com va cada alumne.</app-page-intro>
+  @if (data && describe(data)) {
+    <p class="pb-2 text-center">{{ describe(data) }}</p>
+  }
+  @if (!error) {
+    <app-tabs class="mt-2 block" label="La classe" [tabs]="tabs"></app-tabs>
+  }
   @if (error) {
     <p class="py-4 text-center text-red-800" role="alert">{{ error }}</p>
   } @else if (!data) {
     <p class="py-6 text-center" role="status">Estan arribant les dades...</p>
   }
   @if (data) {
+  @switch (tab) {
+  @case ("students") {
     <section class="rounded-lg border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="invite">
       <h2 id="invite" class="mb-4 text-xl font-semibold text-emerald-900">Codi per entrar-hi</h2>
       <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -19,81 +26,36 @@
         <button type="button" class="button" (click)="copy()">
           Copiar l'enllaç
         </button>
-        <span role="status">{{ copied }}</span>
+        @if (link) {
+          <span role="status" class="break-all">{{ link }}</span>
+        }
       </div>
       <p class="mt-2 text-sm text-slate-600">
         Els alumnes l'escriuen a «Classes», amb el seu compte.
       </p>
     </section>
 
-    <section class="mt-4 rounded-lg border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="activities">
-      <h2 id="activities" class="mb-4 text-xl font-semibold text-emerald-900">Activitats</h2>
-      @if (data.activities.length) {
-        <div class="overflow-x-auto">
-          <table class="w-full text-left">
-            <thead>
-              <tr class="border-b border-slate-300">
-                <th scope="col" class="py-2 pr-4">Activitat</th>
-                <th scope="col" class="py-2 pr-4 text-right">Alumnes</th>
-                <th scope="col" class="py-2 pr-4 text-right">Vegades</th>
-                <th scope="col" class="w-1/4 min-w-[9rem] py-2">Encerts</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (activity of data.activities; track activity.activity) {
-                <tr class="border-b border-slate-100">
-                  <td class="py-2 pr-4">{{ activity.title }}</td>
-                  <td class="py-2 pr-4 text-right tabular-nums">
-                    {{ activity.people }} / {{ data.students.length }}
-                  </td>
-                  <td class="py-2 pr-4 text-right tabular-nums">
-                    {{ activity.played }}
-                  </td>
-                  <td class="py-2">
-                    <app-meter [value]="activity.accuracy"></app-meter>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      } @else {
-        <p>
-          Encara no n'hi ha cap. Tria les que han de fer els alumnes: només
-          veuràs els resultats d'aquestes.
-        </p>
-      }
-      @if (choosing) {
-        <app-class-activities
-          [chosen]="chosen"
-          [saving]="busy"
-          [error]="activitiesError"
-          (chosenChange)="setActivities($event)"
-          (closed)="choosing = false"
-        ></app-class-activities>
-      } @else {
-        <button
-          type="button"
-          class="mt-4 button"
-          (click)="choosing = true"
-        >
-          Triar activitats
-        </button>
-      }
-    </section>
-
-    <app-class-games [classId]="data._id" [teacher]="true"></app-class-games>
-
-    <section class="mt-4 rounded-lg border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="students">
-      <h2 id="students" class="mb-4 text-xl font-semibold text-emerald-900">
+    <section class="panel mt-4" aria-labelledby="students">
+      <h2 id="students" class="panel-title">
         Alumnes ({{ data.students.length }})
       </h2>
       @if (data.students.length) {
+        <app-list-tools
+          #list="listTools"
+          name="students"
+          [items]="data.students"
+          [texts]="studentTexts"
+          [nouns]="['alumne', 'alumnes']"
+          hint="Àlies"
+          [orders]="studentOrders"
+          [from]="6"
+        >
         <div class="overflow-x-auto">
           <table class="w-full text-left">
             <thead>
               <tr class="border-b border-slate-300">
                 <th scope="col" class="py-2 pr-4">Alumne</th>
+                <th scope="col" class="py-2 pr-4 text-right">A la classe des de</th>
                 <th scope="col" class="py-2 pr-4 text-right">Fetes</th>
                 <th scope="col" class="py-2 pr-4 text-right">Vegades</th>
                 <th scope="col" class="py-2 pr-4 text-right">Última</th>
@@ -104,12 +66,13 @@
               </tr>
             </thead>
             <tbody>
-              @for (student of data.students; track student.user) {
+              @for (student of list.visible; track student.user) {
                 <tr class="border-b border-slate-100">
                   <td class="py-2 pr-4">
-                    <a class="text-emerald-800 underline" [routerLink]="[student.user]">{{
-                      student.alias
-                    }}</a>
+                    <a class="text-emerald-800 underline" [routerLink]="[student.user]"><app-highlight [text]="student.alias" [words]="list.words"></app-highlight></a>
+                  </td>
+                  <td class="py-2 pr-4 text-right tabular-nums">
+                    {{ student.joined | date: "d/M/y" }}
                   </td>
                   <td class="py-2 pr-4 text-right tabular-nums">
                     {{ student.done }} / {{ data.activities.length }}
@@ -142,11 +105,107 @@
             </tbody>
           </table>
         </div>
+        </app-list-tools>
       } @else {
         <p>Encara no hi ha ningú. Passa'ls el codi o l'enllaç.</p>
       }
     </section>
-
+  }
+  @case ("activities") {
+    <section class="panel" aria-labelledby="activities">
+      <h2 id="activities" class="panel-title">Activitats</h2>
+      @if (data.activities.length) {
+        <p class="mb-3 text-slate-600">
+          Les puntuables compten per a la nota de l'informe.
+        </p>
+        <app-list-tools
+          #list="listTools"
+          name="given"
+          [items]="data.activities"
+          [texts]="activityTexts"
+          [nouns]="['activitat', 'activitats']"
+          hint="Títol"
+          [facets]="activityFacets"
+          [orders]="activityOrders"
+          [from]="6"
+        >
+          <div class="overflow-x-auto">
+            <table class="w-full text-left">
+              <thead>
+                <tr class="border-b border-slate-300">
+                  <th scope="col" class="py-2 pr-4">Activitat</th>
+                  <th scope="col" class="py-2 pr-4">Puntuable</th>
+                  <th scope="col" class="py-2 pr-4 text-right">Assignada</th>
+                  <th scope="col" class="py-2 pr-4 text-right">Última vegada</th>
+                  <th scope="col" class="py-2 pr-4 text-right">Alumnes</th>
+                  <th scope="col" class="py-2 pr-4 text-right">Vegades</th>
+                  <th scope="col" class="min-w-[9rem] py-2">Encerts</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (activity of list.visible; track activity.activity) {
+                  <tr class="border-b border-slate-100">
+                    <td class="py-2 pr-4">
+                      <app-highlight
+                        [text]="activity.title"
+                        [words]="list.words"
+                      ></app-highlight>
+                    </td>
+                    <td class="py-2 pr-4">
+                      <input
+                        type="checkbox"
+                        [checked]="activity.gradable"
+                        [disabled]="busy"
+                        [attr.aria-label]="'Puntuable: ' + activity.title"
+                        (change)="setGradable(activity)"
+                      />
+                    </td>
+                    <td class="py-2 pr-4 text-right tabular-nums">
+                      {{ activity.assigned ? (activity.assigned | date: "d/M/y") : "–" }}
+                    </td>
+                    <td class="py-2 pr-4 text-right tabular-nums">
+                      {{ activity.lastPlayed ? (activity.lastPlayed | date: "d/M/y") : "–" }}
+                    </td>
+                    <td class="py-2 pr-4 text-right tabular-nums">
+                      {{ activity.people }} / {{ data.students.length }}
+                    </td>
+                    <td class="py-2 pr-4 text-right tabular-nums">
+                      {{ activity.played }}
+                    </td>
+                    <td class="py-2">
+                      <app-meter [value]="activity.accuracy"></app-meter>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </app-list-tools>
+      } @else {
+        <p>
+          Encara no n'hi ha cap. Tria les que han de fer els alumnes: només
+          veuràs els resultats d'aquestes.
+        </p>
+      }
+      @if (choosing) {
+        <app-class-activities
+          [chosen]="chosen"
+          [saving]="busy"
+          [error]="activitiesError"
+          (chosenChange)="setActivities($event)"
+          (closed)="choosing = false"
+        ></app-class-activities>
+      } @else {
+        <button type="button" class="button-main mt-4" (click)="choosing = true">
+          Triar activitats
+        </button>
+      }
+    </section>
+  }
+  @case ("games") {
+    <app-class-games [classId]="data._id" [teacher]="true"></app-class-games>
+  }
+  @case ("results") {
     @if (data.totals.played) {
       <div class="mt-4 grid gap-4 md:grid-cols-2">
         <section class="rounded-lg border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="evolution">
@@ -171,30 +230,36 @@
           [withActivity]="true"
         ></app-question-table>
       </section>
+    } @else {
+      <p class="py-6 text-center">
+        Encara no hi ha resultats. Sortiran aquí quan els alumnes facin les
+        activitats de la classe.
+      </p>
     }
-
-    <section class="mt-4 rounded-lg border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="settings">
-      <h2 id="settings" class="mb-4 text-xl font-semibold text-emerald-900">Configuració</h2>
-      <form class="max-w-lg" (submit)="rename($event)">
-        <label for="className" class="mb-1 block font-semibold">Nom</label>
-        <div class="flex gap-2">
-          <input
-            id="className"
-            class="w-full rounded-md border border-slate-500 bg-white px-3 py-2"
-            [formControl]="name"
-            autocomplete="off"
-            maxlength="80"
-          />
-          <button type="submit" [disabled]="busy" class="button-main">Desar</button>
-        </div>
-      </form>
-      <p class="mt-2" role="status">{{ renamed }}</p>
-      @if (settingsError) {
-        <p class="mt-2 text-red-800" role="alert">{{ settingsError }}</p>
+  }
+  @case ("report") {
+    <app-class-report [classId]="data._id"></app-class-report>
+  }
+  @case ("settings") {
+    <section class="panel" aria-labelledby="settings">
+      <h2 id="settings" class="panel-title">Configuració</h2>
+      @if (data.created) {
+        <p class="mb-4 text-slate-600">
+          Classe creada el {{ data.created | date: "d/M/y" }}
+        </p>
       }
-      <button type="button" class="mt-4 rounded-md border border-red-700 px-4 py-2 font-semibold text-red-800 hover:bg-red-50" (click)="remove()">
+      <app-class-form
+        [value]="data"
+        [busy]="busy"
+        [error]="settingsError"
+        (saved)="save($event)"
+      ></app-class-form>
+      <hr class="my-6" />
+      <button type="button" class="button-danger" (click)="remove()">
         Esborrar la classe
       </button>
     </section>
+  }
+  }
   }
 </div>

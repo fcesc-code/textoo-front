@@ -22,6 +22,9 @@ export class ClassPickerComponent implements OnChanges, OnInit {
   /** Empty when the game is not for a class. */
   @Input() classId = '';
   @Output() classIdChange = new EventEmitter<string>();
+  /** If the game counts for the mark of the class. */
+  @Input() gradable = false;
+  @Output() gradableChange = new EventEmitter<boolean>();
   /** Null until they arrive. */
   classes: ClassesList['teaching'] | null = null;
   loadError = '';

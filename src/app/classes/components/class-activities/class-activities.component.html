@@ -1,25 +1,25 @@
-<form class="mt-6 border-t border-slate-200 pt-4" (submit)="submit($event)">
-  <label for="activitySearch" class="mb-1 block font-semibold"
-    >Busca activitats</label
-  >
-  <input
-    id="activitySearch"
-    type="search"
-    class="w-full max-w-md rounded-md border border-slate-500 bg-white px-3 py-2"
-    [formControl]="search"
-    placeholder="Títol o paraula clau"
-  />
+<div class="mt-6 border-t border-slate-200 pt-4">
   @if (loadError) {
     <p class="mt-3 text-red-800" role="alert">{{ loadError }}</p>
   }
-  <fieldset class="mt-4">
+  @if (activities.length) {
+  <app-list-tools
+    #list="listTools"
+    name="choose"
+    [items]="activities"
+    [texts]="texts"
+    [nouns]="['activitat', 'activitats']"
+    hint="Títol, tema o autor"
+    [facets]="facets"
+    [orders]="orders"
+  >
+  <fieldset>
     <legend class="mb-2">{{ selected.size }} triades</legend>
     <ul
-      class="max-h-80 overflow-y-auto rounded-md border border-slate-200 p-3"
-      tabindex="0"
+      class="rounded-md border border-slate-200 p-3"
       aria-label="Activitats que es poden triar"
     >
-      @for (activity of shown; track activity._id) {
+      @for (activity of list.visible; track activity._id) {
         <li>
           <label class="flex cursor-pointer items-baseline gap-3 py-1.5">
             <input
@@ -27,29 +27,33 @@
               [checked]="selected.has(activity._id)"
               (change)="toggle(activity._id)"
             />
-            <span>
-              {{ activity.title }}
-              <span class="text-slate-600">
-                · {{ activity.type | typeName
-                }}{{ activity.author === me ? " · teva" : "" }}
-              </span>
+            <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <app-highlight [text]="activity.title" [words]="list.words"></app-highlight>
+              <app-tag kind="language" [value]="activity.language"></app-tag>
+              <app-tag kind="type" [value]="activity.type"></app-tag>
+              @if (activity.level) {
+                <app-tag kind="level" [value]="activity.level"></app-tag>
+              }
+              @if (activity.author === me) {
+                <span class="text-slate-600">teva</span>
+              }
             </span>
           </label>
         </li>
-      } @empty {
-        <li>Cap activitat no coincideix amb la cerca.</li>
       }
     </ul>
   </fieldset>
+  </app-list-tools>
+  }
   @if (error) {
     <p class="mt-3 text-red-800" role="alert">{{ error }}</p>
   }
   <div class="mt-4 flex gap-3">
-    <button type="submit" [disabled]="saving || !activities.length" class="button-main">
+    <button type="button" [disabled]="saving || !activities.length" class="button-main" (click)="save()">
       Desar
     </button>
     <button type="button" class="button" (click)="closed.emit()">
       Cancel·lar
     </button>
   </div>
-</form>
+</div>

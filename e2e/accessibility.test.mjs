@@ -25,6 +25,13 @@ before(async () => {
     as: teacher,
     body: { name: '3r B' },
   });
+  await world.must('PUT', `/classes/${group._id}/activities`, {
+    as: teacher,
+    body: {
+      activities: Object.values(ids),
+      gradable: [ids.best_option],
+    },
+  });
   page = await world.open('/home', teacher);
 });
 after(() => world?.stop());
@@ -43,7 +50,16 @@ async function check(target, name) {
 
 it('for a visitor', async () => {
   const visitor = await world.open('/home');
-  for (const path of ['/home', '/login', '/user/register', '/404']) {
+  for (const path of [
+    '/about',
+    '/about/mission',
+    '/about/method',
+    '/about/privacy',
+    '/home',
+    '/login',
+    '/user/register',
+    '/404',
+  ]) {
     await goTo(visitor, path);
     await check(visitor, path);
   }
@@ -60,7 +76,7 @@ it('for who has an account', { timeout: 90_000 }, async () => {
     '/games/dashboard',
     `/classes/${group._id}/results`,
     '/progress',
-    '/progress/students',
+    '/classes/teaching/results',
     '/user/profile',
     ...types.map(([type, id]) => `/activity/${type}/edit/${id}`),
     ...types.map(([type, id]) => `/activity/${type}/play/${id}`),
@@ -71,6 +87,20 @@ it('for who has an account', { timeout: 90_000 }, async () => {
   }
 });
 
+it('each part of a class', async () => {
+  for (const tab of ['activities', 'games', 'results', 'report', 'settings']) {
+    await goTo(page, `/classes/${group._id}/results?tab=${tab}`);
+    await check(page, tab);
+  }
+});
+
+it('a list with filters, as a table', async () => {
+  await goTo(page, '/home');
+  await press(page, 'Filtrar per triar opció');
+  await press(page, 'Taula');
+  await check(page, 'the table');
+});
+
 it('once it is corrected', async () => {
   for (const type of ['best_option', 'transform_aspect']) {
     await goTo(page, `/activity/${type}/play/${ids[type]}`);
@@ -78,5 +108,36 @@ it('once it is corrected', async () => {
     await press(page, 'Validar');
     await page.waitForSelector('app-activity-results');
     await check(page, type);
+  }
+});
+
+it('in a phone, with nothing out of the screen', async () => {
+  await page.setViewport({ width: 390, height: 800 });
+  const room = `/classes/${group._id}/results?tab=`;
+  for (const path of [
+    '/about/privacy',
+    '/home',
+    '/activities/dashboard',
+    '/games/dashboard',
+    '/games/create',
+    '/classes/teaching',
+    `${room}activities`,
+    `${room}settings`,
+    '/progress',
+    '/user/profile',
+    `/activity/best_option/edit/${ids.best_option}`,
+  ]) {
+    await goTo(page, path);
+    await settled(page);
+    const { width, tab } = await page.evaluate(() => {
+      const active = document.querySelector('app-tabs [aria-current]');
+      const box = active?.getBoundingClientRect();
+      return {
+        width: document.documentElement.scrollWidth,
+        tab: !box || (box.left >= 0 && box.right <= innerWidth),
+      };
+    });
+    assert.ok(width <= 390, `${path} takes ${width}`);
+    assert.ok(tab, `${path} shows its tab`);
   }
 });

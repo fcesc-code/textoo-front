@@ -28,6 +28,23 @@
       podràs convidar tots els alumnes alhora.
     </p>
   }
+  @if (chosen) {
+    <label class="mt-3 flex cursor-pointer items-baseline gap-3">
+      <input
+        #counts
+        type="checkbox"
+        id="gameGradable"
+        [checked]="gradable"
+        (change)="gradableChange.emit(counts.checked)"
+      />
+      <span
+        ><span class="font-semibold">Puntuable</span>
+        <span class="block text-slate-600"
+          >Compta per a la nota de la classe.</span
+        ></span
+      >
+    </label>
+  }
   <p id="gameClassHelp" class="mt-2 text-slate-600">
     @if (chosen) {
       Els alumnes veuran la partida a la pàgina de la classe. També hi pot

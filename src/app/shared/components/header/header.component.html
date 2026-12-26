@@ -6,8 +6,8 @@
           <a
             class="px-3 hover:underline underline-offset-8"
             [routerLink]="item.path"
-            routerLinkActive="underline decoration-2 underline-offset-8"
-            ariaCurrentWhenActive="page"
+            [class]="item.path === section ? 'underline decoration-2 underline-offset-8' : ''"
+            [attr.aria-current]="item.path === section ? 'page' : null"
             [title]="item.name"
             >{{ item.short }}</a
           >

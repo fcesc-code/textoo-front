@@ -7,8 +7,7 @@ import {
   MOCK_STUDENTS_ACTIVITY,
   NO_TOTALS,
 } from '../../mocks/progress.mock';
-import { ClassesService } from 'src/app/classes/services/classes.service';
-import { ProgressModule } from '../../progress.module';
+import { ProgressChartsModule } from '../../progress-charts.module';
 import { ResultsService } from '../../services/results.service';
 import { StudentsActivityComponent } from '../students-activity/students-activity.component';
 import { StudentsResultsComponent } from './students-results.component';
@@ -32,16 +31,9 @@ describe('progress > components > the results of the students', () => {
     service.ofStudents.and.returnValue(of(MOCK_STUDENTS));
     service.ofActivity.and.returnValue(of(MOCK_STUDENTS_ACTIVITY));
     TestBed.configureTestingModule({
-      imports: [ProgressModule, RouterTestingModule],
+      imports: [ProgressChartsModule, RouterTestingModule],
       providers: [
         { provide: ResultsService, useValue: service },
-        {
-          provide: ClassesService,
-          useValue: {
-            list: () =>
-              of({ teaching: [{ _id: 'c1', name: '3r B', members: 1 }] }),
-          },
-        },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -59,10 +51,7 @@ describe('progress > components > the results of the students', () => {
   it('should show how they do and where they get stuck', () => {
     const { element, text } = page(StudentsResultsComponent);
     expect(service.ofStudents).toHaveBeenCalledOnceWith(90);
-    expect(text()).toContain('3r B (1 alumne)');
-    expect(
-      element.querySelector('a[href="/classes/c1/results"]')
-    ).not.toBeNull();
+    expect(element.querySelector('a[href="/classes/teaching"]')).not.toBeNull();
     expect(text()).toContain('Alumnes2');
     expect(text()).toContain('Temps mitjà1 min');
     const row = element.querySelector('app-question-table tbody tr')!;
@@ -70,13 +59,13 @@ describe('progress > components > the results of the students', () => {
     expect(row.textContent).toContain('«gos»');
     expect(row.textContent).toContain('25 %');
     expect(
-      element.querySelector('a[href^="/progress/students/a1"]')
+      element.querySelector('a[href^="/classes/teaching/results/a1"]')
     ).not.toBeNull();
   });
 
   it('should ask again when the period changes', () => {
     const { fixture, element } = page(StudentsResultsComponent);
-    const select = element.querySelector('select')!;
+    const select = element.querySelector<HTMLSelectElement>('app-period select')!;
     expect(select.value).toBe('90');
     select.value = '30';
     select.dispatchEvent(new Event('change'));

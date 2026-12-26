@@ -1,10 +1,18 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { filter, switchMap } from 'rxjs';
+import { TYPE_FACET } from 'src/app/progress/utils/order';
+import {
+  Facet,
+  Order,
+} from 'src/app/shared/components/lists/list-tools.component';
 import { ConfirmService } from 'src/app/shared/services/confirm.service';
 import { SharedService } from 'src/app/shared/services/shared.service';
 import { AttendedClass } from '../../models/class.dto';
 import { ClassesService } from '../../services/classes.service';
+import { describeClass } from '../../utils/courses';
+
+type Todo = AttendedClass['activities'][number];
 
 @Component({
   standalone: false,
@@ -16,6 +24,33 @@ export class AttendedClassComponent implements OnInit {
   data: AttendedClass | null = null;
   done = 0;
   error = '';
+  readonly describe = describeClass;
+  readonly texts = ({ title }: Todo) => [title];
+  readonly facets: Facet<Todo>[] = [
+    TYPE_FACET,
+    {
+      name: 'done',
+      label: 'Estat',
+      values: ({ played }) => [played ? 'Feta' : 'Pendent'],
+    },
+    {
+      name: 'gradable',
+      label: 'Puntuació',
+      values: ({ gradable }) => [gradable ? 'Puntuable' : 'No puntuable'],
+    },
+  ];
+  readonly orders: Order<Todo>[] = [
+    {
+      id: 'todo',
+      name: 'Primer les pendents',
+      compare: (a, b) => Number(!!a.played) - Number(!!b.played),
+    },
+    {
+      id: 'title',
+      name: 'Títol (A-Z)',
+      compare: (a, b) => a.title.localeCompare(b.title, 'ca'),
+    },
+  ];
   private id = '';
 
   constructor(

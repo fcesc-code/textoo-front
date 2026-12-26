@@ -4,8 +4,9 @@ import { AuthService } from 'src/app/auth/services/auth.service';
 import { SharedService } from 'src/app/shared/services/shared.service';
 import { ActivitiesGlobalService } from '../../services/activities-global.service';
 import { ActivitiesSharedService } from 'src/app/activities-shared/services/activities-shared.service';
+import { NoticeService } from 'src/app/shared/services/notice.service';
 import { ConfirmService } from 'src/app/shared/services/confirm.service';
-import { EDITABLE_TYPES, ListedActivity, Visibility } from 'src/app/activities-shared/models/Activity.dto';
+import { ListedActivity } from 'src/app/activities-shared/models/Activity.dto';
 
 @Component({
   standalone: false,
@@ -25,23 +26,12 @@ export class DashboardComponent implements OnDestroy, OnInit {
     private authService: AuthService,
     private sharedService: SharedService,
     private activitiesSharedService: ActivitiesSharedService,
-    private confirmService: ConfirmService
+    private confirmService: ConfirmService,
+    private notice: NoticeService
   ) {}
 
   ngOnInit(): void {
     this.loadActivities();
-  }
-
-  canEdit({ type }: { type: string }): boolean {
-    return EDITABLE_TYPES.includes(type);
-  }
-
-  isForClasses({ visibility }: ListedActivity): boolean {
-    return visibility === Visibility.CLASSES;
-  }
-
-  address({ type, _id }: ListedActivity, screen: 'play' | 'edit'): string {
-    return `/activity/${type}/${screen}/${_id}`;
   }
 
   loadActivities(): void {
@@ -79,11 +69,25 @@ export class DashboardComponent implements OnDestroy, OnInit {
           this.activities = this.activities!.filter(
             (activity) => activity._id !== _id
           );
+          this.notice.say(`S'ha esborrat «${title}».`);
         },
         error: (error) => {
           this.deleteError = `No s'ha esborrat «${title}». ${this.sharedService.errorMessage(error)}`;
         },
       });
+  }
+
+  /** Only the archived ones. */
+  publish(activity: ListedActivity): void {
+    this.activitiesGlobalService.publish(activity._id).subscribe({
+      next: () => {
+        activity.archived = false;
+        activity.lastUse = new Date().toISOString();
+        this.notice.say(`«${activity.title}» torna a estar publicada.`);
+      },
+      error: (error) =>
+        this.notice.fail(this.sharedService.errorMessage(error)),
+    });
   }
 
   ngOnDestroy(): void {
