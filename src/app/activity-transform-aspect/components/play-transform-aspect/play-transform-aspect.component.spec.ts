@@ -53,6 +53,14 @@ describe('PlayTransformAspectComponent', () => {
     expect(page.querySelectorAll('textarea').length).toBe(2);
   });
 
+  it('should also show the ones that do not say where the text is from', () => {
+    const { font, ...activity } = component.activity!;
+    component.activity = activity as typeof component.activity;
+    fixture.detectChanges();
+    expect(font).toBeDefined();
+    expect(page.querySelector('#showResults')).not.toBeNull();
+  });
+
   it('should correct what is written and show what was right', () => {
     write(0, first.validSolutions[0].toUpperCase());
     component.getResults();

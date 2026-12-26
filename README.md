@@ -35,7 +35,7 @@ Each part of `src/app` is a module:
 | --- | --- |
 | `activities-global` | The lists of activities, with their filters. |
 | `activities-shared` | What all the types of activity share: the editor, the results and the review of the answers. |
-| `activity-best-option`, `activity-select-text` | How each type is played and edited. |
+| `activity-best-option`, `activity-select-text`, `activity-transform-aspect` | How each type is played and edited. |
 | `group-sync` | The group games. |
 | `progress` | The progress of each person, and the results of the students for who creates the activities. |
 | `classes` | The classes, that the students join with a code. |
@@ -59,10 +59,21 @@ The browsers can only see the games, with the rules of `firestore.rules`: the AP
 | `npm run lint` | Looks for mistakes with ESLint. |
 | `npm run test:ci` | Runs the tests once. `npm test` runs them again with each change. |
 | `npm run build` | Makes in `dist/textoo` the files that are published. |
+| `npm run build:e2e`, `npm run test:e2e` | Builds the site for the browser tests, and runs them. |
+
+### The browser tests
+
+`e2e` has what people do, from the beginning to the end: making and playing the activities of each type, a class with its students, whole group games with three players, and the accessibility of the pages. They use Chrome, the API, a database in memory and the emulator of Firestore, all in your computer: nothing real is touched.
+
+1. Have [textoo-back](https://github.com/fcesc-code/textoo-back) next to this folder, with `npm ci` and `npm run build` done. If it is somewhere else, say it in `TEXTOO_BACK`.
+2. Stop what uses the ports 3000, 4200 and 8085.
+3. `npm run build:e2e`, each time that the site changes, and `npm run test:e2e`.
+
+If Chrome is not in `/usr/bin/google-chrome`, say where it is in `CHROME_BIN`.
 
 ## How it is published
 
-Each pull request passes the linter, the tests and the build. When it is merged into `main`, the web is published and checked. If a version is wrong, revert its pull request.
+Each pull request passes the linter, the tests, the build and the browser tests, with the API that is published. When it is merged into `main`, the web is published and checked. If a version is wrong, revert its pull request.
 
 ## When something fails
 
