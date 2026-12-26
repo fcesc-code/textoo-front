@@ -10,6 +10,7 @@ import { ButtonComponent } from './utils components/button/button.component';
 import { PageNotFoundComponent } from './components/PageNotFound/page-not-found.component';
 import { LogoutComponent } from './components/logout/logout.component';
 /*Pipes*/
+import { SanitizePipe } from './pipes/sanitize.pipe';
 import { TypeNamePipe } from './pipes/type-name.pipe';
 
 @NgModule({
@@ -19,6 +20,7 @@ import { TypeNamePipe } from './pipes/type-name.pipe';
     ButtonComponent,
     PageNotFoundComponent,
     LogoutComponent,
+    SanitizePipe,
     TypeNamePipe,
   ],
   imports: [CommonModule, RouterModule, MatIconModule],
@@ -27,6 +29,7 @@ import { TypeNamePipe } from './pipes/type-name.pipe';
     HeaderComponent,
     FooterComponent,
     PageNotFoundComponent,
+    SanitizePipe,
     TypeNamePipe,
   ],
 })

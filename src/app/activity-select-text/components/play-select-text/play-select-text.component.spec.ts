@@ -23,7 +23,7 @@ import { ActivitiesSharedModule } from '../../../activities-shared/activities-sh
 import { By } from '@angular/platform-browser';
 import { HighlightTextPipe } from '../../pipes/highlight-text.pipe';
 import { ImproveBreaklinesPipe } from '../../pipes/improve-breaklines.pipe';
-import { SanitizePipe } from '../../pipes/sanitize.pipe';
+import { SanitizePipe } from 'src/app/shared/pipes/sanitize.pipe';
 
 class ActivatedRouteStub implements Partial<ActivatedRoute> {
   private _paramMap!: ParamMap;
