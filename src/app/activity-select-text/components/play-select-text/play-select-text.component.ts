@@ -23,12 +23,11 @@ import {
   Subscription,
 } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
-import { CustomArrayMethods } from 'src/app/shared/utils/arrays';
 import {
   Answer,
-  AnswerOption,
   AnswerType,
 } from '../../../activities-shared/models/Answer.dto';
+import { checkSelections } from './play-select-text.check-utils';
 import { textSelection } from './play-select-text.get-selection-utils';
 import {
   addSelection,
@@ -165,61 +164,21 @@ export class PlaySelectTextComponent
   }
 
   setAnswers(): Answer {
-    let correct = 0;
-    let incorrect = 0;
-    let counter = this.activity.positions.length;
-    let answersMap = new Map(
-      this.activity.positions.map((position) => [
-        position.start,
-        { start: position.start, end: position.end, id: position.index },
-      ])
-    );
-    let userAnswers = CustomArrayMethods.arraySort(this.selectedText, 'start');
-    let formatedAnswers: AnswerOption[] = [];
-
-    for (let answer of userAnswers) {
-      let foundAnswer = answersMap.get(answer.start);
-      if (foundAnswer) {
-        if (
-          foundAnswer.start === answer.start &&
-          foundAnswer.end === answer.end
-        ) {
-          correct++;
-          formatedAnswers.push({
-            id: String(foundAnswer.id),
-            selected: answer.selected,
-            value: AnswerType.CORRECT,
-            position: {
-              start: Number(answer.start),
-              end: Number(answer.end),
-            },
-          });
-        } else {
-          incorrect++;
-          counter++;
-          formatedAnswers.push({
-            id: String(counter),
-            selected: answer.selected,
-            value: AnswerType.INCORRECT,
-            position: {
-              start: Number(answer.start),
-              end: Number(answer.end),
-            },
-          });
-        }
-      }
-    }
+    const answers = checkSelections(this.selectedText, this.activity.positions);
+    const count = (type: AnswerType) =>
+      answers.filter(({ value }) => value === type).length;
 
     const { userId } = this.authService.getUser();
 
     const ANSWER = new Answer({
       total: this.activity?.positions?.length,
-      correct: correct,
-      incorrect: incorrect,
+      correct: count(AnswerType.CORRECT),
+      incorrect: count(AnswerType.INCORRECT),
+      unanswered: count(AnswerType.UNANSWERED),
       pointsPerQuestion: this.activity?.scores.scorePerQuestion,
       activityId: this.activity?.id,
       userId: userId,
-      answers: formatedAnswers,
+      answers,
     });
 
     this.answerEvent.emit(ANSWER);

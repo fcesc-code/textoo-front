@@ -2,6 +2,7 @@ export class Answer {
   protected _total: number;
   protected _correct: number;
   protected _incorrect: number;
+  protected _unanswered: number;
   protected _time: number;
   protected _maxTime: number;
   protected _pointsPerQuestion: number;
@@ -14,6 +15,7 @@ export class Answer {
     total,
     correct,
     incorrect,
+    unanswered,
     pointsPerQuestion,
     activityId,
     userId,
@@ -24,6 +26,7 @@ export class Answer {
     this._total = total;
     this._correct = correct;
     this._incorrect = incorrect;
+    this._unanswered = unanswered ?? total - correct - incorrect;
     this._time = time ? time : 0;
     this._maxTime = maxTime ? maxTime : 0;
     this._pointsPerQuestion = pointsPerQuestion === 0 ? 1 : pointsPerQuestion;
@@ -34,18 +37,21 @@ export class Answer {
   }
 
   get scores(): AnswerScores {
+    const answered = this._correct + this._incorrect;
+    // More than the total when there are mistakes out of the questions.
+    const all = answered + this._unanswered;
     return {
       questions: {
         total: this._total,
         correct: this._correct,
         incorrect: this._incorrect,
-        answered: this._correct + this._incorrect,
-        unanswered: this._total - this._correct - this._incorrect,
+        answered,
+        unanswered: this._unanswered,
       },
       rates: {
-        answered: (this._correct + this._incorrect) / this._total,
-        correct: this._correct / this._total,
-        incorrect: this._incorrect / this._total,
+        answered: answered / all,
+        correct: this._correct / all,
+        incorrect: this._incorrect / all,
       },
       points: {
         total: this._pointsPerQuestion * this._correct,
@@ -65,6 +71,7 @@ export class Answer {
       total: this._total,
       correct: this._correct,
       incorrect: this._incorrect,
+      unanswered: this._unanswered,
       pointsPerQuestion: this._pointsPerQuestion,
       activityId: this._activityId,
       userId: this._userId,
@@ -164,6 +171,8 @@ export interface AnswerConstructor {
   total: number;
   correct: number;
   incorrect: number;
+  /** The rest of the total when it is not given. */
+  unanswered?: number;
   time?: number;
   maxTime?: number;
   pointsPerQuestion: number;
