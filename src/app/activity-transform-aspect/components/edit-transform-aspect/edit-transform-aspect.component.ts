@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ActivityEditor } from 'src/app/activities-shared/components/edit-activity/activity-editor';
+import { ActivityTransformAspectConstructor } from 'src/app/activities-shared/models/ActivityTransformAspect.dto';
 import { ActivityType } from 'src/app/activities-shared/models/Activity.dto';
 import { plain, Sentence, toText } from '../../sentences';
 
@@ -12,7 +13,7 @@ const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
   selector: 'app-edit-transform-aspect',
   templateUrl: './edit-transform-aspect.component.html',
 })
-export class EditTransformAspectComponent extends ActivityEditor {
+export class EditTransformAspectComponent extends ActivityEditor<ActivityTransformAspectConstructor> {
   protected readonly type = ActivityType.TRANSFORM_ASPECT;
   readonly max = MAX_SENTENCES;
   /** As they are written. The solutions have one in each line. */
@@ -23,9 +24,12 @@ export class EditTransformAspectComponent extends ActivityEditor {
     return this.rows.length;
   }
 
-  protected openText({ text, questions }: any): void {
+  protected openText({
+    text,
+    questions,
+  }: ActivityTransformAspectConstructor): void {
     this.rows = (questions || []).map(
-      ({ start, end, providedText, validSolutions }: any) =>
+      ({ start, end, providedText, validSolutions }) =>
         this.row(
           providedText || text.slice(start, end + 1),
           (validSolutions || []).join('\n')

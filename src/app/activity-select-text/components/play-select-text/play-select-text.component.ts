@@ -7,9 +7,13 @@ import {
   OnDestroy,
   OnInit,
 } from '@angular/core';
-import { ActivitiesSharedService } from '../../../activities-shared/services/activities-shared.service';
+import {
+  ActivitiesSharedService,
+  ReceivedActivity,
+} from '../../../activities-shared/services/activities-shared.service';
 import {
   ActivitySelectText,
+  ActivitySelectTextConstructor,
   TextSelection,
 } from '../../models/ActivitySelectText.dto';
 import {
@@ -47,7 +51,7 @@ import { PlayedActivity } from 'src/app/progress/services/results.service';
   styleUrls: ['./play-select-text.component.sass'],
 })
 export class PlaySelectTextComponent
-  extends ActivityPlayer
+  extends ActivityPlayer<ActivitySelectTextConstructor>
   implements OnInit, OnChanges, OnDestroy, AfterViewInit
 {
   activity$!: Subscription;
@@ -99,7 +103,7 @@ export class PlaySelectTextComponent
       this.activity$ = this.activitiesSharedService
         .getActivityById(activityId)
         .subscribe({
-          next: (activity: ActivitySelectText) => {
+          next: (activity) => {
             this.classInitializer(activity);
             this.showTitle(activity.title);
             this.startedAt = Date.now();
@@ -145,7 +149,7 @@ export class PlaySelectTextComponent
     if (this.UIevents$) this.UIevents$.unsubscribe();
   }
 
-  classInitializer(activity: ActivitySelectText): void {
+  classInitializer(activity: ReceivedActivity): void {
     this.activity = this.activitiesSharedService.initializeActivity(
       activity
     ) as ActivitySelectText;
@@ -179,7 +183,7 @@ export class PlaySelectTextComponent
     };
   }
 
-  protected correct({ text, positions }: ActivitySelectText): void {
+  protected correct({ text, positions }: ActivitySelectTextConstructor): void {
     const selections = this.played.selections!.map((place) => ({
       ...place,
       selected: text.slice(place.start, place.end + 1),

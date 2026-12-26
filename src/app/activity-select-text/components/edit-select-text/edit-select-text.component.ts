@@ -4,6 +4,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { ActivityEditor } from 'src/app/activities-shared/components/edit-activity/activity-editor';
+import { ActivitySelectTextConstructor } from '../../models/ActivitySelectText.dto';
 import { ActivityType } from 'src/app/activities-shared/models/Activity.dto';
 import { FragmentEditorComponent } from './fragment-editor.component';
 import { Fragment, FragmentedText } from './fragments';
@@ -14,7 +15,7 @@ import { Fragment, FragmentedText } from './fragments';
   selector: 'app-edit-select-text',
   templateUrl: './edit-select-text.component.html',
 })
-export class EditSelectTextComponent extends ActivityEditor {
+export class EditSelectTextComponent extends ActivityEditor<ActivitySelectTextConstructor> {
   @ViewChild(FragmentEditorComponent) textEditor?: FragmentEditorComponent;
 
   protected readonly type = ActivityType.SELECT_TEXT;
@@ -25,7 +26,7 @@ export class EditSelectTextComponent extends ActivityEditor {
     return this.marked.fragments.length;
   }
 
-  protected openText({ text, positions }: any): void {
+  protected openText({ text, positions }: ActivitySelectTextConstructor): void {
     this.marked = { text, fragments: positions || [] };
   }
 

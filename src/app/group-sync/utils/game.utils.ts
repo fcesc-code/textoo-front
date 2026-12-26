@@ -4,20 +4,29 @@ import { Player, PublicUser } from '../interfaces/player.dto';
 /** The API waits this long for the answers that are sent at the end. */
 export const EXTRA_TIME = 10_000;
 
+type SavedDate = string | number | Date | { toDate(): Date };
+/** A game as the API or Firestore send it. */
+type SavedGame = Partial<Omit<Game, 'status'>> & {
+  status: Omit<Game['status'], 'start'> & { start: SavedDate };
+};
+
 /** Reads a date saved as text, as a Date or as a Firestore Timestamp. */
-export function toDate(value: any): Date {
-  return typeof value?.toDate === 'function' ? value.toDate() : new Date(value);
+export function toDate(value: SavedDate): Date {
+  return typeof value === 'object' && 'toDate' in value
+    ? value.toDate()
+    : new Date(value);
 }
 
 /** Formats a date in local time, as a datetime-local input expects it. */
-export function toInputDate(value: any): string {
+export function toInputDate(value: SavedDate): string {
   const date = toDate(value);
   const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
   return local.toISOString().slice(0, 16);
 }
 
 /** The id of a game is the one of its document, whatever its data says. */
-export function toGame(id: string, data: any): Game {
+export function toGame(id: string, saved: object): Game {
+  const data = saved as SavedGame;
   return {
     ...data,
     id,

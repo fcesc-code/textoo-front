@@ -1,3 +1,5 @@
+import type Quill from 'quill';
+
 /** A correct answer of the text. */
 export interface Fragment {
   start: number;
@@ -12,8 +14,8 @@ export interface FragmentedText {
 }
 
 /** A piece of the editor: a text, and the mark of the fragment it is in. */
-interface Op {
-  insert?: unknown;
+export interface Op {
+  insert?: string | Record<string, unknown>;
   attributes?: Record<string, unknown>;
 }
 
@@ -119,11 +121,12 @@ export function markOfWritten(
 }
 
 /** The editor keeps the mark in the letters, so it moves with them. */
-export function addFragmentFormat({ default: Quill }: any): void {
+export function addFragmentFormat(module: { default: typeof Quill }): void {
+  const editor = module.default;
   const name = `formats/${FRAGMENT}`;
-  if (Quill.imports[name]) return;
-  const { Attributor, Scope } = Quill.import('parchment');
-  Quill.register(
+  if (editor.imports[name]) return;
+  const { Attributor, Scope } = editor.import('parchment');
+  editor.register(
     name,
     new Attributor(FRAGMENT, `data-${FRAGMENT}`, { scope: Scope.INLINE })
   );
