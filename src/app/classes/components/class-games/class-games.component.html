@@ -1,0 +1,54 @@
+<section
+  class="mt-4 rounded-lg border border-slate-200 bg-white p-4 sm:p-6"
+  aria-labelledby="games"
+>
+  <h2 id="games" class="mb-4 text-xl font-semibold text-emerald-900">
+    Partides de grup
+  </h2>
+  @if (error) {
+    <p class="text-red-800" role="alert">{{ error }}</p>
+  } @else if (!games) {
+    <p role="status">Estan arribant les partides...</p>
+  }
+  <ul class="flex flex-col gap-4">
+    @for (game of games; track game.code) {
+      <li
+        class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-slate-100 pb-4"
+      >
+        <span class="min-w-0">
+          <span class="block break-words font-semibold">{{ game.title }}</span>
+          <span class="text-slate-600">
+            {{ game.activityTitle }} ·
+            @if (isOver(game)) {
+              acabada, del {{ game.start | date: "d/M/y" }}
+            } @else if (hasStarted(game)) {
+              ja ha començat
+            } @else {
+              comença el {{ game.start | date: "d/M/y, H:mm" }}
+            }
+          </span>
+        </span>
+        <a
+          class="button shrink-0"
+          [routerLink]="['/games/join', game.code]"
+          [attr.aria-label]="
+            (isOver(game) ? 'Veure els resultats de ' : 'Entrar a ') +
+            game.title
+          "
+          >{{ isOver(game) ? "Resultats" : "Entrar" }}</a
+        >
+      </li>
+    }
+  </ul>
+  @if (games && !games.length) {
+    <p>Encara no n'hi ha cap.</p>
+  }
+  @if (teacher) {
+    <a
+      class="button mt-4 inline-block"
+      routerLink="/games/create"
+      [queryParams]="{ class: classId }"
+      >Crear una partida</a
+    >
+  }
+</section>

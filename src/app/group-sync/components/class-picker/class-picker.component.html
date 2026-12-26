@@ -1,0 +1,40 @@
+<div class="mx-auto mb-6 w-full max-w-sm px-4">
+  <h2 class="pb-2 pt-6 text-center text-2xl font-light text-emerald-800">
+    Jugadors
+  </h2>
+  @if (loadError) {
+    <p class="py-4 text-center" role="alert">{{ loadError }}</p>
+  }
+  @if (classes?.length) {
+    <label for="gameClass" class="mb-1 block font-semibold">Classe</label>
+    <select
+      id="gameClass"
+      class="w-full rounded-md border border-slate-500 bg-white px-3 py-2"
+      aria-describedby="gameClassHelp"
+      (change)="choose($event)"
+    >
+      <option value="" [selected]="!chosen">Cap, només amb el codi</option>
+      @for (item of classes; track item._id) {
+        <option [value]="item._id" [selected]="item._id === chosen?._id">
+          {{ item.name }} ({{ item.members }}
+          {{ item.members === 1 ? "alumne" : "alumnes" }})
+        </option>
+      }
+    </select>
+  } @else if (classes) {
+    <p>
+      Encara no portes cap classe. Si en
+      <a class="text-emerald-800 underline" routerLink="/classes">crees una</a>,
+      podràs convidar tots els alumnes alhora.
+    </p>
+  }
+  <p id="gameClassHelp" class="mt-2 text-slate-600">
+    @if (chosen) {
+      Els alumnes veuran la partida a la pàgina de la classe. També hi pot
+      entrar qualsevol persona que tingui el codi.
+    } @else {
+      Quan hagis creat la partida, comparteix-ne el codi amb qui vulguis que
+      jugui.
+    }
+  </p>
+</div>

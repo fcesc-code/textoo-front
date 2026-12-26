@@ -34,6 +34,8 @@ describe('classes > services > ClassesService', () => {
       expect(request.url.split('/classes')[1]).toBe(path);
       expect(request.body ?? null).toEqual(body);
     }
+    service.games('1').subscribe();
+    http.expectOne((r) => r.url.endsWith('/games/class/1'));
     http.verify();
   });
 });

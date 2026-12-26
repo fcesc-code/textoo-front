@@ -5,6 +5,7 @@ import { SharedService } from 'src/app/shared/services/shared.service';
 import { API_CONTROLLERS, API_URL } from 'src/routes/API_ROUTES';
 import {
   AttendedClass,
+  ClassGame,
   ClassesList,
   StudentProgress,
   TaughtClass,
@@ -63,6 +64,12 @@ export class ClassesService {
 
   delete(id: string): Observable<void> {
     return this.request('DELETE', `/${id}`);
+  }
+
+  games(id: string): Observable<ClassGame[]> {
+    return this.http
+      .get<ClassGame[]>(`${API_URL}/${API_CONTROLLERS.games}/class/${id}`)
+      .pipe(catchError(this.sharedService.handleError));
   }
 
   private request<T>(
