@@ -82,7 +82,9 @@ export class SharedService {
     );
   }
 
-  errorLog(_error: unknown): void {}
+  errorLog(error: unknown): void {
+    console.error(error);
+  }
 
   async wait(ms: number) {
     return new Promise((resolve) => {
