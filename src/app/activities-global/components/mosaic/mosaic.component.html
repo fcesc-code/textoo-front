@@ -1,85 +1,50 @@
-<div class="w-full flex flex-col justify-start items-center mb-6">
-  <h1 class="font-bold text-2xl py-4 text-center text-emerald-900">
+<div class="mx-auto mb-6 w-full max-w-6xl px-4">
+  <h1 class="py-4 text-center text-2xl font-bold text-emerald-900">
     Totes les activitats
   </h1>
   @if (loadError) {
-    <p class="py-6 px-4 text-center" role="alert">{{ loadError }}</p>
-  }
-  @if (!filteredActivities) {
-    <div>
-      <h2 class="font-light text-2xl py-6 text-emerald-800">
+    <p class="px-4 py-6 text-center" role="alert">{{ loadError }}</p>
+  } @else if (!activities) {
+    <div class="flex flex-col items-center">
+      <p class="py-6 text-2xl font-light text-emerald-800" role="status">
         Estan arribant les dades...
-      </h2>
+      </p>
       <img
-        class="max-h-[45vw] sm:max-w-[36vw] mx-6"
+        class="mx-6 max-h-[45vw] sm:max-w-[36vw]"
         src="../../../../assets/illustrations/undraw_bus_stop_re_h8ej.svg"
         alt=""
-        />
+      />
     </div>
-  }
-  @if (filteredActivities) {
-    <section
-      class="w-full px-4 sm:px-6 md:px-10 lg:px-14"
-      >
-      <nav>
-        <ul class="w-full">
-          @if (filtersApplied()) {
-            <li
-              class="mx-auto px-2 py-1 my-2 rounded-md drop-shadow-lg bg-gray-50 hover:bg-teal-700 hover:text-white hover:font-semibold hover:tracking-wide hover:shadow-md hover:shadow-teal-100"
-              (click)="removeFilters()"
-              >
-              Borrar filtres
-            </li>
-          }
-        </ul>
-      </nav>
-      <ul
-        class="w-full grid grid-cols-1 md:grid-cols-2 gap-3 justify-items-stretch items-stretch"
-        >
-        @for (activity of this.filteredActivities; track activity) {
-          <li
-            class="max-w-[95%] sm:max-w-[40rem] my-4 mx-4 border-2 border-slate-100 rounded-lg px-6 py-4 bg-white shadow-lg shadow-gray-200 hover:shadow-emerald-300/20 hover:border-emerald-100"
+  } @else {
+    <app-activity-filters
+      #filters="activityFilters"
+      [activities]="activities"
+      [remember]="true"
+    ></app-activity-filters>
+    <ul class="grid w-full grid-cols-1 gap-x-6 md:grid-cols-2">
+      @for (activity of filters.shown; track activity._id) {
+        <li class="my-4 rounded-lg border-2 border-slate-100 bg-white px-6 py-4 shadow-lg shadow-gray-200 hover:border-emerald-100 hover:shadow-emerald-300/20">
+          <h2 class="my-3 text-2xl font-semibold text-black">
+            <a
+              class="hover:underline"
+              [routerLink]="
+                '/activity/' + activity.type + '/play/' + activity._id
+              "
+              >{{ activity.title }}</a
             >
-            <div
-          [routerLink]="[
-            '/activity/' + activity.type + '/play/' + activity._id
-          ]"
-              >
-              <h3 class="leading-18 font-semibold text-2xl text-black my-3">
-                {{ activity.title }}
-              </h3>
-              <p class="leading-12">{{ activity.task }}</p>
-              @if (activity.font.author) {
-                <p class="leading-12">
-                  Basat en: {{ activity.font.author }}
-                </p>
-              }
-            </div>
-            <ul class="flex flex-row flex-wrap justify-center items-center my-3">
-              <li
-                class="px-6 py-2 mx-3 my-2 rounded-md shadow-md shadow-gray-100 bg-green-200 hover:bg-green-300 hover:shadow-green-200/80 hover:font-semibold"
-                (click)="filterByLanguage(activity.language)"
-                >
-                {{ activity.language | getLanguage | lowercase }}
-              </li>
-              <li
-                class="px-6 py-2 mx-3 my-2 rounded-md shadow-md shadow-gray-100 bg-lime-100 hover:bg-lime-200 hover:shadow-lime-200/80 hover:font-semibold"
-                (click)="filterByType(activity.type)"
-                >
-                {{ activity.type }}
-              </li>
-              @for (keyword of activity.keywords; track keyword) {
-                <li
-                  class="px-6 py-2 mx-3 my-2 rounded-md shadow-md shadow-gray-100 bg-emerald-100 hover:bg-emerald-200 hover:shadow-emerald-200/80 hover:font-semibold"
-                  (click)="filterByKeyword(keyword)"
-                  >
-                  {{ keyword }}
-                </li>
-              }
-            </ul>
-          </li>
-        }
-      </ul>
-    </section>
+          </h2>
+          <p>{{ activity.task }}</p>
+          @if (activity.font?.author) {
+            <p>Basat en: {{ activity.font.author }}</p>
+          }
+          <app-activity-tags
+            [activity]="activity"
+            [filters]="filters"
+          ></app-activity-tags>
+        </li>
+      } @empty {
+        <li class="py-6">Cap activitat no coincideix amb el que busques.</li>
+      }
+    </ul>
   }
 </div>

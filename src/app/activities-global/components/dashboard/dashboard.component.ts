@@ -15,11 +15,10 @@ import { EDITABLE_TYPES } from 'src/app/activities-shared/models/Activity.dto';
   styleUrls: ['./dashboard.component.sass'],
 })
 export class DashboardComponent implements OnDestroy, OnInit {
-  activities$: any;
-  filteredActivities: any[];
+  /** Null until they arrive. */
+  activities: any[] | null = null;
   loadError = '';
   deleteError = '';
-  authors: any[];
   subscription$: any;
   constructor(
     private activitiesGlobalService: ActivitiesGlobalService,
@@ -27,10 +26,7 @@ export class DashboardComponent implements OnDestroy, OnInit {
     private sharedService: SharedService,
     private activitiesSharedService: ActivitiesSharedService,
     private confirmService: ConfirmService
-  ) {
-    this.filteredActivities = [];
-    this.authors = [];
-  }
+  ) {}
 
   ngOnInit(): void {
     this.loadActivities();
@@ -40,6 +36,10 @@ export class DashboardComponent implements OnDestroy, OnInit {
     return EDITABLE_TYPES.includes(type);
   }
 
+  address({ type, _id }: any, screen: 'play' | 'edit'): string {
+    return `/activity/${type}/${screen}/${_id}`;
+  }
+
   loadActivities(): void {
     const { userId } = this.authService.getUser();
     if (userId) {
@@ -47,8 +47,7 @@ export class DashboardComponent implements OnDestroy, OnInit {
         .getAllActivitiesByUserId(userId)
         .subscribe({
           next: (data): void => {
-            this.activities$ = data;
-            this.filteredActivities = data;
+            this.activities = data;
           },
           error: (error): void => {
             this.sharedService.errorLog(error);
@@ -73,9 +72,9 @@ export class DashboardComponent implements OnDestroy, OnInit {
       )
       .subscribe({
         next: () => {
-          const others = (activity: any) => activity._id !== _id;
-          this.activities$ = this.activities$.filter(others);
-          this.filteredActivities = this.filteredActivities.filter(others);
+          this.activities = this.activities!.filter(
+            (activity) => activity._id !== _id
+          );
         },
         error: (error) => {
           this.deleteError = `No s'ha esborrat «${title}». ${this.sharedService.errorMessage(error)}`;
@@ -85,39 +84,5 @@ export class DashboardComponent implements OnDestroy, OnInit {
 
   ngOnDestroy(): void {
     if (this.subscription$) this.subscription$.unsubscribe();
-  }
-
-  filterByKeyword(targetKeyword: string): void {
-    this.filteredActivities = [...this.activities$].filter((activity: any) => {
-      return activity.keywords.find(
-        (keyword: string) =>
-          targetKeyword.toLowerCase().trim() === keyword.toLowerCase().trim()
-      );
-    });
-  }
-
-  filterByType(targetType: string): void {
-    this.filteredActivities = [...this.activities$].filter(
-      (activity: any) =>
-        activity.type.toLowerCase().trim() === targetType.toLowerCase().trim()
-    );
-  }
-
-  filterByLanguage(targetLanguage: string): void {
-    this.filteredActivities = [...this.activities$].filter(
-      (activity: any) =>
-        activity.language.toLowerCase().trim() ===
-        targetLanguage.toLowerCase().trim()
-    );
-  }
-
-  removeFilters(): void {
-    this.filteredActivities = [...this.activities$];
-  }
-
-  filtersApplied(): boolean {
-    return this.activities$ && this.filteredActivities
-      ? this.filteredActivities.length !== this.activities$.length
-      : false;
   }
 }
