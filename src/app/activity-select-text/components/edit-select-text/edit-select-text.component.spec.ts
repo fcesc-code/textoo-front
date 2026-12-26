@@ -45,7 +45,7 @@ describe('activity-select-text > EditSelectTextComponent', () => {
     });
     fixture.detectChanges();
     if (activity) {
-      http.expectOne((request) => request.url.endsWith(id)).flush(activity);
+      http.expectOne((request) => request.url.endsWith(`${id}/solutions`)).flush(activity);
       if (component.openingError) return;
       fixture.detectChanges();
     }

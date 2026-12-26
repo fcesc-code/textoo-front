@@ -1,15 +1,18 @@
 import { Component } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { ConfirmService } from 'src/app/shared/services/confirm.service';
+import { ActivitiesSharedService } from '../../services/activities-shared.service';
 import { ActivityPlayer } from './activity-player';
 
 @Component({ standalone: true, template: '' })
 class PlayerComponent extends ActivityPlayer {
   answered = false;
-  getResults(): void {
-    this.completed = true;
+  protected readAnswers() {
+    return this.whatWasPlayed('1');
   }
+  protected correct(): void {}
   protected hasAnswers(): boolean {
     return this.answered;
   }
@@ -25,6 +28,11 @@ describe('activities-shared > components > ActivityPlayer', () => {
   };
 
   beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient()] });
+    spyOn(
+      TestBed.inject(ActivitiesSharedService),
+      'getSolutions'
+    ).and.returnValue(of({}));
     player = TestBed.createComponent(PlayerComponent).componentInstance;
     ask = spyOn(TestBed.inject(ConfirmService), 'ask').and.returnValue(
       of(false)

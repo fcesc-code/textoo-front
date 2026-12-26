@@ -177,10 +177,10 @@ export class GameComponent implements OnInit, OnDestroy {
     this.unsent = null;
     this.answerStatus = 'Enviant la resposta...';
     try {
-      const { repeated } = await this.db.answer(this.gameId, played);
+      const { repeated, points, maxPoints } = await this.db.answer(this.gameId, played);
       this.answerStatus = repeated
         ? 'Ja havies respost: compta la primera resposta.'
-        : 'Resposta enviada.';
+        : `Resposta enviada: ${points} de ${maxPoints} punts.`;
     } catch (error: any) {
       this.answerStatus = '';
       this.unsent = played;
