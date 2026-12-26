@@ -1,5 +1,5 @@
 /** What a person does in a page. */
-import { until, WEB, wait } from './world.mjs';
+import { until, WEB } from './world.mjs';
 
 export const textOf = (page, selector = 'body') =>
   page.$eval(selector, (e) => e.innerText.replace(/\s+/g, ' ').trim());
@@ -88,7 +88,6 @@ export async function selectWords(page, selector, words) {
   await page.mouse.down();
   await page.mouse.move(...to, { steps: 4 });
   await page.mouse.up();
-  await wait(100);
 }
 
 /** Answers each kind of activity as a person does. */
@@ -105,8 +104,10 @@ export const answerWith = {
     }
   },
   select_text: async (page, answers) => {
-    for (const answer of answers) {
+    // One after the other, without waiting for them to be marked.
+    for (const answer of answers)
       await selectWords(page, '#activityMainText', answer);
+    for (const answer of answers) {
       await until(`"${answer}" is marked`, () =>
         page.$$eval(
           '#activityMainText #activityHighlightedText',
