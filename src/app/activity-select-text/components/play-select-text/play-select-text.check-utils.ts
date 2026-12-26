@@ -5,6 +5,19 @@ import {
 import { Position, TextSelection } from '../../models/ActivitySelectText.dto';
 
 /**
+ * As in the API: otherwise, selecting everything would be the best. Those that
+ * are nearly right already lose their own point.
+ */
+export const penaltyOf = (answers: AnswerOption[], fragments: Position[]) =>
+  answers.filter(
+    ({ value, position }) =>
+      value === AnswerType.INCORRECT &&
+      !fragments.some(
+        (f) => position!.start <= f.end && position!.end >= f.start
+      )
+  ).length;
+
+/**
  * A selection is right only when it is exactly a fragment. A fragment is
  * unanswered when no selection touches it, so a selection that is too long or
  * too short is one mistake, not two.

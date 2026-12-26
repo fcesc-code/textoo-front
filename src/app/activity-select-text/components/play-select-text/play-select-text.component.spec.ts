@@ -148,6 +148,31 @@ describe('PlaySelectTextComponent', () => {
     expect(component.reviewItems.every(({ right }) => !!right)).toBeTrue();
   });
 
+  it('should take points away for the mistakes', () => {
+    const [first] = MOCK_ACTIVITY_SELECT_TEXT.positions;
+    const play = (...places: [number, number][]) => {
+      component.selectedText = places.map(([start, end]) => ({
+        start,
+        end,
+        selected: '',
+      }));
+      component.completed = false;
+      component.getResults();
+      return component.answers.scores.points;
+    };
+    const right: [number, number] = [first.start, first.end];
+    const { total, lost } = play(right);
+    expect(total).toBeGreaterThan(0);
+    expect(lost).toBe(0);
+    // As many mistakes as right answers, and more.
+    expect(play(right, [9000, 9001])).toEqual(
+      jasmine.objectContaining({ total: 0, lost: total })
+    );
+    expect(play(right, [9000, 9001], [9005, 9006]).total).toBe(0);
+    // Nearly right: it only loses its own point.
+    expect(play([first.start, first.end + 1]).lost).toBe(0);
+  });
+
   it('should not ask for the solutions in a game', () => {
     const sent = jasmine.createSpy();
     component.answerEvent.subscribe(sent);
