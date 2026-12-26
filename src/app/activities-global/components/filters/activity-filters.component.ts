@@ -9,6 +9,7 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { plain } from 'src/app/shared/utils/plain';
+import { ListedActivity } from 'src/app/activities-shared/models/Activity.dto';
 
 export interface Filterable {
   title: string;
@@ -37,7 +38,7 @@ const different = (values: string[]) =>
   exportAs: 'activityFilters',
 })
 export class ActivityFiltersComponent implements OnInit, OnDestroy {
-  @Input() activities: any[] = [];
+  @Input() activities: ListedActivity[] = [];
   /** Keeps the filters in the address, to find them when coming back. */
   @Input() remember = false;
   readonly form = new FormGroup({
@@ -70,10 +71,10 @@ export class ActivityFiltersComponent implements OnInit, OnDestroy {
     this.changes?.unsubscribe();
   }
 
-  get shown(): any[] {
+  get shown(): ListedActivity[] {
     const { search, type, language, keyword } = this.form.getRawValue();
     const words = plain(search).split(/\s+/).filter(Boolean);
-    return this.activities.filter((activity: Filterable) => {
+    return this.activities.filter((activity) => {
       const { title, task = '', keywords = [], font } = activity;
       const all = plain(
         [title, task, font?.author ?? '', ...keywords].join(' ')
@@ -101,7 +102,7 @@ export class ActivityFiltersComponent implements OnInit, OnDestroy {
 
   get keywords(): string[] {
     return different(
-      this.activities.flatMap((activity: Filterable) => activity.keywords ?? [])
+      this.activities.flatMap((activity) => activity.keywords ?? [])
     );
   }
 

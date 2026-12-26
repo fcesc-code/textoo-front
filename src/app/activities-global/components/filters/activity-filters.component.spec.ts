@@ -1,3 +1,4 @@
+import { ListedActivity } from 'src/app/activities-shared/models/Activity.dto';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -12,7 +13,14 @@ describe('activities-global > components > ActivityFiltersComponent', () => {
     type: string,
     language: string,
     keywords: string[]
-  ) => ({ title, type, language, keywords, font: { author: 'Mercè' } });
+  ) =>
+    ({
+      title,
+      type,
+      language,
+      keywords,
+      font: { author: 'Mercè' },
+    } as ListedActivity);
   const ACTIVITIES = [
     activity('Els pronoms fèbles', 'best_option', 'ca', ['Gramàtica']),
     activity('Els animals', 'select_text', 'ca', ['natura', 'gramàtica ']),

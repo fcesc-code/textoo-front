@@ -1,11 +1,14 @@
 import { Injectable } from '@angular/core';
 import { catchError, map, Observable } from 'rxjs';
-import { PLAYABLE_TYPES } from 'src/app/activities-shared/models/Activity.dto';
+import {
+  ListedActivity,
+  PLAYABLE_TYPES,
+} from 'src/app/activities-shared/models/Activity.dto';
 import { API_CONTROLLERS, API_URL } from 'src/routes/API_ROUTES';
 import { HttpClient } from '@angular/common/http';
 import { SharedService } from 'src/app/shared/services/shared.service';
 
-const onlyPlayable = (activities: any[]): any[] =>
+const onlyPlayable = (activities: ListedActivity[]): ListedActivity[] =>
   activities.filter(({ type }) => PLAYABLE_TYPES.includes(type));
 
 @Injectable({
@@ -16,15 +19,15 @@ export class ActivitiesGlobalService {
   constructor(private http: HttpClient, private sharedService: SharedService) {
     this.API = `${API_URL}/${API_CONTROLLERS.activities}`;
   }
-  getAllActivities(): Observable<any> {
+  getAllActivities(): Observable<ListedActivity[]> {
     return this.http
-      .get<any>(`${this.API}/all`)
+      .get<ListedActivity[]>(`${this.API}/all`)
       .pipe(map(onlyPlayable), catchError(this.sharedService.handleError));
   }
 
-  getAllActivitiesByUserId(id: string): Observable<any> {
+  getAllActivitiesByUserId(id: string): Observable<ListedActivity[]> {
     return this.http
-      .get<any>(`${this.API}/byUser/${id}`)
+      .get<ListedActivity[]>(`${this.API}/byUser/${id}`)
       .pipe(map(onlyPlayable), catchError(this.sharedService.handleError));
   }
 }

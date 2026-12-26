@@ -27,7 +27,7 @@ export class EditCommonComponent implements OnInit {
     },
   };
 
-  supportedLanguages: any[] = LANGUAGES;
+  supportedLanguages = LANGUAGES;
 
   commonForm: FormGroup;
   title: FormControl;

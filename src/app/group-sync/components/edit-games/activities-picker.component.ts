@@ -10,6 +10,7 @@ import {
 import { Subscription } from 'rxjs';
 import { ActivitiesGlobalService } from 'src/app/activities-global/services/activities-global.service';
 import { SharedService } from 'src/app/shared/services/shared.service';
+import { ListedActivity } from 'src/app/activities-shared/models/Activity.dto';
 
 interface PickedActivity {
   id: string;
@@ -27,7 +28,7 @@ export class ActivitiesPickerComponent implements OnInit, OnDestroy {
   /** The id of the activity of the game, if there is one. */
   @Input() selectedActivity = '';
   @Output() pickedActivity = new EventEmitter<PickedActivity>();
-  activities: any[] = [];
+  activities: ListedActivity[] = [];
   loadError = '';
   private subscription?: Subscription;
 
@@ -50,7 +51,7 @@ export class ActivitiesPickerComponent implements OnInit, OnDestroy {
     this.subscription?.unsubscribe();
   }
 
-  get selected(): any {
+  get selected(): ListedActivity | undefined {
     return this.activities.find(({ _id }) => _id === this.selectedActivity);
   }
 

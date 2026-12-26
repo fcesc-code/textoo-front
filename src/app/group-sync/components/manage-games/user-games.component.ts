@@ -13,7 +13,7 @@ import { GroupGameService } from '../../services/group-game.service';
   styleUrls: ['./user-games.component.sass'],
 })
 export class UserGamesComponent {
-  filteredUserGames: any[];
+  filteredUserGames: Game[];
   userGames: Game[];
 
   constructor(
@@ -37,7 +37,7 @@ export class UserGamesComponent {
       this.filteredUserGames = [...this.userGames];
       this.filterByNotClosed();
       this.loadError = '';
-    } catch (error: any) {
+    } catch (error) {
       this.sharedService.errorLog(error);
       this.loadError =
         "No s'han pogut carregar les partides. Torna-ho a provar d'aquí a una estona.";
@@ -103,7 +103,7 @@ export class UserGamesComponent {
     try {
       await this.db.deleteGame(gameId);
       await this.loadGames();
-    } catch (error: any) {
+    } catch (error) {
       this.sharedService.errorLog(error);
       this.loadError = "No s'ha pogut esborrar la partida. Torna-ho a provar.";
     }

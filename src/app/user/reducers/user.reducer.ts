@@ -1,4 +1,5 @@
-import { createReducer, on } from '@ngrx/store';
+import { Action, createReducer, on } from '@ngrx/store';
+import { Failure } from 'src/app/shared/services/shared.service';
 import { USER_ACTIONS } from '../actions/user.actions';
 import { NewUserDto, UserDto } from '../models/user.dto';
 
@@ -6,7 +7,7 @@ export interface UserState {
   user: Partial<UserDto>;
   loading: boolean;
   loaded: boolean;
-  error: any;
+  error: Failure | null;
 }
 
 const userInitialState: UserState = {
@@ -95,6 +96,6 @@ const _userReducer = createReducer(
   })
 );
 
-export function userReducer(state: any, action: any) {
+export function userReducer(state: UserState | undefined, action: Action) {
   return _userReducer(state, action);
 }

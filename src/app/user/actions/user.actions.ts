@@ -1,4 +1,5 @@
 import { createAction, props } from '@ngrx/store';
+import { Failure } from 'src/app/shared/services/shared.service';
 import { NewUserDto, UserDto } from '../models/user.dto';
 import { UserChanges } from '../interfaces/user.interfaces';
 
@@ -31,7 +32,7 @@ export const USER_ACTIONS = {
   ),
   createError: createAction(
     USER_ACTIONS_TITLES.createError,
-    props<{ payload: any }>()
+    props<{ payload: Failure }>()
   ),
   update: createAction(
     USER_ACTIONS_TITLES.update,
@@ -43,7 +44,7 @@ export const USER_ACTIONS = {
   ),
   updateError: createAction(
     USER_ACTIONS_TITLES.updateError,
-    props<{ payload: any }>()
+    props<{ payload: Failure }>()
   ),
   getById: createAction(
     USER_ACTIONS_TITLES.getById,
@@ -55,6 +56,6 @@ export const USER_ACTIONS = {
   ),
   getByIdError: createAction(
     USER_ACTIONS_TITLES.getByIdError,
-    props<{ payload: any }>()
+    props<{ payload: Failure }>()
   ),
 };
