@@ -7,7 +7,7 @@ import {
   StudentsResults,
 } from 'src/app/progress/models/progress.dto';
 import { SharedService } from 'src/app/shared/services/shared.service';
-import { API_CONTROLLERS, API_ROUTES } from 'src/routes/API_ROUTES';
+import { API_CONTROLLERS, API_URL } from 'src/routes/API_ROUTES';
 
 /** What was answered. The server corrects it again to save it. */
 export interface PlayedActivity {
@@ -20,7 +20,7 @@ export interface PlayedActivity {
 
 @Injectable({ providedIn: 'root' })
 export class ResultsService {
-  private API = `${API_ROUTES.production}/${API_CONTROLLERS.results}`;
+  private API = `${API_URL}/${API_CONTROLLERS.results}`;
 
   constructor(private http: HttpClient, private sharedService: SharedService) {}
 

@@ -5,7 +5,7 @@ import {
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { SharedService } from 'src/app/shared/services/shared.service';
-import { API_CONTROLLERS, API_ROUTES } from 'src/routes/API_ROUTES';
+import { API_CONTROLLERS, API_URL } from 'src/routes/API_ROUTES';
 import {
   MOCK_ACTIVITY_TRANSFORM_ASPECT,
   MOCK_ACTIVITY_BEST_OPTION,
@@ -24,7 +24,7 @@ describe('activities-global > services > sharedService', () => {
     MOCK_ACTIVITY_TRANSFORM_ASPECT,
   ];
 
-  const API = `${API_ROUTES.production}/${API_CONTROLLERS.activities}`;
+  const API = `${API_URL}/${API_CONTROLLERS.activities}`;
 
   beforeEach(() => {
     TestBed.configureTestingModule({

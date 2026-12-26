@@ -9,7 +9,7 @@ import { AuthLogin, AuthToken } from '../models/Auth.dto';
 import { AuthService } from './auth.service';
 import { LocalStorageService } from 'src/app/shared/services/local-storage.service';
 import { of, tap } from 'rxjs';
-import { API_CONTROLLERS, API_ROUTES } from 'src/routes/API_ROUTES';
+import { API_CONTROLLERS, API_URL } from 'src/routes/API_ROUTES';
 
 describe('auth > services > authService', () => {
   const TITLE = 'test';
@@ -24,7 +24,7 @@ describe('auth > services > authService', () => {
     email: 'uoc_test@test.mail',
     password: 's0m3tH1nGpR3tTy',
   };
-  const API = `${API_ROUTES.production}/${API_CONTROLLERS.auth}/`;
+  const API = `${API_URL}/${API_CONTROLLERS.auth}/`;
 
   beforeEach(() => {
     TestBed.configureTestingModule({

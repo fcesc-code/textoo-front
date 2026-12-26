@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { catchError, Observable } from 'rxjs';
 import { SharedService } from 'src/app/shared/services/shared.service';
-import { API_CONTROLLERS, API_ROUTES } from 'src/routes/API_ROUTES';
+import { API_CONTROLLERS, API_URL } from 'src/routes/API_ROUTES';
 import {
   AttendedClass,
   ClassesList,
@@ -17,7 +17,7 @@ interface ClassName {
 
 @Injectable({ providedIn: 'root' })
 export class ClassesService {
-  private API = `${API_ROUTES.production}/${API_CONTROLLERS.classes}`;
+  private API = `${API_URL}/${API_CONTROLLERS.classes}`;
 
   constructor(private http: HttpClient, private sharedService: SharedService) {}
 

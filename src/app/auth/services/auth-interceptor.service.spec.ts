@@ -10,7 +10,7 @@ import { AuthService } from 'src/app/auth/services/auth.service';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { SpinnerService } from 'src/app/shared/services/spinner.service';
 import { UserService } from 'src/app/user/services/user.service';
-import { API_CONTROLLERS, API_ROUTES } from 'src/routes/API_ROUTES';
+import { API_CONTROLLERS, API_URL } from 'src/routes/API_ROUTES';
 
 describe('auth > services > authInterceptorService', () => {
   const TITLE = 'test';
@@ -18,7 +18,7 @@ describe('auth > services > authInterceptorService', () => {
     accessToken: 'some very long token',
     userId: '626584019fd54ca5d5fbc940',
   };
-  const URL = `${API_ROUTES.production}/${API_CONTROLLERS.users}/${USER.userId}`;
+  const URL = `${API_URL}/${API_CONTROLLERS.users}/${USER.userId}`;
   let authService: AuthService;
   let httpMock: HttpTestingController;
   let spinnerService: SpinnerService;
@@ -106,7 +106,7 @@ describe('auth > services > authInterceptorService', () => {
       error: onError,
     });
     httpMock
-      .expectOne(`${API_ROUTES.production}/${API_CONTROLLERS.auth}/`)
+      .expectOne(`${API_URL}/${API_CONTROLLERS.auth}/`)
       .flush({}, { status: 401, statusText: 'Unauthorized' });
 
     expect(onError).toHaveBeenCalled();
@@ -119,7 +119,7 @@ describe('auth > services > authInterceptorService', () => {
     );
     authService.changePassword('one', 'two').subscribe();
     httpMock
-      .expectOne(`${API_ROUTES.production}/${API_CONTROLLERS.auth}/password`)
+      .expectOne(`${API_URL}/${API_CONTROLLERS.auth}/password`)
       .flush({}, { status: 401, statusText: 'Unauthorized' });
     expect(navigate).toHaveBeenCalled();
   });
