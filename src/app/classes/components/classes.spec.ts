@@ -143,6 +143,7 @@ describe('classes > components', () => {
           provide: ActivatedRoute,
           useValue: {
             snapshot: {
+              data: {},
               paramMap: convertToParamMap({ id: 'c1', student: 'u1' }),
               queryParamMap: convertToParamMap({ code: 'AAA222' }),
             },
@@ -155,7 +156,7 @@ describe('classes > components', () => {
 
   it('should list the classes, and join one with a code', () => {
     const { element, text, write } = page(ClassesListComponent);
-    expect(text()).toContain('Codi K7M2QX · 1 alumne · 2 activitats');
+    expect(text()).not.toContain('Codi K7M2QX');
     expect(text()).toContain('La porta ona · 1 activitat');
     const code = element.querySelector<HTMLInputElement>('#classCode')!;
     expect(code.value).toBe('AAA222');
@@ -176,8 +177,11 @@ describe('classes > components', () => {
     expect(text()).toContain('No hem trobat la classe');
   });
 
-  it('should create a class', () => {
+  it('should list those that I teach and create another one', () => {
+    TestBed.inject(ActivatedRoute).snapshot.data = { teaching: true };
     const { text, write } = page(ClassesListComponent);
+    expect(text()).toContain('Codi K7M2QX · 1 alumne · 2 activitats');
+    expect(text()).not.toContain('La porta ona');
     write('className', ' ');
     expect(text()).toContain('Posa-hi un nom');
     write('className', ' Nova ');

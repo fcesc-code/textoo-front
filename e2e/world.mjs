@@ -18,8 +18,8 @@ const API_PORT = 3000;
 const SITE_PORT = 4200;
 export const API = `http://localhost:${API_PORT}`;
 export const WEB = `http://localhost:${SITE_PORT}`;
-// The forms accept up to 24 characters.
-const PASSWORD = randomUUID().slice(0, 24);
+// With all that a new one needs, and up to 24 characters.
+const PASSWORD = ['Aa', 12, '!', randomUUID().slice(0, 19)].join('');
 
 const TYPES = {
   '.css': 'text/css',

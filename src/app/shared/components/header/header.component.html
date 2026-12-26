@@ -4,10 +4,9 @@
       @if (item.short) {
         <li class="hidden lg:block">
           <a
-            class="px-3 hover:text-emerald-700"
+            class="px-3 hover:underline underline-offset-8"
             [routerLink]="item.path"
             routerLinkActive="underline decoration-2 underline-offset-8"
-            [routerLinkActiveOptions]="{ exact: item.path === '/progress' }"
             ariaCurrentWhenActive="page"
             [title]="item.name"
             >{{ item.short }}</a
@@ -19,7 +18,7 @@
   @if (showAuthSection) {
     <div class="hidden items-center lg:flex">
       <a
-        class="px-3 hover:text-emerald-700"
+        class="px-3 hover:underline underline-offset-8"
         routerLink="/user/profile"
         aria-label="El meu perfil"
         title="El meu perfil"
@@ -28,7 +27,7 @@
       </a>
       <button
         type="button"
-        class="px-3 hover:text-emerald-700"
+        class="px-3 hover:underline underline-offset-8"
         aria-label="Sortir"
         title="Sortir"
         (click)="logout()"

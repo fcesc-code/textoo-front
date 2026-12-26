@@ -9,6 +9,7 @@ import {
 import { finalize } from 'rxjs';
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { SharedService } from 'src/app/shared/services/shared.service';
+import { newPassword } from '../../validators/new-password.validator';
 import { PasswordConfirmationValidator } from '../../validators/confirm-password.validator';
 
 @Component({
@@ -19,10 +20,9 @@ import { PasswordConfirmationValidator } from '../../validators/confirm-password
 })
 export class ChangePasswordComponent {
   currentPassword = new FormControl('', [Validators.required]);
-  // The same limits as in the register and login forms.
   password = new FormControl('', [
     Validators.required,
-    Validators.minLength(8),
+    newPassword,
     Validators.maxLength(24),
   ]);
   confirmation = new FormControl('', [Validators.required]);

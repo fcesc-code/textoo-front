@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of, throwError } from 'rxjs';
 import { MOCK_PROGRESS, NO_TOTALS } from '../../mocks/progress.mock';
@@ -50,6 +51,52 @@ describe('progress > components > MyProgressComponent', () => {
       "Setmana del 21/12/2026: 60 % d'encerts, 2 vegades",
     ]);
     expect(element.querySelectorAll('app-week-chart tbody tr').length).toBe(2);
+  });
+
+  it('should show one language or all of them', () => {
+    service.mine.and.returnValue(of(MOCK_PROGRESS));
+    const element = page();
+    expect(service.mine.calls.mostRecent().args).toEqual(['']);
+    const navigate = spyOn(TestBed.inject(Router), 'navigate');
+    const select = element.querySelector<HTMLSelectElement>('#language')!;
+    expect(select.options[0].text).toBe('Tots els idiomes');
+    select.value = 'en';
+    select.dispatchEvent(new Event('change'));
+    expect(service.mine.calls.mostRecent().args).toEqual(['en']);
+    expect(navigate.calls.first().args[1]!.queryParams).toEqual({
+      language: 'en',
+    });
+  });
+
+  it('should sort the activities and filter them by a tag', () => {
+    const [first] = MOCK_PROGRESS.activities;
+    const other = {
+      ...first,
+      activity: 'a2',
+      title: 'Els verbs',
+      accuracy: 90,
+      keywords: ['verbs'],
+      lastPlayed: '2026-12-01T10:00:00.000Z',
+    };
+    const activities = [first, other];
+    service.mine.and.returnValue(of({ ...MOCK_PROGRESS, activities }));
+    const element = page();
+    const titles = () =>
+      Array.from(
+        element.querySelectorAll('[aria-labelledby=activities] tbody a'),
+        (link) => link.textContent!.trim()
+      );
+    const choose = (id: string, value: string) => {
+      const select = element.querySelector<HTMLSelectElement>(id)!;
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+    };
+    expect(titles()).toEqual(['Els animals', 'Els verbs']);
+    choose('#order', 'best');
+    expect(titles()).toEqual(['Els verbs', 'Els animals']);
+    choose('#keyword', 'natura');
+    expect(titles()).toEqual(['Els animals']);
   });
 
   it('should invite to play when there is nothing yet', () => {

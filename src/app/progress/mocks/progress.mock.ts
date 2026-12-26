@@ -55,8 +55,9 @@ const QUESTION: QuestionTotals = {
 
 export const MOCK_PROGRESS: MyProgress = {
   ...OVERVIEW,
+  languages: ['ca', 'en'],
   types: [{ type: 'best_option', ...TOTALS }],
-  activities: [ACTIVITY],
+  activities: [{ ...ACTIVITY, keywords: ['natura'] }],
   stuck: [
     {
       activity: 'a1',

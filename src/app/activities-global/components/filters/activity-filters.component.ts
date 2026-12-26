@@ -46,6 +46,7 @@ export class ActivityFiltersComponent implements OnInit, OnDestroy {
     type: text(),
     language: text(),
     keyword: text(),
+    author: text(),
   });
   private changes?: Subscription;
 
@@ -72,17 +73,18 @@ export class ActivityFiltersComponent implements OnInit, OnDestroy {
   }
 
   get shown(): ListedActivity[] {
-    const { search, type, language, keyword } = this.form.getRawValue();
+    const { search, type, language, keyword, author } = this.form.getRawValue();
     const words = plain(search).split(/\s+/).filter(Boolean);
     return this.activities.filter((activity) => {
-      const { title, task = '', keywords = [], font } = activity;
+      const { title, task = '', keywords = [], font, authorName = '' } = activity;
       const all = plain(
-        [title, task, font?.author ?? '', ...keywords].join(' ')
+        [title, task, font?.author ?? '', authorName, ...keywords].join(' ')
       );
       return (
         words.every((word) => all.includes(word)) &&
         (!type || same(activity.type, type)) &&
         (!language || same(activity.language, language)) &&
+        (!author || same(authorName, author)) &&
         (!keyword || keywords.some((other) => same(other, keyword)))
       );
     });
@@ -106,12 +108,17 @@ export class ActivityFiltersComponent implements OnInit, OnDestroy {
     );
   }
 
-  set(name: 'type' | 'language' | 'keyword', value: string): void {
+  get authors(): string[] {
+    return different(this.activities.map((a) => a.authorName ?? ''));
+  }
+
+  set(name: 'type' | 'language' | 'keyword' | 'author', value: string): void {
     // As it is written in the list, to see there which one is chosen.
     const options = {
       type: this.types,
       language: this.languages,
       keyword: this.keywords,
+      author: this.authors,
     }[name];
     const option = options.find((other) => same(other, value));
     this.form.controls[name].setValue(option ?? value);

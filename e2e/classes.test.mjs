@@ -23,7 +23,7 @@ before(async () => {
     as: teacher,
     body: { ...body, visibility: 'classes' },
   });
-  page = await world.open('/classes', teacher);
+  page = await world.open('/classes/teaching', teacher);
 });
 after(() => world?.stop());
 
@@ -64,6 +64,52 @@ it('a student logs in from the link, comes in and plays', async () => {
   await goTo(other, `/classes/${id}/results`);
   await other.waitForSelector('[role=alert]');
   assert.doesNotMatch(await textOf(other), /Alumnes/, 'only for the teacher');
+});
+
+it('somebody without an account comes in from the link too', async () => {
+  const other = await world.open(`/classes?code=${code}`);
+  await write(other, 'input[type=email]', 'newcomer@example.test');
+  await press(other, 'Crear un compte');
+  await write(other, '#registerForm-alias', 'newcomer');
+  const email = await other.$eval('#registerForm-email', (e) => e.value);
+  assert.equal(email, 'newcomer@example.test', 'it is not asked for again');
+  assert.doesNotMatch(other.url(), /newcomer/);
+  await write(other, '#registerForm-password', student.password);
+  await write(other, '#registerForm-confirmation', student.password);
+  await press(other, 'Crear el compte');
+  await until('the code is written', async () => {
+    const value = await other.$eval('#classCode', (e) => e.value);
+    return value === code;
+  });
+  await press(other, 'Entrar');
+  await see(other, /3r B/, 'app-attended-class');
+
+  // Both wait for the game where the teacher has invited the class.
+  const made = await world.must('GET', '/activities/byUser/' + teacher.id, {
+    as: teacher,
+  });
+  const start = Date.now() + 14_000;
+  await world.must('POST', '/games', {
+    as: teacher,
+    body: {
+      title: 'Tots alhora',
+      activityId: made[0]._id,
+      start: new Date(start).toISOString(),
+      maxTime: 60,
+      classId: id,
+    },
+  });
+  const friend = await world.open('/games/join', student);
+  await goTo(other, '/games/join');
+  await see(other, /Tots alhora.*Comença en/, 'app-pending-games');
+  await see(other, /1 de 1 company connectat .*student/, 'app-pending-games');
+  await see(friend, /1 de 1 company connectat .*newcomer/, 'app-pending-games');
+  assert.ok(Date.now() < start, 'before the start');
+  for (const page of [other, friend]) {
+    await until('the game opens', () => /games\/play/.test(pathOf(page)));
+    await page.waitForSelector('#sentence-0');
+    await see(page, /Jugadors connectats.*newcomer/);
+  }
 });
 
 it('the teacher sees how it went', async () => {

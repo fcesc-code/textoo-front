@@ -70,10 +70,8 @@ export class ProfileComponent implements OnInit, AfterContentInit {
     this.language = new FormControl(this.profileUser.preferences.language, [
       Validators.required,
     ]);
-    this.avatar = new FormControl(this.profileUser.avatar, [
-      Validators.required,
-      Validators.minLength(5),
-    ]);
+    // It could be any text before: it stays until another one is chosen.
+    this.avatar = new FormControl(this.profileUser.avatar);
 
     this.profileForm = this.formBuilder.group({
       alias: this.alias,

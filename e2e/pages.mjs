@@ -18,7 +18,9 @@ export async function settled(page) {
   let same = 0;
   await until('the page stops changing', async () => {
     const now = await page.$eval('app-root', (e) => e.innerHTML);
-    const loading = /Carregant|Estan arribant/.test(await textOf(page));
+    const loading =
+      /Carregant|Estan arribant/.test(await textOf(page)) ||
+      (await page.$('mat-spinner')) !== null;
     same = now === before && !loading ? same + 1 : 0;
     before = now;
     return same >= 4;

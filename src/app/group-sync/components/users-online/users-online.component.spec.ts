@@ -1,10 +1,15 @@
+import { RouterTestingModule } from '@angular/router/testing';
+import { SharedModule } from 'src/app/shared/shared.module';
 import { TestBed } from '@angular/core/testing';
 import { toPlayer } from '../../utils/game.utils';
 import { UsersOnlineComponent } from './users-online.component';
 
 describe('group-sync > components > UsersOnlineComponent', () => {
   it('should separate the players online from the others', () => {
-    TestBed.configureTestingModule({ declarations: [UsersOnlineComponent] });
+    TestBed.configureTestingModule({
+      declarations: [UsersOnlineComponent],
+      imports: [SharedModule, RouterTestingModule],
+    });
     const fixture = TestBed.createComponent(UsersOnlineComponent);
     const user = (name: string) => ({
       userId: name,

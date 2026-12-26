@@ -74,6 +74,22 @@ describe('activities-global > components > ActivityFiltersComponent', () => {
     expect(element.querySelector('#clearFilters')).toBeNull();
   });
 
+  it('should find those of an author, also with the search', () => {
+    const element = start({}, false);
+    expect(element.querySelector('#filterAuthor')).toBeNull();
+    component.activities = ACTIVITIES.map((activity, index) => ({
+      ...activity,
+      authorName: ['berta', 'Biel', undefined][index],
+    }));
+    fixture.detectChanges();
+    expect(component.authors).toEqual(['berta', 'Biel']);
+    component.set('author', 'Biel');
+    expect(titles()).toEqual(['Els animals']);
+    component.clear();
+    component.form.controls.search.setValue('berta');
+    expect(titles()).toEqual(['Els pronoms fèbles']);
+  });
+
   it('should offer each value once', () => {
     start({}, false);
     expect(component.keywords.length).toBe(2);

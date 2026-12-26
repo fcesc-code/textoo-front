@@ -1,3 +1,6 @@
+/** To learn or to teach: each one has its own menu and its own colour. */
+export type Mode = 'learn' | 'teach';
+
 export interface MenuItem {
   path: string;
   /** The same name as the title of the page. */
@@ -5,74 +8,85 @@ export interface MenuItem {
   /** At the top of the wide screens there is less space. */
   short?: string;
   icon: string;
-  /** Without it, the item is for everybody. */
-  only?: 'visitors' | 'users';
 }
 
-export const MENU: MenuItem[] = [
-  { path: '/home', name: 'Totes les activitats', icon: 'home' },
+const LEARN: MenuItem[] = [
+  { path: '/home', name: 'Activitats', short: 'Activitats', icon: 'home' },
+  {
+    path: '/games/join',
+    name: 'Jugar en equip',
+    short: 'Jugar en equip',
+    icon: 'av_timer',
+  },
+];
+
+const LEARN_WITH_ACCOUNT: MenuItem[] = [
+  { path: '/classes', name: 'Classes', short: 'Classes', icon: 'groups' },
+  {
+    path: '/progress',
+    name: 'El meu progrés',
+    short: 'Progrés',
+    icon: 'trending_up',
+  },
+];
+
+const TEACH: MenuItem[] = [
   {
     path: '/activities/dashboard',
     name: 'Les meves activitats',
     short: 'Activitats',
-    icon: 'play_circle_outline',
-    only: 'users',
+    icon: 'edit_note',
   },
   {
     path: '/games/dashboard',
     name: 'Les meves partides',
     short: 'Partides',
     icon: 'group_work',
-    only: 'users',
   },
   {
-    path: '/games/join',
-    name: 'Entrar a una partida',
-    short: 'Jugar',
-    icon: 'av_timer',
-  },
-  {
-    path: '/classes',
-    name: 'Classes',
+    path: '/classes/teaching',
+    name: 'Les meves classes',
     short: 'Classes',
     icon: 'groups',
-    only: 'users',
-  },
-  {
-    path: '/progress',
-    name: 'El meu progrés',
-    short: 'Progrés',
-    icon: 'trending_up',
-    only: 'users',
   },
   {
     path: '/progress/students',
-    name: 'Resultats dels alumnes',
-    short: 'Resultats',
+    name: 'Resultats de les classes',
+    short: 'Resultats classes',
     icon: 'school',
-    only: 'users',
   },
-  {
-    path: '/user/profile',
-    name: 'El meu perfil',
-    icon: 'account_circle',
-    only: 'users',
-  },
+];
+
+const PROFILE: MenuItem = {
+  path: '/user/profile',
+  name: 'El meu perfil',
+  icon: 'account_circle',
+};
+
+const VISITOR: MenuItem[] = [
   {
     path: '/user/register',
     name: 'Registre',
     short: 'Registre',
     icon: 'create',
-    only: 'visitors',
   },
-  {
-    path: '/login',
-    name: 'Connexió',
-    short: 'Connexió',
-    icon: 'login',
-    only: 'visitors',
-  },
+  { path: '/login', name: 'Connexió', short: 'Connexió', icon: 'login' },
 ];
 
-export const menuFor = (user: boolean): MenuItem[] =>
-  MENU.filter(({ only }) => !only || only === (user ? 'users' : 'visitors'));
+export const menuFor = (user: boolean, mode: Mode = 'learn'): MenuItem[] => {
+  if (!user) return [...LEARN, ...VISITOR];
+  const items = mode === 'teach' ? TEACH : [...LEARN, ...LEARN_WITH_ACCOUNT];
+  return [...items, PROFILE];
+};
+
+const TEACHING =
+  /^\/(activities\/dashboard|games\/(dashboard|create|edit)|classes\/teaching|classes\/[^/]+\/results|progress\/students|activity\/[^/]+\/edit)(\/|$)/;
+const LEARNING =
+  /^\/(home|activities\/mosaic|games\/join|classes(\/[^/]+)?|progress)$/;
+
+/** Nothing for the pages of both, such as the profile or an activity. */
+export function modeOf(url: string): Mode | null {
+  const path = url.split(/[?#]/)[0];
+  if (TEACHING.test(path)) return 'teach';
+  return LEARNING.test(path) ? 'learn' : null;
+}

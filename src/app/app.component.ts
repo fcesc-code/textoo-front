@@ -4,6 +4,7 @@ import { SpinnerService } from './shared/services/spinner.service';
 import { Router } from '@angular/router';
 import { HeaderMenusService } from './shared/services/header-menus.service';
 import { LocalStorageService } from './shared/services/local-storage.service';
+import { ModeService } from './shared/services/mode.service';
 import { Store } from '@ngrx/store';
 import { AppState } from './app.reducer';
 import { MenuItem, menuFor } from './shared/constants/menu';
@@ -31,6 +32,7 @@ export class AppComponent implements OnDestroy, OnInit, AfterContentInit {
     private headerMenusService: HeaderMenusService,
     private localStorageService: LocalStorageService,
     private authService: AuthService,
+    private modeService: ModeService,
     private store: Store<AppState>
   ) {
     this.isLoading = false;
@@ -41,8 +43,13 @@ export class AppComponent implements OnDestroy, OnInit, AfterContentInit {
     this.showNoAuthSection = true;
   }
 
+  /** The visitors can only learn. */
+  get teaching(): boolean {
+    return this.showAuthSection && this.modeService.mode === 'teach';
+  }
+
   get items(): MenuItem[] {
-    return menuFor(this.showAuthSection);
+    return menuFor(this.showAuthSection, this.modeService.mode);
   }
 
   ngOnInit(): void {

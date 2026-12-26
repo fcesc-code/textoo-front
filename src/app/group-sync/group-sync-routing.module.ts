@@ -19,12 +19,12 @@ export const routes: Routes = [
   },
   {
     path: 'join/:id',
-    title: 'Entrar a una partida',
+    title: 'Jugar en equip',
     component: ConnectComponent,
   },
   {
     path: 'join',
-    title: 'Entrar a una partida',
+    title: 'Jugar en equip',
     component: ConnectComponent,
   },
   {

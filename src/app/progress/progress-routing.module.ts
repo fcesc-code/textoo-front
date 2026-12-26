@@ -14,7 +14,7 @@ export const PROGRESS_ROUTES: Routes = [
   },
   {
     path: 'students',
-    title: 'Resultats dels alumnes',
+    title: 'Resultats de les classes',
     component: StudentsResultsComponent,
     canActivate: [sessionGuard],
   },

@@ -1,7 +1,6 @@
 <div class="mx-auto mb-6 w-full max-w-6xl px-4">
-  <h1 class="py-4 text-center text-2xl font-bold text-emerald-900">
-    Totes les activitats
-  </h1>
+  <h1 class="py-4 text-center text-2xl font-bold text-emerald-900">Activitats</h1>
+  <app-page-intro for="learn">Busca una activitat i fes-la per practicar, al teu ritme. No cal tenir compte.</app-page-intro>
   @if (loadError) {
     <p class="px-4 py-6 text-center" role="alert">{{ loadError }}</p>
   } @else if (!activities) {
@@ -37,6 +36,24 @@
           @if (activity.font?.author) {
             <p>Basat en: {{ activity.font.author }}</p>
           }
+          <p class="mt-2 text-sm text-slate-600">
+            @if (activity.authorName) {
+              Creada per
+              <button
+                type="button"
+                class="font-semibold text-emerald-800 underline"
+                [attr.aria-label]="'Filtrar per ' + activity.authorName"
+                (click)="filters.set('author', activity.authorName)"
+              >
+                {{ activity.authorName }}
+              </button>
+            } @else {
+              Autor desconegut
+            }
+            @if (activity.timestamps?.created; as created) {
+              · {{ created | date: "d/M/y" }}
+            }
+          </p>
           <app-activity-tags
             [activity]="activity"
             [filters]="filters"

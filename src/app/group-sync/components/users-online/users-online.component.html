@@ -12,7 +12,11 @@
             <p
               class="w-full pt-2 flex flew-row justify-between items-center text-neutral-600"
               >
-              <span>
+              <span class="flex items-center gap-2">
+                <app-avatar
+                  [avatar]="player.userAvatar"
+                  [alias]="player.userAlias"
+                ></app-avatar>
                 {{ player.userAlias }}
               </span>
               <span>
@@ -32,7 +36,11 @@
             <p
               class="w-full pt-2 flex flew-row justify-between items-center text-neutral-600"
               >
-              <span>
+              <span class="flex items-center gap-2">
+                <app-avatar
+                  [avatar]="player.userAvatar"
+                  [alias]="player.userAlias"
+                ></app-avatar>
                 {{ player.userAlias }}
               </span>
               <span>

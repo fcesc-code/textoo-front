@@ -7,6 +7,7 @@ import {
   MOCK_STUDENTS_ACTIVITY,
   NO_TOTALS,
 } from '../../mocks/progress.mock';
+import { ClassesService } from 'src/app/classes/services/classes.service';
 import { ProgressModule } from '../../progress.module';
 import { ResultsService } from '../../services/results.service';
 import { StudentsActivityComponent } from '../students-activity/students-activity.component';
@@ -35,6 +36,13 @@ describe('progress > components > the results of the students', () => {
       providers: [
         { provide: ResultsService, useValue: service },
         {
+          provide: ClassesService,
+          useValue: {
+            list: () =>
+              of({ teaching: [{ _id: 'c1', name: '3r B', members: 1 }] }),
+          },
+        },
+        {
           provide: ActivatedRoute,
           useValue: {
             snapshot: {
@@ -51,6 +59,10 @@ describe('progress > components > the results of the students', () => {
   it('should show how they do and where they get stuck', () => {
     const { element, text } = page(StudentsResultsComponent);
     expect(service.ofStudents).toHaveBeenCalledOnceWith(90);
+    expect(text()).toContain('3r B (1 alumne)');
+    expect(
+      element.querySelector('a[href="/classes/c1/results"]')
+    ).not.toBeNull();
     expect(text()).toContain('Alumnes2');
     expect(text()).toContain('Temps mitjà1 min');
     const row = element.querySelector('app-question-table tbody tr')!;

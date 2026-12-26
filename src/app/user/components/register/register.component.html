@@ -2,10 +2,10 @@
   <p id="registerFeedback" role="alert"></p>
 </div>
 <section
-  class="mt-12 w-full flex flex-col justify-start items-center sm:flex-row sm:justify-center sm:items-start"
+  class="mt-6 w-full flex flex-col justify-start items-center sm:flex-row sm:justify-center sm:items-start"
   >
   <img
-    class="max-h-[50vw] sm:max-w-[40vw] mx-6"
+    class="hidden sm:block sm:max-w-[40vw] mx-6"
     src="../../../../assets/illustrations/undraw_festivities_tvvj.svg"
     alt=""
     />
@@ -15,67 +15,40 @@
     (ngSubmit)="register()"
     aria-label="Registre"
     >
-    <h1 class="font-bold text-xl pb-6 text-center">Apunta't a Textoo</h1>
-    <mat-form-field appearance="fill">
-      <mat-label>Alias</mat-label>
+    <h1 class="font-bold text-xl pb-2 text-center">Apunta't a Textoo</h1>
+    <p class="pb-6 text-center">
+      Ja tens compte?
+      <a
+        class="font-semibold text-emerald-800 underline"
+        routerLink="/login"
+        [queryParams]="{ returnUrl: returnUrl }"
+        >Connecta't</a
+      >
+    </p>
+    <mat-form-field appearance="fill" subscriptSizing="dynamic">
+      <mat-label>Nom d'usuari (àlies)</mat-label>
       <input
         matInput
         type="text"
         [formControl]="alias"
         aria-required="true"
-        placeholder="El teu alias..."
+        autocomplete="username"
+        id="registerForm-alias"
         />
-      @if (alias.dirty && alias.hasError('required')) {
-        <mat-error>
-          Cal proporcionar un alias.
-        </mat-error>
-      }
-      @if (
-        alias.dirty &&
-        alias.hasError('minlength') &&
-        !alias.hasError('required')
-        ) {
-        <mat-error
-          >
-          L'alias ha de tenir almenys 5 caràcters.
-        </mat-error>
-      }
-      @if (
-        alias.dirty &&
-        alias.hasError('maxlength') &&
-        !alias.hasError('required')
-        ) {
-        <mat-error
-          >
-          L'alias no pot excedir els 25 caràcters.
-        </mat-error>
+      <mat-hint>El veuran els altres: no hi posis els cognoms.</mat-hint>
+      @if (alias.hasError('required')) {
+        <mat-error>Escriu un nom d'usuari.</mat-error>
+      } @else if (alias.hasError('minlength')) {
+        <mat-error>Ha de tenir 5 caràcters com a mínim.</mat-error>
+      } @else if (alias.hasError('maxlength')) {
+        <mat-error>No pot passar de 25 caràcters.</mat-error>
       }
     </mat-form-field>
-    <mat-form-field appearance="fill">
-      <mat-label>Avatar</mat-label>
-      <input
-        matInput
-        type="text"
-        [formControl]="avatar"
-        aria-required="true"
-        placeholder="El teu avatar..."
-        />
-      @if (alias.dirty && alias.hasError('required')) {
-        <mat-error>
-          Cal proporcionar un avatar.
-        </mat-error>
-      }
-      @if (
-        alias.dirty &&
-        alias.hasError('minlength') &&
-        !alias.hasError('required')
-        ) {
-        <mat-error
-          >
-          L'avatar ha de tenir almenys 5 caràcters.
-        </mat-error>
-      }
-    </mat-form-field>
+    <app-avatar-picker
+      class="my-4 block w-[min(20rem,80vw)]"
+      [control]="avatar"
+      [alias]="alias.value"
+    ></app-avatar-picker>
     <mat-form-field appearance="fill">
       <mat-label>Correu electrònic</mat-label>
       <input
@@ -83,113 +56,68 @@
         type="email"
         [formControl]="email"
         aria-required="true"
-        placeholder="El teu correu electrònic..."
         autocomplete="email"
+        id="registerForm-email"
         />
-      @if (email.dirty && email.hasError('required')) {
-        <mat-error>
-          Cal proporcionar una adreça de correu electrònic.
-        </mat-error>
-      }
-      @if (
-        email.dirty && email.hasError('email') && !email.hasError('required')
-        ) {
-        <mat-error
-          >
-          Format de correu electrònic incorrecte..
-        </mat-error>
+      @if (email.hasError('required')) {
+        <mat-error>Escriu el teu correu electrònic.</mat-error>
+      } @else if (email.hasError('email')) {
+        <mat-error>Aquest correu no està ben escrit.</mat-error>
       }
     </mat-form-field>
     <mat-form-field appearance="fill">
       <mat-label>Clau</mat-label>
       <input
         matInput
-        type="password"
+        [type]="hide ? 'password' : 'text'"
         [formControl]="password"
         aria-required="true"
-        placeholder="La teva clau..."
         autocomplete="new-password"
+        id="registerForm-password"
         />
-      @if (password.dirty && password.hasError('required')) {
-        <mat-error>
-          Cal proporcionar una clau d'accés.
-        </mat-error>
-      }
-      @if (
-        password.dirty &&
-        password.hasError('minlength') &&
-        !password.hasError('required')
-        ) {
-        <mat-error
-          >
-          La clau ha de tenir com a mínim 8 caràcters.
-        </mat-error>
-      }
-      @if (
-        password.dirty &&
-        password.hasError('maxlength') &&
-        !password.hasError('required')
-        ) {
-        <mat-error
-          >
-          La clau no pot excedir els 24 caràcters.
-        </mat-error>
+      <button
+        mat-icon-button
+        matSuffix
+        (click)="hide = !hide"
+        type="button"
+        [attr.aria-label]="hide ? 'Mostrar la clau' : 'Amagar la clau'"
+        >
+        <mat-icon>{{ hide ? "visibility_off" : "visibility" }}</mat-icon>
+      </button>
+      @if (password.hasError('required')) {
+        <mat-error>Escriu una clau.</mat-error>
+      } @else if (password.hasError('weak')) {
+        <mat-error>Hi falta alguna cosa: mira la llista.</mat-error>
+      } @else if (password.hasError('maxlength')) {
+        <mat-error>No pot passar de 24 caràcters.</mat-error>
       }
     </mat-form-field>
+    <app-password-rules
+      class="w-[min(20rem,80vw)]"
+      [value]="password.value"
+    ></app-password-rules>
     <mat-form-field appearance="fill">
       <mat-label>Repeteix la clau</mat-label>
       <input
         matInput
-        type="password"
+        [type]="hide ? 'password' : 'text'"
         [formControl]="passwordConfirmation"
         aria-required="true"
-        placeholder="Confirma la teva clau..."
+        autocomplete="new-password"
+        id="registerForm-confirmation"
         />
-      @if (password.dirty && password.hasError('required')) {
-        <mat-error>
-          Confirma la clau d'accés.
-        </mat-error>
-      }
-      @if (
-        passwordConfirmation.dirty &&
-        passwordConfirmation.hasError('minlength') &&
-        !passwordConfirmation.hasError('required')
-        ) {
-        <mat-error
-          >
-          La clau ha de tenir com a mínim 8 caràcters.
-        </mat-error>
-      }
-      @if (
-        passwordConfirmation.dirty &&
-        passwordConfirmation.hasError('maxlength') &&
-        !passwordConfirmation.hasError('required')
-        ) {
-        <mat-error
-          >
-          La clau no pot excedir els 24 caràcters.
-        </mat-error>
-      }
-      @if (
-        passwordConfirmation.dirty &&
-        passwordConfirmation.hasError('passwords_mismatch') &&
-        !passwordConfirmation.hasError('required')
-        ) {
-        <mat-error
-          >
-          Les dues claus han de ser coincidents. Revisa la confirmació de la clau.
-        </mat-error>
+      @if (passwordConfirmation.hasError('required')) {
+        <mat-error>Torna a escriure la clau.</mat-error>
+      } @else if (passwordConfirmation.hasError('passwords_mismatch')) {
+        <mat-error>Les dues claus han de ser iguals.</mat-error>
       }
     </mat-form-field>
-    <div class="mt-6">
-      <button
-        class="button-main mx-auto my-2"
-        color="primary"
-        type="submit"
-        [disabled]="!registerForm.valid"
-        >
-        Registrar-me
-      </button>
-    </div>
+    <button
+      class="button-main my-4"
+      type="submit"
+      [disabled]="!registerForm.valid || busy"
+      >
+      {{ busy ? "Creant el compte..." : "Crear el compte" }}
+    </button>
   </form>
 </section>

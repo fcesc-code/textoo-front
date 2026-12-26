@@ -31,8 +31,10 @@ export class ResultsService {
       .pipe(catchError(this.sharedService.handleError));
   }
 
-  mine(): Observable<MyProgress> {
-    return this.get<MyProgress>('me');
+  /** Of one language, or of all of them. */
+  mine(language = ''): Observable<MyProgress> {
+    const filter = language ? `?language=${encodeURIComponent(language)}` : '';
+    return this.get<MyProgress>(`me${filter}`);
   }
 
   ofStudents(days: number): Observable<StudentsResults> {

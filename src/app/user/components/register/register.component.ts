@@ -1,20 +1,26 @@
-import { ChangeDetectionStrategy, Component, OnDestroy } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {
   FormBuilder,
   FormControl,
   FormGroup,
   Validators,
 } from '@angular/forms';
-import { Router } from '@angular/router';
-import { NewUserDto } from '../../models/user.dto';
-import { SharedService } from 'src/app/shared/services/shared.service';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { AppState } from 'src/app/app.reducer';
-import { USER_ACTIONS } from '../../actions/user.actions';
-import { UserRoles } from '../../../shared/interfaces/global.interfaces';
+import { firstValueFrom } from 'rxjs';
+import { filter } from 'rxjs/operators';
 import { SupportedLanguages } from 'src/app/activities-shared/models/Activity.dto';
-import { Subscription } from 'rxjs';
+import { AppState } from 'src/app/app.reducer';
+import { AuthLogin } from 'src/app/auth/models/Auth.dto';
+import { AuthService } from 'src/app/auth/services/auth.service';
+import { AVATARS } from 'src/app/shared/constants/avatars';
+import { HeaderMenusService } from 'src/app/shared/services/header-menus.service';
+import { SharedService } from 'src/app/shared/services/shared.service';
+import { UserRoles } from '../../../shared/interfaces/global.interfaces';
+import { USER_ACTIONS } from '../../actions/user.actions';
+import { NewUserDto } from '../../models/user.dto';
 import { PasswordConfirmationValidator } from './../../validators/confirm-password.validator';
+import { newPassword } from '../../validators/new-password.validator';
 
 @Component({
   standalone: false,
@@ -23,79 +29,54 @@ import { PasswordConfirmationValidator } from './../../validators/confirm-passwo
   templateUrl: './register.component.html',
   styleUrls: ['./register.component.sass'],
 })
-export class RegisterComponent implements OnDestroy {
-  registerUser: NewUserDto;
-  repeatedPassword: string;
-
-  avatar: FormControl;
-  preferences: FormControl;
-  alias: FormControl;
-  email: FormControl;
-  password: FormControl;
-  passwordConfirmation: FormControl;
-  roles: UserRoles[];
-  likedActivities: string[];
-
-  registerForm: FormGroup;
-
-  subscription!: Subscription;
-
-  count = 0;
-
-  constructor(
-    private formBuilder: FormBuilder,
-    private sharedService: SharedService,
-    private router: Router,
-    private store: Store<AppState>
-  ) {
-    this.repeatedPassword = '';
-    this.registerUser = new NewUserDto({
-      avatar: '',
-      alias: '',
-      email: '',
-      password: '',
-      preferences: { language: SupportedLanguages.CA },
-      roles: [UserRoles.learner.valueOf()],
-      likedActivities: [],
-    });
-
-    this.roles = [UserRoles.learner];
-    this.likedActivities = [];
-    this.alias = new FormControl(this.registerUser.alias, [
+export class RegisterComponent {
+  alias = new FormControl('', {
+    nonNullable: true,
+    validators: [
       Validators.required,
       Validators.minLength(5),
       Validators.maxLength(25),
-    ]);
-    this.email = new FormControl(this.registerUser.email, [
-      Validators.required,
-      Validators.email,
-    ]);
-    this.password = new FormControl(this.registerUser.password, [
-      Validators.required,
-      Validators.minLength(8),
-      Validators.maxLength(24),
-    ]);
-    this.passwordConfirmation = new FormControl(this.repeatedPassword, [
-      Validators.required,
-      Validators.minLength(8),
-      Validators.maxLength(24),
-    ]);
-    this.preferences = new FormControl(this.registerUser.preferences, [
-      Validators.required,
-    ]);
-    this.avatar = new FormControl(this.registerUser.avatar, [
-      Validators.required,
-      Validators.minLength(5),
-    ]);
+    ],
+  });
+  /** One is already chosen, not to ask for more than what is needed. */
+  avatar = new FormControl(
+    AVATARS[Math.floor(Math.random() * AVATARS.length)].id,
+    { nonNullable: true }
+  );
+  email = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.required, Validators.email],
+  });
+  password = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.required, newPassword, Validators.maxLength(24)],
+  });
+  passwordConfirmation = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.required],
+  });
+  registerForm: FormGroup;
+  hide = true;
+  busy = false;
+  /** The page that asked for a session, to go back to it. */
+  returnUrl: string | null;
 
-    this.registerForm = this.formBuilder.group(
+  constructor(
+    formBuilder: FormBuilder,
+    route: ActivatedRoute,
+    private sharedService: SharedService,
+    private authService: AuthService,
+    private headerMenusService: HeaderMenusService,
+    private router: Router,
+    private store: Store<AppState>
+  ) {
+    this.registerForm = formBuilder.group(
       {
         alias: this.alias,
+        avatar: this.avatar,
         email: this.email,
         password: this.password,
         passwordConfirmation: this.passwordConfirmation,
-        preferences: this.preferences,
-        avatar: this.avatar,
       },
       {
         validator: PasswordConfirmationValidator(
@@ -104,46 +85,51 @@ export class RegisterComponent implements OnDestroy {
         ),
       }
     );
-  }
-
-  ngOnDestroy(): void {
-    if (this.subscription) this.subscription.unsubscribe();
+    this.returnUrl = route.snapshot.queryParamMap.get('returnUrl');
+    // What was already written to log in. Never in the address.
+    this.email.setValue(window.history.state?.email ?? '');
   }
 
   async register(): Promise<void> {
-    this.registerUser = new NewUserDto({
-      ...this.registerForm.value,
-      likedActivities: this.likedActivities,
-      roles: this.roles,
+    if (this.busy || !this.registerForm.valid) return;
+    this.busy = true;
+    const user = new NewUserDto({
+      alias: this.alias.value,
+      avatar: this.avatar.value,
+      email: this.email.value,
+      password: this.password.value,
+      preferences: { language: SupportedLanguages.CA },
+      likedActivities: [],
+      roles: [UserRoles.learner],
     });
+    this.store.dispatch(USER_ACTIONS.create({ user }));
+    const { loaded, error } = await firstValueFrom(
+      this.store.select('user').pipe(filter(({ loading }) => !loading))
+    );
+    if (!loaded) {
+      this.busy = false;
+      this.sharedService.errorLog(error);
+      this.sharedService.managementToast('registerFeedback', loaded, error);
+      return;
+    }
+    await this.comeIn(user);
+  }
 
-    this.subscription?.unsubscribe();
-    this.subscription = this.store.select('user').subscribe({
-      next: async ({ loaded, error }): Promise<void> => {
-        if (loaded) {
-          await this.sharedService.managementToast('registerFeedback', loaded);
-          if (this.registerForm.dirty) {
-            this.router.navigateByUrl('welcome');
-            this.registerForm.reset();
-          }
-        }
-        if (error) {
-          this.sharedService.errorLog(error);
-          await this.sharedService.managementToast(
-            'registerFeedback',
-            loaded,
-            error
-          );
-        }
-      },
-    });
-
-    if (this.registerForm.valid) {
-      this.store.dispatch(
-        USER_ACTIONS.create({
-          user: this.registerUser,
-        })
+  /** Nobody has to write again what they have just written. */
+  private async comeIn({ email, password }: NewUserDto): Promise<void> {
+    const queryParams = { returnUrl: this.returnUrl };
+    try {
+      this.authService.setUser(
+        await firstValueFrom(
+          this.authService.login(new AuthLogin(email, password))
+        )
       );
+      this.headerMenusService.authorize();
+      await this.router.navigateByUrl(this.returnUrl || '/home');
+    } catch (error) {
+      // There is already an account: logging in can be tried again there.
+      this.sharedService.errorLog(error);
+      await this.router.navigate(['/login'], { queryParams });
     }
   }
 }

@@ -2,7 +2,6 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 /* import shared module components */
 import { LoginComponent } from 'src/app/auth/components/login/login.component';
-import { WelcomeComponent } from 'src/app/auth/components/welcome/welcome.component';
 import { PageNotFoundComponent } from 'src/app/shared/components/PageNotFound/page-not-found.component';
 /* import activities-global module components */
 import { DashboardComponent } from 'src/app/activities-global/components/dashboard/dashboard.component';
@@ -12,7 +11,7 @@ import { LogoutComponent } from './shared/components/logout/logout.component';
 export const routes: Routes = [
   {
     path: 'home',
-    title: 'Totes les activitats',
+    title: 'Activitats',
     component: MosaicComponent,
   },
   {
@@ -26,18 +25,13 @@ export const routes: Routes = [
     component: LogoutComponent,
   },
   {
-    path: 'welcome',
-    title: 'Benvinguda',
-    component: WelcomeComponent,
-  },
-  {
     path: 'activities/dashboard',
     title: 'Les meves activitats',
     component: DashboardComponent,
   },
   {
     path: 'activities/mosaic',
-    title: 'Totes les activitats',
+    title: 'Activitats',
     component: MosaicComponent,
   },
   {

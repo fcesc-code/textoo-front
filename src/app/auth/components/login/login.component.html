@@ -18,7 +18,7 @@
     <h1 class="font-bold text-xl pb-6 text-center">Connexió</h1>
     @if (returnUrl) {
       <p id="loginNeeded" class="pb-6 text-center" role="status">
-        Cal iniciar sessió per veure aquesta pàgina.
+        Per veure aquesta pàgina, connecta't o crea un compte.
       </p>
     }
     <mat-form-field appearance="fill">
@@ -53,7 +53,7 @@
         [formControl]="password"
         aria-required="true"
         placeholder="La teva clau..."
-        autocomplete="new-password"
+        autocomplete="current-password"
         />
       <button
         mat-icon-button
@@ -78,5 +78,26 @@
       >
       Connectar-me
     </button>
+    <div
+      id="newHere"
+      class="mt-4 w-[min(20rem,80vw)] rounded-lg border p-4 text-center"
+      [class]="failed ? 'border-emerald-700 bg-emerald-50' : 'border-slate-200 bg-white'"
+      [attr.role]="failed ? 'status' : null"
+      >
+      <p class="mb-2">
+        {{
+          failed
+            ? "Potser encara no t'has registrat? Només és un minut."
+            : "És el primer cop que hi entres?"
+        }}
+      </p>
+      <a
+        class="button"
+        routerLink="/user/register"
+        [queryParams]="{ returnUrl: returnUrl }"
+        [state]="{ email: email.value }"
+        >Crear un compte</a
+      >
+    </div>
   </form>
 </section>

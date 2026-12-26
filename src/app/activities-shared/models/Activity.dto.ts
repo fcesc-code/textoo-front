@@ -205,6 +205,8 @@ export interface ListedActivity {
   keywords?: string[];
   font?: Font;
   author?: string;
+  /** Nothing when the account does not exist any more. */
+  authorName?: string;
   visibility?: Visibility;
   timestamps: Timestamps;
 }
