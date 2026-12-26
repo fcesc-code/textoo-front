@@ -55,9 +55,42 @@ jobs:
       # The emulator of Firestore needs this version of Java.
       - run: JAVA_HOME=$JAVA_HOME_21_X64 PATH=$JAVA_HOME_21_X64/bin:$PATH npm run test:rules
 
+  browser:
+    name: Browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The API as it is published.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: fcesc-code/textoo-back
+          ref: main
+          path: api
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            api/package-lock.json
+      - run: npm ci
+      - run: npm run build:e2e
+      - run: npm ci
+        working-directory: api
+      - run: npm run build
+        working-directory: api
+      # The emulator of Firestore needs this version of Java.
+      - run: JAVA_HOME=$JAVA_HOME_21_X64 PATH=$JAVA_HOME_21_X64/bin:$PATH npm run test:e2e
+        env:
+          TEXTOO_BACK: api
+
   deploy:
     name: Deploy
-    needs: [check, rules]
+    needs: [check, rules, browser]
     # Without the permission of Google there is nothing to do.
     if: >-
       github.ref == 'refs/heads/main' &&
