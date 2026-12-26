@@ -9,7 +9,7 @@
     class="sm:mx-6 sm:mt-8 text-center"
     [formGroup]="profileForm"
     (ngSubmit)="updateUser()"
-    aria-label="update user profile form"
+    aria-label="Dades del perfil"
     >
     <section>
       <mat-form-field class="mx-4" appearance="fill">
@@ -82,7 +82,7 @@
           required
           name="language"
           [formControl]="language"
-          aria-label="Select your preferred language"
+          aria-label="Idioma preferit"
           >
           @for (lang of this.supportedLanguages; track lang) {
             <mat-option
@@ -129,13 +129,12 @@
         </section>
         <div class="text-center">
           <button
-            class="px-8 py-2 my-2 rounded-md drop-shadow-lg bg-emerald-100 hover:bg-teal-700 hover:text-white hover:font-semibold hover:tracking-wide hover:shadow-md hover:shadow-teal-100"
+            class="button-main my-2"
             color="primary"
             type="submit"
             [disabled]="!profileForm.valid"
-            aria-label="update your profile"
             >
-            Actualitzar
+            Desar
           </button>
         </div>
       </form>

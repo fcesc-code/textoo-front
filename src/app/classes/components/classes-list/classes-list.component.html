@@ -23,7 +23,7 @@
             placeholder="per exemple, K7M2QX"
             aria-describedby="joinHelp"
           />
-          <button type="submit" [disabled]="busy" class="rounded-md bg-teal-700 px-4 py-2 font-semibold text-white hover:bg-teal-800 disabled:opacity-60">Entrar</button>
+          <button type="submit" [disabled]="busy" class="button-main">Entrar</button>
         </div>
         <p id="joinHelp" class="mt-2 text-sm text-slate-600">
           En entrar-hi, qui porta la classe veurà el teu àlies i els teus
@@ -66,7 +66,7 @@
             maxlength="80"
             placeholder="per exemple, 3r B"
           />
-          <button type="submit" [disabled]="busy" class="rounded-md bg-teal-700 px-4 py-2 font-semibold text-white hover:bg-teal-800 disabled:opacity-60">Crear</button>
+          <button type="submit" [disabled]="busy" class="button-main">Crear</button>
         </div>
       </form>
       @if (createError) {

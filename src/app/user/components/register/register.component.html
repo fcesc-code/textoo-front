@@ -13,7 +13,7 @@
     class="form"
     [formGroup]="registerForm"
     (ngSubmit)="register()"
-    aria-label="register form"
+    aria-label="Registre"
     >
     <h1 class="font-bold text-xl pb-6 text-center">Apunta't a Textoo</h1>
     <mat-form-field appearance="fill">
@@ -183,11 +183,10 @@
     </mat-form-field>
     <div class="mt-6">
       <button
-        class="mx-auto px-8 py-2 my-2 rounded-md drop-shadow-lg bg-emerald-100 hover:bg-teal-700 hover:text-white hover:font-semibold hover:tracking-wide hover:shadow-md hover:shadow-teal-100"
+        class="button-main mx-auto my-2"
         color="primary"
         type="submit"
         [disabled]="!registerForm.valid"
-        aria-label="send register form"
         >
         Registrar-me
       </button>

@@ -18,7 +18,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
     <div class="mt-2 text-center">
       <button
         type="button"
-        class="rounded-md border border-teal-700 px-4 py-2 font-semibold text-teal-800 hover:bg-teal-50"
+        class="button"
         (click)="copy()"
       >
         Copiar l'enllaç

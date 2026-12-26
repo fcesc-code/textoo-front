@@ -13,7 +13,7 @@
     class="form"
     [formGroup]="loginForm"
     (submit)="login()"
-    aria-label="login form"
+    aria-label="Connexió"
     >
     <h1 class="font-bold text-xl pb-6 text-center">Connexió</h1>
     @if (returnUrl) {
@@ -60,8 +60,7 @@
         matSuffix
         (click)="toggleHide()"
         type="button"
-        [attr.aria-label]="'Hide password'"
-        [attr.aria-pressed]="hide"
+        [attr.aria-label]="hide ? 'Mostrar la contrasenya' : 'Amagar la contrasenya'"
         >
         <mat-icon>{{ hide ? "visibility_off" : "visibility" }}</mat-icon>
       </button>
@@ -72,11 +71,10 @@
       }
     </mat-form-field>
     <button
-      class="px-8 py-2 my-2 rounded-md drop-shadow-lg bg-emerald-100 hover:bg-teal-700 hover:text-white hover:font-semibold hover:tracking-wide hover:shadow-md hover:shadow-teal-100"
+      class="button-main my-2"
       color="primary"
       type="submit"
       [disabled]="!loginForm.valid"
-      aria-label="log in"
       >
       Connectar-me
     </button>

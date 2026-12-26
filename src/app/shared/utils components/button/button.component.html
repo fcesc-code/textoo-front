@@ -1,8 +1,10 @@
-<div class="w-full flex flex-row justify-center items-center">
+<div class="flex w-full items-center justify-center">
   <button
-    class="w-48 bg-teal-100 rounded-md border-0 py-2 px-4 hover:bg-teal-700 hover:text-white hover:font-semibold hover:tracking-wide hover:shadow-md hover:shadow-teal-100"
-    [disabled]="this.disabled"
+    class="min-w-[12rem]"
+    [class.button-main]="main"
+    [class.button]="!main"
+    [disabled]="disabled"
   >
-    {{ this.text.toUpperCase() }}
+    {{ text }}
   </button>
 </div>

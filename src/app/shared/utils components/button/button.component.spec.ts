@@ -2,8 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ButtonComponent } from './button.component';
 
-describe('ValidateActivityComponent', () => {
-  let component: ButtonComponent;
+describe('shared > ButtonComponent', () => {
   let fixture: ComponentFixture<ButtonComponent>;
 
   beforeEach(async () => {
@@ -14,11 +13,17 @@ describe('ValidateActivityComponent', () => {
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ButtonComponent);
-    component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('should tell the main action from the others', () => {
+    const button: HTMLButtonElement =
+      fixture.nativeElement.querySelector('button');
+    expect(button.className).not.toContain('button-main');
+    fixture.componentRef.setInput('main', true);
+    fixture.componentRef.setInput('text', 'Desar');
+    fixture.detectChanges();
+    expect(button.className).toContain('button-main');
+    expect(button.textContent?.trim()).toBe('Desar');
   });
 });
