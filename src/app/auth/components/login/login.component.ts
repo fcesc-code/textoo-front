@@ -13,6 +13,7 @@ import { AppState } from 'src/app/app.reducer';
 import { HeaderMenusService } from 'src/app/shared/services/header-menus.service';
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { SharedService } from 'src/app/shared/services/shared.service';
+import { Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 
 @Component({
@@ -29,7 +30,7 @@ export class LoginComponent implements OnDestroy {
   password: FormControl;
   loginForm: FormGroup;
 
-  subscription: any;
+  subscription?: Subscription;
 
   hide: boolean;
 

@@ -188,6 +188,19 @@ export enum SupportedLanguages {
   EN = 'en',
 }
 
+/** An activity as it comes in the lists, without its text nor its questions. */
+export interface ListedActivity {
+  _id: string;
+  type: string;
+  title: string;
+  task: string;
+  language: string;
+  keywords?: string[];
+  font?: Font;
+  author?: string;
+  timestamps: Timestamps;
+}
+
 export interface CommonData {
   title: string;
   task: string;

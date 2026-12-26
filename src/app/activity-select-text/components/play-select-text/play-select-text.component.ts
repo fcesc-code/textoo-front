@@ -122,7 +122,6 @@ export class PlaySelectTextComponent
           const selection: Selection | null = window.getSelection();
           return selection as Selection;
         }),
-        filter((data: any) => data !== undefined || data !== null),
         filter((selection: Selection) => {
           const directParentId = selection?.anchorNode?.parentElement?.id || '';
           const isMainSelector = directParentId === this.idMainSelector;

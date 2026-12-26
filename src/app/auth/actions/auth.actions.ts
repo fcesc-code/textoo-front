@@ -1,4 +1,5 @@
 import { createAction, props } from '@ngrx/store';
+import { Failure } from 'src/app/shared/services/shared.service';
 import { AuthLogin, AuthToken } from '../models/Auth.dto';
 
 const PREFIX = '[AUTH]';
@@ -24,7 +25,7 @@ export const AUTH_ACTIONS = {
   ),
   loginError: createAction(
     AUTH_ACTIONS_TITLES.loginError,
-    props<{ payload: any }>()
+    props<{ payload: Failure }>()
   ),
   logout: createAction(AUTH_ACTIONS_TITLES.logout),
   getLocalStorageToken: createAction(AUTH_ACTIONS_TITLES.getLocalStorageToken),

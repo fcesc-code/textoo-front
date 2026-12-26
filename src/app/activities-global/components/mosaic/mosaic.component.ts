@@ -7,6 +7,7 @@ import {
 import { Subscription } from 'rxjs';
 import { SharedService } from 'src/app/shared/services/shared.service';
 import { ActivitiesGlobalService } from '../../services/activities-global.service';
+import { ListedActivity } from 'src/app/activities-shared/models/Activity.dto';
 
 @Component({
   standalone: false,
@@ -17,7 +18,7 @@ import { ActivitiesGlobalService } from '../../services/activities-global.servic
 })
 export class MosaicComponent implements OnInit, OnDestroy {
   /** Null until they arrive. */
-  activities: any[] | null = null;
+  activities: ListedActivity[] | null = null;
   loadError = '';
   private subscription?: Subscription;
 

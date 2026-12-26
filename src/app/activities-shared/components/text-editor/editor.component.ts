@@ -134,12 +134,12 @@ export class EditorComponent {
     return false;
   }
 
-  focus($event: any) {
+  focus($event: unknown) {
     this.focused = true;
     this.blured = false;
   }
 
-  blur($event: any) {
+  blur($event: unknown) {
     this.focused = false;
     this.blured = true;
   }

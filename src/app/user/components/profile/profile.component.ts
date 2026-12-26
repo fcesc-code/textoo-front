@@ -26,7 +26,7 @@ import { LANGUAGES } from 'src/app/shared/constants/globals';
   styleUrls: ['./profile.component.sass'],
 })
 export class ProfileComponent implements OnInit, AfterContentInit {
-  supportedLanguages: any[] = LANGUAGES;
+  supportedLanguages = LANGUAGES;
   profileUser: UserDto;
 
   avatar: FormControl;

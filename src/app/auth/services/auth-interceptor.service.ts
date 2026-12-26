@@ -30,9 +30,9 @@ export class AuthInterceptorService implements HttpInterceptor {
   }
 
   intercept(
-    request: HttpRequest<any>,
+    request: HttpRequest<unknown>,
     next: HttpHandler
-  ): Observable<HttpEvent<any>> {
+  ): Observable<HttpEvent<unknown>> {
     this.spinnerService.show();
     this.accessToken = this.authService.getToken();
     if (this.accessToken) {
@@ -57,7 +57,7 @@ export class AuthInterceptorService implements HttpInterceptor {
     );
   }
 
-  private isLogin(request: HttpRequest<any>): boolean {
+  private isLogin(request: HttpRequest<unknown>): boolean {
     return (
       request.url === `${API_URL}/${API_CONTROLLERS.auth}/`
     );

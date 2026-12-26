@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
-import { filter, switchMap } from 'rxjs';
+import { filter, Subscription, switchMap } from 'rxjs';
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { SharedService } from 'src/app/shared/services/shared.service';
 import { ActivitiesGlobalService } from '../../services/activities-global.service';
 import { ActivitiesSharedService } from 'src/app/activities-shared/services/activities-shared.service';
 import { ConfirmService } from 'src/app/shared/services/confirm.service';
-import { EDITABLE_TYPES } from 'src/app/activities-shared/models/Activity.dto';
+import { EDITABLE_TYPES, ListedActivity } from 'src/app/activities-shared/models/Activity.dto';
 
 @Component({
   standalone: false,
@@ -16,10 +16,10 @@ import { EDITABLE_TYPES } from 'src/app/activities-shared/models/Activity.dto';
 })
 export class DashboardComponent implements OnDestroy, OnInit {
   /** Null until they arrive. */
-  activities: any[] | null = null;
+  activities: ListedActivity[] | null = null;
   loadError = '';
   deleteError = '';
-  subscription$: any;
+  subscription$?: Subscription;
   constructor(
     private activitiesGlobalService: ActivitiesGlobalService,
     private authService: AuthService,
@@ -36,7 +36,7 @@ export class DashboardComponent implements OnDestroy, OnInit {
     return EDITABLE_TYPES.includes(type);
   }
 
-  address({ type, _id }: any, screen: 'play' | 'edit'): string {
+  address({ type, _id }: ListedActivity, screen: 'play' | 'edit'): string {
     return `/activity/${type}/${screen}/${_id}`;
   }
 
@@ -57,7 +57,7 @@ export class DashboardComponent implements OnDestroy, OnInit {
     }
   }
 
-  removeActivity({ _id, type, title }: any): void {
+  removeActivity({ _id, type, title }: ListedActivity): void {
     this.deleteError = '';
     this.confirmService
       .ask({

@@ -1,4 +1,5 @@
-import { createReducer, on } from '@ngrx/store';
+import { Action, createReducer, on } from '@ngrx/store';
+import { Failure } from 'src/app/shared/services/shared.service';
 import { AUTH_ACTIONS } from '../actions/auth.actions';
 import { AuthToken } from '../models/Auth.dto';
 
@@ -6,7 +7,7 @@ export interface AuthState {
   auth: AuthToken;
   loading: boolean;
   loaded: boolean;
-  error: any;
+  error: Failure | null;
 }
 
 const authInitialState: AuthState = {
@@ -66,6 +67,6 @@ const _authReducer = createReducer(
   })
 );
 
-export function authReducer(state: any, action: any) {
+export function authReducer(state: AuthState | undefined, action: Action) {
   return _authReducer(state, action);
 }
