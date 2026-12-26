@@ -81,6 +81,8 @@
       }
     </section>
 
+    <app-class-games [classId]="data._id" [teacher]="true"></app-class-games>
+
     <section class="mt-4 rounded-lg border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="students">
       <h2 id="students" class="mb-4 text-xl font-semibold text-emerald-900">
         Alumnes ({{ data.students.length }})

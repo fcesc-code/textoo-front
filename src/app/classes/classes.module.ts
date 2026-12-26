@@ -7,6 +7,7 @@ import { ProgressChartsModule } from '../progress/progress-charts.module';
 import { SharedModule } from '../shared/shared.module';
 import { AttendedClassComponent } from './components/attended-class/attended-class.component';
 import { ClassActivitiesComponent } from './components/class-activities/class-activities.component';
+import { ClassGamesComponent } from './components/class-games/class-games.component';
 import { ClassStudentComponent } from './components/class-student/class-student.component';
 import { ClassesListComponent } from './components/classes-list/classes-list.component';
 import { TaughtClassComponent } from './components/taught-class/taught-class.component';
@@ -44,6 +45,7 @@ export const CLASSES_ROUTES: Routes = [
   declarations: [
     AttendedClassComponent,
     ClassActivitiesComponent,
+    ClassGamesComponent,
     ClassStudentComponent,
     ClassesListComponent,
     TaughtClassComponent,

@@ -46,10 +46,4 @@ export class UserService {
       })
       .pipe(catchError(this.sharedService.handleError));
   }
-
-  getAllUsers(): Observable<UserDto[]> {
-    return this.http
-      .get<UserDto[]>(`${this.API}/all`)
-      .pipe(catchError(this.sharedService.handleError));
-  }
 }

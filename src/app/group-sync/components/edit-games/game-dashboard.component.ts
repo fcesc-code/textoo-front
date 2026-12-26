@@ -8,7 +8,6 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { Failure, SharedService } from 'src/app/shared/services/shared.service';
 import { Game, GameInput } from '../../interfaces/game.dto';
-import { PublicUser } from '../../interfaces/player.dto';
 import { toInputDate } from '../../utils/game.utils';
 import { GroupGameService } from '../../services/group-game.service';
 import { DatePickValidator } from '../../validators/greater-than-today.validator';
@@ -33,7 +32,8 @@ export class GameDashboardComponent implements OnInit {
   start: FormControl;
   title: FormControl;
   id: string;
-  players: PublicUser[];
+  /** Whose students are invited. */
+  classId = '';
   feedback = '';
 
   constructor(
@@ -54,7 +54,6 @@ export class GameDashboardComponent implements OnInit {
         closed: false,
       },
     } as Partial<Game>;
-    this.players = [];
 
     this.title = new FormControl('', [
       Validators.required,
@@ -95,6 +94,8 @@ export class GameDashboardComponent implements OnInit {
 
   ngOnInit(): void {
     this.id = this.getId();
+    this.classId =
+      this.activatedRoute.snapshot.queryParamMap.get('class') || '';
     this.loadGame();
   }
 
@@ -111,7 +112,7 @@ export class GameDashboardComponent implements OnInit {
       this.activityTitle.setValue(game.info.activityTitle);
       this.maxTime.setValue(game.status.maxTime);
       this.start.setValue(toInputDate(game.status.start));
-      this.players = game.players;
+      this.classId = game.classId || '';
       this.activityIdStart = game.info.activityId;
     } catch (error) {
       this.failure("No s'ha pogut carregar la partida.", error);
@@ -141,7 +142,7 @@ export class GameDashboardComponent implements OnInit {
       activityId: this.activityId.value,
       start: new Date(this.start.value).toISOString(),
       maxTime: Number(this.maxTime.value) || 0,
-      players: this.players.map(({ userId }) => userId),
+      ...(this.classId ? { classId: this.classId } : {}),
     };
   }
 
@@ -177,9 +178,5 @@ export class GameDashboardComponent implements OnInit {
   failure(message: string, error: unknown) {
     this.feedback = message;
     this.sharedService.errorLog(error);
-  }
-
-  invitePlayersResponse(eventData: PublicUser[]): void {
-    this.players = eventData;
   }
 }

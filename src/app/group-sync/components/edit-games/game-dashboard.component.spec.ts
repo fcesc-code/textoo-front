@@ -14,6 +14,7 @@ describe('group-sync > components > edit-games > GameDashboardComponent', () => 
   let fixture: ComponentFixture<GameDashboardComponent>;
   let component: GameDashboardComponent;
   let id: string | null;
+  let classId: string | null;
   let db: jasmine.SpyObj<GroupGameService>;
   let router: jasmine.SpyObj<Router>;
   const START = new Date(Date.now() + 3_600_000);
@@ -32,10 +33,10 @@ describe('group-sync > components > edit-games > GameDashboardComponent', () => 
     component.maxTime.setValue(300);
     component.start.setValue(toInputDate(START));
     component.pickedActivity({ id: ACTIVITY._id, title: ACTIVITY.title });
-    component.invitePlayersResponse([ANNA]);
   };
 
   beforeEach(async () => {
+    classId = null;
     db = jasmine.createSpyObj('GroupGameService', [
       'createGame',
       'updateGame',
@@ -58,7 +59,10 @@ describe('group-sync > components > edit-games > GameDashboardComponent', () => 
         { provide: Router, useValue: router },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => id } } },
+          useValue: { snapshot: {
+              paramMap: { get: () => id },
+              queryParamMap: { get: () => classId },
+            } },
         },
       ],
     }).compileComponents();
@@ -80,9 +84,16 @@ describe('group-sync > components > edit-games > GameDashboardComponent', () => 
       activityId: ACTIVITY._id,
       start: START.toISOString(),
       maxTime: 300,
-      players: ['anna'],
     });
     expect(router.navigateByUrl).toHaveBeenCalledWith('/games/dashboard');
+  });
+
+  it('should create a game for the class it comes from', async () => {
+    classId = 'c1';
+    await create(null);
+    fill();
+    await component.createOrUpdate();
+    expect(db.createGame.calls.mostRecent().args[0].classId).toBe('c1');
   });
 
   it('should explain what is missing instead of saving', async () => {
@@ -112,6 +123,7 @@ describe('group-sync > components > edit-games > GameDashboardComponent', () => 
     db.getGame.and.resolveTo(
       toGame('game', {
         title: 'An existing game',
+        classId: 'c2',
         info: { activityId: ACTIVITY._id, activityTitle: ACTIVITY.title },
         status: { start: START.toISOString(), maxTime: 480 },
         players: [toPlayer(ANNA)],
@@ -121,7 +133,9 @@ describe('group-sync > components > edit-games > GameDashboardComponent', () => 
     expect(component.title.value).toBe('An existing game');
     expect(component.start.value).toBe(toInputDate(START));
     await component.createOrUpdate();
-    expect(db.updateGame.calls.mostRecent().args[0]).toBe('game');
+    const [code, game] = db.updateGame.calls.mostRecent().args;
+    expect(code).toBe('game');
+    expect(game.classId).toBe('c2');
     expect(db.createGame).not.toHaveBeenCalled();
   });
 

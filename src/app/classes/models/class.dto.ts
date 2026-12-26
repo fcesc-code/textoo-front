@@ -38,6 +38,16 @@ export interface AttendedClass {
   activities: (ClassActivity & { last: number | null })[];
 }
 
+export interface ClassGame {
+  code: string;
+  title: string;
+  activityTitle: string;
+  start: string;
+  /** In seconds. Without a limit, 0. */
+  maxTime: number;
+  closed: boolean;
+}
+
 export interface Student {
   user: string;
   alias: string;

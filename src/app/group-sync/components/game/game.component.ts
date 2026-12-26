@@ -119,8 +119,9 @@ export class GameComponent implements OnInit, OnDestroy {
     return !!this.game && hasEnded(this.game, this.now());
   }
 
+  /** After joining: some activities are only for the players. */
   showActivity(): boolean {
-    return !this.answeredBefore && !this.hasEnded();
+    return this.arrived && !this.answeredBefore && !this.hasEnded();
   }
 
   /** In the clock of this computer. */

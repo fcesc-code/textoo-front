@@ -91,6 +91,32 @@ describe('classes > components', () => {
       }),
       asTeacher: of(TAUGHT),
       student: of({ ...MOCK_PROGRESS, alias: 'pau', className: '3r B' }),
+      games: of([
+        {
+          code: 'ABC234',
+          title: 'Repàs',
+          activityTitle: 'Els animals',
+          start: '2020-01-01T10:00:00.000Z',
+          maxTime: 0,
+          closed: false,
+        },
+        {
+          code: 'ABC235',
+          title: 'La vella',
+          activityTitle: 'Els animals',
+          start: '2020-01-01T10:00:00.000Z',
+          maxTime: 60,
+          closed: false,
+        },
+        {
+          code: 'ABC236',
+          title: 'La propera',
+          activityTitle: 'Els animals',
+          start: '2120-01-01T10:00:00.000Z',
+          maxTime: 60,
+          closed: false,
+        },
+      ]),
       leave: of(undefined),
       rename: of(undefined),
       setActivities: of(undefined),
@@ -184,6 +210,25 @@ describe('classes > components', () => {
     expect(text()).toContain('Nom desat.');
     press('Esborrar la classe');
     expect(service.delete).toHaveBeenCalledOnceWith('c1');
+  });
+
+  it('should show the games of the class', () => {
+    const student = page(AttendedClassComponent);
+    expect(student.text()).toContain('Els animals · ja ha començat');
+    expect(student.text()).toContain('Els animals · acabada, del 1/1/2020');
+    expect(student.text()).toContain('Els animals · comença el 1/1/2120');
+    const links = Array.from(
+      student.element.querySelectorAll('a[href^="/games/"]')
+    ).map((link) => [link.getAttribute('href'), link.textContent!.trim()]);
+    expect(links).toEqual([
+      ['/games/join/ABC234', 'Entrar'],
+      ['/games/join/ABC235', 'Resultats'],
+      ['/games/join/ABC236', 'Entrar'],
+    ]);
+    const teacher = page(TaughtClassComponent);
+    expect(
+      teacher.element.querySelector('a[href="/games/create?class=c1"]')
+    ).not.toBeNull();
   });
 
   it('should choose the activities of the class', () => {

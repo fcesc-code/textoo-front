@@ -26,8 +26,8 @@ export interface GameInput {
   start: string;
   /** In seconds. Without a limit, 0. */
   maxTime: number;
-  /** The ids of those who are invited. */
-  players: string[];
+  /** Its students are invited. The others need the code. */
+  classId?: string;
 }
 
 export interface GameArrival {
@@ -46,6 +46,8 @@ export interface SavedAnswer {
 export interface Game {
   id: string;
   title: string;
+  /** The class that plays it, if there is one. */
+  classId?: string;
   players: Player[];
   groupScores: GroupScore;
   status: gameStatus;
