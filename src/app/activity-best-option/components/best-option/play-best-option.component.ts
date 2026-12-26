@@ -1,9 +1,7 @@
 import { ChangeDetectionStrategy, Component,
-  EventEmitter,
   Input,
   OnDestroy,
-  OnInit,
-  Output } from '@angular/core';
+  OnInit } from '@angular/core';
 import { ActivitiesSharedService } from 'src/app/activities-shared/services/activities-shared.service';
 import {
   ActivityBestOption,
@@ -47,8 +45,6 @@ export class PlayBestOptionComponent
   questions!: Question_ActivityBestOption[];
   answers!: Answer;
 
-  played!: PlayedActivity;
-  private startedAt = Date.now();
   reviewText = '';
   reviewItems: ReviewItem[] = [];
 
@@ -62,7 +58,6 @@ export class PlayBestOptionComponent
     super();
   }
   @Input() game: string = '';
-  @Output() answerEvent: EventEmitter<PlayedActivity> = new EventEmitter();
 
   ngOnInit(): void {
     this.selectedOptions = [];
@@ -116,29 +111,38 @@ export class PlayBestOptionComponent
     return [...this.chosenOptions().values()].some((option) => option >= 0);
   }
 
-  setAnswers(): Answer {
-    const chosen = this.chosenOptions();
-    const answers = checkOptions(this.questions, chosen);
-    this.reviewItems = reviewItems(this.questions, answers);
-    this.reviewText = reviewText(
-      this.textWithQuestions,
-      this.questions,
-      this.reviewItems
-    );
-    this.played = {
-      ...this.whatWasPlayed(),
-      choices: Array.from(chosen, ([question, option]) => ({
+  protected readAnswers(): PlayedActivity {
+    return {
+      ...this.whatWasPlayed(this.activity.id),
+      choices: Array.from(this.chosenOptions(), ([question, option]) => ({
         question,
         option,
       })).filter(({ option }) => option >= 0),
     };
+  }
+
+  protected correct(solved: ActivityBestOption): void {
+    const questions = CustomArrayMethods.arraySort(
+      solved.questions || [],
+      'position'
+    );
+    const chosen = new Map(
+      this.played.choices!.map((c): [string, number] => [c.question, c.option])
+    );
+    const answers = checkOptions(questions, chosen);
+    this.reviewItems = reviewItems(questions, answers);
+    this.reviewText = reviewText(
+      solved.text,
+      questions,
+      this.reviewItems
+    );
     const count = (type: AnswerType) =>
       answers.filter(({ value }) => value === type).length;
 
     const { userId } = this.authService.getUser();
 
-    const ANSWER = new Answer({
-      total: this.questions.length,
+    this.answers = new Answer({
+      total: questions.length,
       correct: count(AnswerType.CORRECT),
       incorrect: count(AnswerType.INCORRECT),
       pointsPerQuestion: this.activity.scores.scorePerQuestion,
@@ -146,28 +150,6 @@ export class PlayBestOptionComponent
       userId: userId,
       answers,
     });
-
-    this.answerEvent.emit(this.played);
-    return ANSWER;
   }
 
-  private whatWasPlayed() {
-    const seconds = Math.round((Date.now() - this.startedAt) / 1000);
-    return {
-      activityId: this.activity.id,
-      // A page can be open for days, or the clock can change.
-      seconds: Math.min(Math.max(seconds, 0), 86_400),
-      game: this.multiplayer,
-    };
-  }
-
-  getResults(): void {
-    this.answers = this.setAnswers();
-    this.completed = true;
-  }
-
-  replay(): void {
-    this.completed = !this.completed;
-    this.startedAt = Date.now();
-  }
 }

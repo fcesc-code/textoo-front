@@ -86,6 +86,12 @@ export class SharedService {
     if (/does not accept answers/i.test(message)) {
       return "La partida no accepta respostes: ja s'ha acabat o encara no ha començat.";
     }
+    if (/in a game with this activity/i.test(message)) {
+      return "Estàs en una partida amb aquesta activitat. En podràs veure les solucions quan s'acabi.";
+    }
+    if (/is a game with this activity/i.test(message)) {
+      return "S'està jugant una partida amb aquesta activitat. Entra amb el teu compte per veure'n les solucions.";
+    }
     return (
       BY_STATUS[status] ||
       "Alguna cosa ha fallat. Torna-ho a provar d'aquí a una estona."

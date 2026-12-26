@@ -10,5 +10,4 @@ import { AnswerScores } from 'src/app/activities-shared/models/Answer.dto';
 })
 export class ActivityResultsComponent {
   @Input() answer: AnswerScores = {} as AnswerScores;
-  @Input() multiplayer: boolean = false;
 }

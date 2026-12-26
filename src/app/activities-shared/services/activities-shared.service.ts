@@ -26,8 +26,17 @@ export class ActivitiesSharedService {
   }
 
   getActivityById(id: string): Observable<any> {
+    return this.get(id);
+  }
+
+  /** The whole activity: to correct what was answered, or to edit it. */
+  getSolutions(id: string): Observable<any> {
+    return this.get(`${id}/solutions`);
+  }
+
+  private get(path: string): Observable<any> {
     return this.http
-      .get<any>(`${this.API}/${id}`)
+      .get<any>(`${this.API}/${path}`)
       .pipe(
         catchError(this.sharedService.handleError),
         switchMap((activity) =>

@@ -17,10 +17,19 @@ import {
   ParamMap,
   Params,
 } from '@angular/router';
-import { of, ReplaySubject } from 'rxjs';
+import { of, ReplaySubject, throwError } from 'rxjs';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { ActivityBestOptionModule } from '../../activity-best-option.module';
 import { By } from '@angular/platform-browser';
+
+/** As it arrives to play it. */
+const UNSOLVED: any = {
+  ...MOCK_ACTIVITY_BEST_OPTION,
+  questions: MOCK_ACTIVITY_BEST_OPTION.questions.map((question) => ({
+    ...question,
+    options: question.options.map(({ text, index }) => ({ text, index })),
+  })),
+};
 
 class ActivatedRouteStub implements Partial<ActivatedRoute> {
   private _paramMap!: ParamMap;
@@ -51,6 +60,7 @@ describe('PlayBestOptionComponent', () => {
   class TemporalComponentForRoutes {}
   let activitiesSharedService: ActivitiesSharedService;
   let debugElement: DebugElement;
+  let getSolutions: jasmine.Spy;
 
   const TITLE = 'Play best-option Component';
   const MOCK_ACTIVITY_ID = MOCK_ACTIVITY_BEST_OPTION._id;
@@ -82,8 +92,12 @@ describe('PlayBestOptionComponent', () => {
   beforeEach(() => {
     activitiesSharedService = TestBed.inject(ActivitiesSharedService);
     spyOn(activitiesSharedService, 'getActivityById').and.returnValue(
-      of(MOCK_ACTIVITY_BEST_OPTION)
+      of(UNSOLVED)
     );
+    getSolutions = spyOn(
+      activitiesSharedService,
+      'getSolutions'
+    ).and.returnValue(of(MOCK_ACTIVITY_BEST_OPTION));
     fixture = TestBed.createComponent(PlayBestOptionComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -119,6 +133,47 @@ describe('PlayBestOptionComponent', () => {
       game: false,
       choices: [],
     });
+  });
+
+  it('should ask for the solutions only to correct', () => {
+    expect(getSolutions).not.toHaveBeenCalled();
+    component.getResults();
+    fixture.detectChanges();
+    expect(getSolutions).toHaveBeenCalledOnceWith(MOCK_ACTIVITY_ID);
+    const { questions } = component.answers.scores;
+    expect(questions.total).toBeGreaterThan(0);
+    expect(questions.unanswered).toBe(questions.total);
+    expect(component.reviewItems.every(({ right }) => !!right)).toBeTrue();
+  });
+
+  it('should not ask for the solutions in a game', () => {
+    const sent = jasmine.createSpy();
+    component.answerEvent.subscribe(sent);
+    component.multiplayer = true;
+    component.getResults();
+    component.getResults();
+    fixture.detectChanges();
+    expect(getSolutions).not.toHaveBeenCalled();
+    expect(sent).toHaveBeenCalledOnceWith(component.played);
+    const page = fixture.nativeElement;
+    expect(page.querySelector('#waiting')).not.toBeNull();
+    expect(page.querySelector('app-activity-results')).toBeNull();
+  });
+
+  it('should keep what is answered when it can not be corrected', () => {
+    getSolutions.and.returnValue(
+      throwError(() => ({ status: 0, message: '' }))
+    );
+    component.getResults();
+    fixture.detectChanges();
+    expect(component.completed).toBeFalse();
+    const page = fixture.nativeElement;
+    expect(page.querySelector('#checkError').textContent).toContain('connexió');
+    getSolutions.and.returnValue(of(MOCK_ACTIVITY_BEST_OPTION));
+    component.getResults();
+    fixture.detectChanges();
+    expect(component.completed).toBeTrue();
+    expect(page.querySelector('#checkError')).toBeNull();
   });
 
   it(`${TITLE} 3 > should set completed to false if replay button is triggered`, () => {

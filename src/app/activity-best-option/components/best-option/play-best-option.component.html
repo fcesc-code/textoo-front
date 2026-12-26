@@ -25,18 +25,24 @@
       ></section>
     </div>
   }
-  @if (this.completed && this.answers) {
+  @if (this.completed && this.multiplayer) {
+    <p class="my-6 text-center" id="waiting">
+      Espera a que completin la resta de jugadors per veure els resultats de tothom.
+    </p>
+  }
+  @if (this.checkError) {
+    <p class="my-4 text-center text-red-800" role="alert" id="checkError">
+      No s'ha pogut corregir. {{ this.checkError }}
+    </p>
+  }
+  @if (this.completed && !this.multiplayer && this.answers) {
     <div
       class="mx-auto w-[95%] sm:w-[90%] md:w-[85%]"
       >
       <app-activity-results
-        [multiplayer]="multiplayer"
         [answer]="this.answers.scores"
       ></app-activity-results>
-      @if (!multiplayer) {
         <app-save-result [played]="played"></app-save-result>
-      }
-      @if (!multiplayer) {
         <app-activity-review [items]="reviewItems">
           <div
             class="leading-relaxed"
@@ -44,7 +50,6 @@
             [innerHtml]="reviewText | sanitize"
           ></div>
         </app-activity-review>
-      }
     </div>
   }
   @if (this.activity) {
@@ -74,7 +79,8 @@
               class="my-2 mx-3"
               id="showResults"
               (click)="this.getResults()"
-              text="Validar"
+              [text]="this.checking ? 'Corregint...' : 'Validar'"
+              [disabled]="this.checking"
               [main]="true"
             ></app-button>
           }

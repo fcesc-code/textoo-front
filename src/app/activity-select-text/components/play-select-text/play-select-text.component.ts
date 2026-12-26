@@ -2,12 +2,10 @@ import {
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
-  EventEmitter,
   Input,
   OnChanges,
   OnDestroy,
   OnInit,
-  Output,
 } from '@angular/core';
 import { ActivitiesSharedService } from '../../../activities-shared/services/activities-shared.service';
 import {
@@ -65,8 +63,6 @@ export class PlaySelectTextComponent
   idHighlightedSelector: string = 'activityHighlightedText';
   answers!: Answer;
 
-  played!: PlayedActivity;
-  private startedAt = Date.now();
   reviewText = '';
   reviewItems: ReviewItem[] = [];
 
@@ -81,7 +77,6 @@ export class PlaySelectTextComponent
     this.selectedText = [];
   }
   @Input() game: string = '';
-  @Output() answerEvent: EventEmitter<PlayedActivity> = new EventEmitter();
 
   ngOnInit(): void {
     const activityId = this.getId();
@@ -178,23 +173,29 @@ export class PlaySelectTextComponent
     return this.selectedText.length > 0;
   }
 
-  setAnswers(): Answer {
-    const answers = checkSelections(this.selectedText, this.activity.positions);
-    this.played = {
-      ...this.whatWasPlayed(),
+  protected readAnswers(): PlayedActivity {
+    return {
+      ...this.whatWasPlayed(this.activity.id),
       selections: this.selectedText.map(({ start, end }) => ({ start, end })),
     };
+  }
+
+  protected correct({ text, positions }: ActivitySelectText): void {
+    const selections = this.played.selections!.map((place) => ({
+      ...place,
+      selected: text.slice(place.start, place.end + 1),
+    }));
+    const answers = checkSelections(selections, positions);
     const count = (type: AnswerType) =>
       answers.filter(({ value }) => value === type).length;
 
-    const { text, positions } = this.activity;
     this.reviewText = reviewText(text, answers, positions);
     this.reviewItems = reviewItems(text, answers, positions);
 
     const { userId } = this.authService.getUser();
 
-    const ANSWER = new Answer({
-      total: this.activity?.positions?.length,
+    this.answers = new Answer({
+      total: positions.length,
       correct: count(AnswerType.CORRECT),
       incorrect: count(AnswerType.INCORRECT),
       unanswered: count(AnswerType.UNANSWERED),
@@ -203,30 +204,8 @@ export class PlaySelectTextComponent
       userId: userId,
       answers,
     });
-
-    this.answerEvent.emit(this.played);
-    return ANSWER;
   }
 
-  private whatWasPlayed() {
-    const seconds = Math.round((Date.now() - this.startedAt) / 1000);
-    return {
-      activityId: this.activity.id,
-      // A page can be open for days, or the clock can change.
-      seconds: Math.min(Math.max(seconds, 0), 86_400),
-      game: this.multiplayer,
-    };
-  }
-
-  getResults(): void {
-    this.answers = this.setAnswers();
-    this.completed = true;
-  }
-
-  replay(): void {
-    this.completed = !this.completed;
-    this.startedAt = Date.now();
-  }
 
   removeSelections(): void {
     this.selectedText = [];

@@ -92,7 +92,7 @@ export abstract class ActivityEditor implements OnInit, OnDestroy {
       return;
     }
     this.subscription$ = this.activitiesSharedService
-      .getActivityById(id)
+      .getSolutions(id)
       .subscribe({
         next: (activity) => this.open(activity),
         error: (error) => {

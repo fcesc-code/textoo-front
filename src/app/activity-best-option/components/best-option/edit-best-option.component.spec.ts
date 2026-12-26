@@ -38,7 +38,7 @@ describe('activity-best-option > EditBestOptionComponent', () => {
   let http: HttpTestingController;
 
   const open = async (activity: any) => {
-    http.expectOne((request) => request.url.endsWith(ID)).flush(activity);
+    http.expectOne((request) => request.url.endsWith(`${ID}/solutions`)).flush(activity);
     if (component.openingError) return;
     await loadText();
   };

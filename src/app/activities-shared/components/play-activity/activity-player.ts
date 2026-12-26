@@ -1,21 +1,79 @@
-import { Directive, HostListener, inject, Input } from '@angular/core';
+import {
+  Directive,
+  EventEmitter,
+  HostListener,
+  inject,
+  Input,
+  Output,
+} from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { CanDeactivateFn } from '@angular/router';
-import { Observable, of } from 'rxjs';
+import { finalize, Observable, of } from 'rxjs';
+import { PlayedActivity } from 'src/app/progress/services/results.service';
 import { ConfirmService } from 'src/app/shared/services/confirm.service';
+import { SharedService } from 'src/app/shared/services/shared.service';
 import { pageTitle } from 'src/app/shared/services/page-title.strategy';
+import { ActivitiesSharedService } from '../../services/activities-shared.service';
 
 /** What is the same for all the types: not losing what was answered. */
 @Directive()
 export abstract class ActivityPlayer {
   @Input() multiplayer = false;
+  @Output() answerEvent = new EventEmitter<PlayedActivity>();
   completed = false;
+  /** Asking for the solutions. */
+  checking = false;
+  checkError = '';
+  /** What was answered. */
+  played!: PlayedActivity;
+  protected startedAt = Date.now();
+  private activities = inject(ActivitiesSharedService);
+  private shared = inject(SharedService);
   private confirmService = inject(ConfirmService);
   private title = inject(Title);
 
-  /** Corrects the answers and shows the results. */
-  abstract getResults(): void;
+  protected abstract readAnswers(): PlayedActivity;
+  /** Shows how it has gone. */
+  protected abstract correct(solved: any): void;
   protected abstract hasAnswers(): boolean;
+
+  /** In a game, the solutions do not arrive here: the API corrects. */
+  getResults(): void {
+    if (this.checking || this.completed) return;
+    this.played = this.readAnswers();
+    if (this.multiplayer) {
+      this.completed = true;
+      this.answerEvent.emit(this.played);
+      return;
+    }
+    this.checking = true;
+    this.checkError = '';
+    this.activities
+      .getSolutions(this.played.activityId)
+      .pipe(finalize(() => (this.checking = false)))
+      .subscribe({
+        next: (solved) => {
+          this.correct(solved);
+          this.completed = true;
+        },
+        error: (error) => (this.checkError = this.shared.errorMessage(error)),
+      });
+  }
+
+  replay(): void {
+    this.completed = false;
+    this.startedAt = Date.now();
+  }
+
+  protected whatWasPlayed(activityId: string) {
+    const seconds = Math.round((Date.now() - this.startedAt) / 1000);
+    return {
+      activityId,
+      // A page can be open for days, or the clock can change.
+      seconds: Math.min(Math.max(seconds, 0), 86_400),
+      game: this.multiplayer,
+    };
+  }
 
   canLeave(): Observable<boolean> {
     if (!this.unfinished()) return of(true);
