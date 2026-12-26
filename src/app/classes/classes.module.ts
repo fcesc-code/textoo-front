@@ -16,10 +16,26 @@ export const CLASSES_ROUTES: Routes = [
     path: '',
     canActivateChild: [sessionGuard],
     children: [
-      { path: '', component: ClassesListComponent },
-      { path: ':id', component: AttendedClassComponent },
-      { path: ':id/results', component: TaughtClassComponent },
-      { path: ':id/results/:student', component: ClassStudentComponent },
+      {
+        path: '',
+        title: 'Classes',
+        component: ClassesListComponent,
+      },
+      {
+        path: ':id',
+        title: 'Classe',
+        component: AttendedClassComponent,
+      },
+      {
+        path: ':id/results',
+        title: 'Resultats de la classe',
+        component: TaughtClassComponent,
+      },
+      {
+        path: ':id/results/:student',
+        title: "Progrés d'un alumne",
+        component: ClassStudentComponent,
+      },
     ],
   },
 ];

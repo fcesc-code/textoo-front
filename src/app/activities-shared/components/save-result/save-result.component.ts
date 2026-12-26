@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, Input, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { AuthService } from 'src/app/auth/services/auth.service';
 import {
   PlayedActivity,
   ResultsService,
@@ -11,6 +13,24 @@ import { SharedService } from 'src/app/shared/services/shared.service';
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-save-result',
   template: `
+    @if (visitor) {
+      <p class="mt-4 text-center sm:text-right">
+        Aquest resultat no es desa.
+        <a
+          class="font-semibold text-emerald-800 underline"
+          routerLink="/login"
+          [queryParams]="{ returnUrl: address }"
+          >Entra</a
+        >
+        o
+        <a
+          class="font-semibold text-emerald-800 underline"
+          routerLink="/user/register"
+          >crea un compte</a
+        >
+        per veure com avances.
+      </p>
+    }
     <p class="mt-4 text-center sm:text-right" role="status">{{ message }}</p>
     @if (error) {
       <p class="mt-4 text-center sm:text-right text-red-800" role="alert">
@@ -26,14 +46,20 @@ export class SaveResultComponent implements OnInit {
   @Input() played!: PlayedActivity;
   message = '';
   error = '';
+  visitor = false;
+  address = '';
 
   constructor(
     private resultsService: ResultsService,
-    private sharedService: SharedService
+    private sharedService: SharedService,
+    private authService: AuthService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
-    this.save();
+    this.visitor = !this.authService.getToken();
+    this.address = this.router.url;
+    if (!this.visitor) this.save();
   }
 
   // Not cancelled when leaving the page: it has to be saved anyway.

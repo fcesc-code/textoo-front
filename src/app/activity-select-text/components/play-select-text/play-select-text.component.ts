@@ -37,6 +37,7 @@ import {
   removeSubsets,
 } from './play-select-text.selections-utils';
 import { ReviewItem } from '../../../activities-shared/components/review/activity-review.component';
+import { ActivityPlayer } from 'src/app/activities-shared/components/play-activity/activity-player';
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { PlayedActivity } from 'src/app/progress/services/results.service';
 
@@ -48,6 +49,7 @@ import { PlayedActivity } from 'src/app/progress/services/results.service';
   styleUrls: ['./play-select-text.component.sass'],
 })
 export class PlaySelectTextComponent
+  extends ActivityPlayer
   implements OnInit, OnChanges, OnDestroy, AfterViewInit
 {
   activity$!: Subscription;
@@ -62,7 +64,6 @@ export class PlaySelectTextComponent
   );
   idHighlightedSelector: string = 'activityHighlightedText';
   answers!: Answer;
-  completed: boolean = false;
 
   played!: PlayedActivity;
   private startedAt = Date.now();
@@ -76,10 +77,10 @@ export class PlaySelectTextComponent
     private activatedRoute: ActivatedRoute,
     private authService: AuthService
   ) {
+    super();
     this.selectedText = [];
   }
   @Input() game: string = '';
-  @Input() multiplayer: boolean = false;
   @Output() answerEvent: EventEmitter<Answer> = new EventEmitter();
 
   ngOnInit(): void {
@@ -105,6 +106,7 @@ export class PlaySelectTextComponent
         .subscribe({
           next: (activity: ActivitySelectText) => {
             this.classInitializer(activity);
+            this.showTitle(activity.title);
             this.startedAt = Date.now();
           },
           error: (error) => {
@@ -170,6 +172,10 @@ export class PlaySelectTextComponent
 
   getText(): string {
     return this.activity?.text ? this.activity.text : '';
+  }
+
+  protected hasAnswers(): boolean {
+    return this.selectedText.length > 0;
   }
 
   setAnswers(): Answer {

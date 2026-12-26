@@ -8,10 +8,12 @@ import { ProfileComponent } from './components/profile/profile.component';
 export const routes: Routes = [
   {
     path: 'register',
+    title: 'Registre',
     component: RegisterComponent,
   },
   {
     path: 'profile',
+    title: 'El meu perfil',
     component: ProfileComponent,
     canActivate: [sessionGuard],
   },

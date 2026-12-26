@@ -24,6 +24,7 @@ import {
   reviewItems,
   reviewText,
 } from './play-best-option.review-utils';
+import { ActivityPlayer } from 'src/app/activities-shared/components/play-activity/activity-player';
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { PlayedActivity } from 'src/app/progress/services/results.service';
 
@@ -34,7 +35,10 @@ import { PlayedActivity } from 'src/app/progress/services/results.service';
   templateUrl: './play-best-option.component.html',
   styleUrls: ['./play-best-option.component.sass'],
 })
-export class PlayBestOptionComponent implements OnInit, OnDestroy {
+export class PlayBestOptionComponent
+  extends ActivityPlayer
+  implements OnInit, OnDestroy
+{
   activity$!: Subscription;
   activity!: ActivityBestOption;
   selectedOptions!: OptionSelection[];
@@ -42,7 +46,6 @@ export class PlayBestOptionComponent implements OnInit, OnDestroy {
   textWithQuestions!: string;
   questions!: Question_ActivityBestOption[];
   answers!: Answer;
-  completed: boolean = false;
 
   played!: PlayedActivity;
   private startedAt = Date.now();
@@ -55,9 +58,10 @@ export class PlayBestOptionComponent implements OnInit, OnDestroy {
     private activitiesSharedService: ActivitiesSharedService,
     private activatedRoute: ActivatedRoute,
     private authService: AuthService
-  ) {}
+  ) {
+    super();
+  }
   @Input() game: string = '';
-  @Input() multiplayer: boolean = false;
   @Output() answerEvent: EventEmitter<Answer> = new EventEmitter();
 
   ngOnInit(): void {
@@ -72,6 +76,7 @@ export class PlayBestOptionComponent implements OnInit, OnDestroy {
         .subscribe({
           next: (activity: ActivityBestOption) => {
             this.classInitializer(activity);
+            this.showTitle(activity.title);
             this.startedAt = Date.now();
             this.textWithQuestions = this.activity.text;
             this.questions = CustomArrayMethods.arraySort(
@@ -97,14 +102,22 @@ export class PlayBestOptionComponent implements OnInit, OnDestroy {
     ) as ActivityBestOption;
   }
 
-  setAnswers(): Answer {
+  private chosenOptions(): Map<string, number> {
     // The first option of each list is the empty one.
-    const chosen = new Map(
-      this.questions.map(({ id }): [string, number] => {
+    return new Map(
+      (this.questions ?? []).map(({ id }): [string, number] => {
         const list = document.getElementById(`${ID_PREFIX}${id}`);
         return [id, ((list as HTMLSelectElement)?.selectedIndex ?? 0) - 1];
       })
     );
+  }
+
+  protected hasAnswers(): boolean {
+    return [...this.chosenOptions().values()].some((option) => option >= 0);
+  }
+
+  setAnswers(): Answer {
+    const chosen = this.chosenOptions();
     const answers = checkOptions(this.questions, chosen);
     this.reviewItems = reviewItems(this.questions, answers);
     this.reviewText = reviewText(

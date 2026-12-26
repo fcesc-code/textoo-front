@@ -9,6 +9,7 @@ export const ID_PREFIX = 'SEL-';
 export const SELECT = {
   PREFIX: {
     OPEN_TAG: `<select class="${SELECT_CLASS}" id="${ID_PREFIX}`,
+    LABEL: '" aria-label="Pregunta ',
     CLOSE_TAG: `">${DEFAULT_OPTION_PLACEHOLDER}`,
   },
   SUFFIX: '</select>',

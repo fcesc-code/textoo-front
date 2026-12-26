@@ -180,6 +180,17 @@ describe('group-sync > components > game > GameComponent', () => {
     expect(text(fixture).querySelector('[role=alert]')).not.toBeNull();
   });
 
+  it('should collect the answers just before the end of the time', async () => {
+    games = new FakeGames(newData(inSeconds(-1)));
+    const { componentInstance } = await enter('anna');
+    const player = jasmine.createSpyObj('player', ['finish']);
+    (componentInstance as any).player = player;
+    componentInstance.collectAnswers(Date.now() + 50_000);
+    expect(player.finish).not.toHaveBeenCalled();
+    componentInstance.collectAnswers(Date.now() + 57_500);
+    expect(player.finish).toHaveBeenCalledTimes(1);
+  });
+
   it('should save the results once and show them at the end', async () => {
     games = new FakeGames(newData(inSeconds(-1)));
     const anna = await enter('anna');

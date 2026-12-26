@@ -40,6 +40,8 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatIconModule } from '@angular/material/icon';
 /* global services */
 import { AuthInterceptorService } from 'src/app/auth/services/auth-interceptor.service';
+import { TitleStrategy } from '@angular/router';
+import { PageTitleStrategy } from 'src/app/shared/services/page-title.strategy';
 import { UpdateService } from 'src/app/shared/services/update.service';
 /* globals and indexes */
 
@@ -71,6 +73,7 @@ import { UpdateService } from 'src/app/shared/services/update.service';
   ],
   providers: [
     provideZoneChangeDetection(),
+    { provide: TitleStrategy, useExisting: PageTitleStrategy },
     provideAppInitializer(() => inject(UpdateService).start()),
     provideHttpClient(withInterceptorsFromDi()),
     provideFirebaseApp(() => initializeApp(environment.firebase)),
