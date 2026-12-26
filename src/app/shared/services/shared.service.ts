@@ -66,6 +66,16 @@ export class SharedService {
     if (/new password is the current one/i.test(message)) {
       return "La clau nova és la mateixa que l'actual.";
     }
+    if (/class not found/i.test(message)) {
+      return "No hem trobat la classe. Si tens un codi, comprova que sigui aquest.";
+    }
+    if (/class is yours/i.test(message)) {
+      return 'Aquesta classe és teva: els altres hi entren amb el codi.';
+    }
+    if (/class is full/i.test(message)) return 'La classe és plena.';
+    if (/too many classes/i.test(message)) {
+      return "Tens massa classes. Esborra'n alguna abans de crear-ne més.";
+    }
     return (
       BY_STATUS[status] ||
       "Alguna cosa ha fallat. Torna-ho a provar d'aquí a una estona."

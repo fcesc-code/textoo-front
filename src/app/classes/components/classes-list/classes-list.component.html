@@ -1,0 +1,99 @@
+<div class="mx-auto mb-10 w-full max-w-5xl px-4">
+  <h1 class="py-4 text-center text-2xl font-bold text-emerald-900">Classes</h1>
+  @if (error) {
+    <p class="py-4 text-center text-red-800" role="alert">{{ error }}</p>
+  } @else if (!data) {
+    <p class="py-6 text-center" role="status">Estan arribant les dades...</p>
+  }
+  <div class="grid gap-4 md:grid-cols-2">
+    <section class="rounded-lg border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="attending">
+      <h2 id="attending" class="mb-4 text-xl font-semibold text-emerald-900">On soc alumne</h2>
+      <form (submit)="join($event)">
+        <label for="classCode" class="mb-1 block font-semibold"
+          >Codi de la classe</label
+        >
+        <div class="flex gap-2">
+          <input
+            id="classCode"
+            class="w-full rounded-md border border-slate-500 bg-white px-3 py-2"
+            [formControl]="code"
+            autocomplete="off"
+            autocapitalize="characters"
+            maxlength="12"
+            placeholder="per exemple, K7M2QX"
+            aria-describedby="joinHelp"
+          />
+          <button type="submit" [disabled]="busy" class="rounded-md bg-teal-700 px-4 py-2 font-semibold text-white hover:bg-teal-800 disabled:opacity-60">Entrar</button>
+        </div>
+        <p id="joinHelp" class="mt-2 text-sm text-slate-600">
+          En entrar-hi, qui porta la classe veurà el teu àlies i els teus
+          resultats de les activitats de la classe a partir d'ara. La resta del
+          teu progrés continua sent només teu. En pots sortir quan vulguis.
+        </p>
+      </form>
+      @if (joinError) {
+        <p class="mt-3 text-red-800" role="alert">{{ joinError }}</p>
+      }
+      <ul class="mt-4 flex flex-col gap-3">
+        @for (item of data?.attending; track item._id) {
+          <li class="border-t border-slate-200 pt-3">
+            <a class="font-semibold text-emerald-800 underline" [routerLink]="['/classes', item._id]">{{
+              item.name
+            }}</a>
+            <span class="block text-slate-600">
+              La porta {{ item.teacher }} · {{ item.activities }}
+              {{ item.activities === 1 ? "activitat" : "activitats" }}
+            </span>
+          </li>
+        }
+      </ul>
+      @if (data && !data.attending.length) {
+        <p class="text-slate-600">Encara no ets a cap classe.</p>
+      }
+    </section>
+    <section class="rounded-lg border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="teaching">
+      <h2 id="teaching" class="mb-4 text-xl font-semibold text-emerald-900">Les que porto jo</h2>
+      <form (submit)="create($event)">
+        <label for="className" class="mb-1 block font-semibold"
+          >Nom de la classe nova</label
+        >
+        <div class="flex gap-2">
+          <input
+            id="className"
+            class="w-full rounded-md border border-slate-500 bg-white px-3 py-2"
+            [formControl]="name"
+            autocomplete="off"
+            maxlength="80"
+            placeholder="per exemple, 3r B"
+          />
+          <button type="submit" [disabled]="busy" class="rounded-md bg-teal-700 px-4 py-2 font-semibold text-white hover:bg-teal-800 disabled:opacity-60">Crear</button>
+        </div>
+      </form>
+      @if (createError) {
+        <p class="mt-3 text-red-800" role="alert">{{ createError }}</p>
+      }
+      <ul class="mt-4 flex flex-col gap-3">
+        @for (item of data?.teaching; track item._id) {
+          <li class="border-t border-slate-200 pt-3">
+            <a
+              class="font-semibold text-emerald-800 underline"
+              [routerLink]="['/classes', item._id, 'results']"
+              >{{ item.name }}</a
+            >
+            <span class="block text-slate-600">
+              Codi {{ item.code }} · {{ item.members }}
+              {{ item.members === 1 ? "alumne" : "alumnes" }} ·
+              {{ item.activities }}
+              {{ item.activities === 1 ? "activitat" : "activitats" }}
+            </span>
+          </li>
+        }
+      </ul>
+      @if (data && !data.teaching.length) {
+        <p class="text-slate-600">
+          Crea una classe per posar activitats als alumnes i veure com avancen.
+        </p>
+      }
+    </section>
+  </div>
+</div>
