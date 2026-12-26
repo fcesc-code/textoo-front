@@ -10,7 +10,6 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { ActivityBestOptionRoutingModule } from './activity-best-option-routing.module';
 /* Pipes */
 import { AddOptionPipe } from './pipes/add-option.pipe';
-import { SanitizePipe } from './pipes/sanitize.pipe';
 /* Material */
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatButtonModule } from '@angular/material/button';
@@ -29,7 +28,6 @@ import { ActivitiesSharedModule } from '../activities-shared/activities-shared.m
 @NgModule({
   declarations: [
     AddOptionPipe,
-    SanitizePipe,
     PlayBestOptionComponent,
     EditBestOptionComponent,
     EditQuestionBestOptionComponent,
@@ -50,6 +48,6 @@ import { ActivitiesSharedModule } from '../activities-shared/activities-shared.m
     QuillModule.forRoot(),
   ],
   providers: [ActivitiesSharedService, UserService],
-  exports: [PlayBestOptionComponent, AddOptionPipe, SanitizePipe],
+  exports: [PlayBestOptionComponent, AddOptionPipe],
 })
 export class ActivityBestOptionModule {}

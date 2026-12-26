@@ -20,7 +20,6 @@ import { QuillModule } from 'ngx-quill';
 import { EditSelectTextComponent } from './components/edit-select-text/edit-select-text.component';
 import { FragmentEditorComponent } from './components/edit-select-text/fragment-editor.component';
 import { PlaySelectTextComponent } from './components/play-select-text/play-select-text.component';
-import { SanitizePipe } from './pipes/sanitize.pipe';
 
 @NgModule({
   declarations: [
@@ -29,7 +28,6 @@ import { SanitizePipe } from './pipes/sanitize.pipe';
     HighlightTextPipe,
     ImproveBreaklinesPipe,
     PlaySelectTextComponent,
-    SanitizePipe,
   ],
   imports: [
     CommonModule,
@@ -45,7 +43,6 @@ import { SanitizePipe } from './pipes/sanitize.pipe';
   exports: [
     PlaySelectTextComponent,
     HighlightTextPipe,
-    SanitizePipe,
     ImproveBreaklinesPipe,
   ],
 })
