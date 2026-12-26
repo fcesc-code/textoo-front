@@ -34,6 +34,15 @@
         [multiplayer]="multiplayer"
         [answer]="this.answers.scores"
       ></app-activity-results>
+      @if (!multiplayer) {
+        <app-activity-review [items]="reviewItems">
+          <div
+            class="leading-relaxed [&>p]:min-h-[1.5em]"
+            id="reviewText"
+            [innerHtml]="reviewText | sanitize"
+          ></div>
+        </app-activity-review>
+      }
     </div>
   }
   @if (this.activity) {

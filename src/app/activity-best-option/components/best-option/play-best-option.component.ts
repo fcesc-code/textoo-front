@@ -16,9 +16,14 @@ import { CustomArrayMethods } from 'src/app/shared/utils/arrays';
 import { ID_PREFIX } from '../../pipes/add-option.marks';
 import {
   Answer,
-  AnswerOption,
   AnswerType,
 } from 'src/app/activities-shared/models/Answer.dto';
+import { ReviewItem } from 'src/app/activities-shared/components/review/activity-review.component';
+import {
+  checkOptions,
+  reviewItems,
+  reviewText,
+} from './play-best-option.review-utils';
 import { AuthService } from 'src/app/auth/services/auth.service';
 
 @Component({
@@ -37,6 +42,9 @@ export class PlayBestOptionComponent implements OnInit, OnDestroy {
   questions!: Question_ActivityBestOption[];
   answers!: Answer;
   completed: boolean = false;
+
+  reviewText = '';
+  reviewItems: ReviewItem[] = [];
 
   openingError = '';
 
@@ -86,55 +94,33 @@ export class PlayBestOptionComponent implements OnInit, OnDestroy {
   }
 
   setAnswers(): Answer {
-    let correct = 0;
-    let incorrect = 0;
-    let answers: AnswerOption[] = [];
-
-    for (let question of this.questions) {
-      const USER_ANSWER_ELEMENT: any = document.querySelector(
-        `#${ID_PREFIX}${question.id}`
-      );
-
-      if (USER_ANSWER_ELEMENT) {
-        const USER_ANSWER_SELECTED =
-          USER_ANSWER_ELEMENT.options[USER_ANSWER_ELEMENT.selectedIndex];
-        const USER_ANSWER_TEXT = USER_ANSWER_SELECTED?.text;
-        const OPTIONS = new Map(
-          question.options.map((option) => [
-            option.text,
-            { index: option.index, value: option.correct },
-          ])
-        );
-        const RESULT = OPTIONS.get(USER_ANSWER_TEXT);
-        let value = AnswerType.UNANSWERED;
-
-        if (RESULT !== undefined) {
-          RESULT.value ? correct++ : incorrect++;
-          RESULT.value === true
-            ? (value = AnswerType.CORRECT)
-            : (value = AnswerType.INCORRECT);
-        }
-
-        const answer: AnswerOption = {
-          id: question.id,
-          selected: String(RESULT?.index || 0),
-          value: value,
-        };
-
-        answers.push(answer);
-      }
-    }
+    // The first option of each list is the empty one.
+    const chosen = new Map(
+      this.questions.map(({ id }): [string, number] => {
+        const list = document.getElementById(`${ID_PREFIX}${id}`);
+        return [id, ((list as HTMLSelectElement)?.selectedIndex ?? 0) - 1];
+      })
+    );
+    const answers = checkOptions(this.questions, chosen);
+    this.reviewItems = reviewItems(this.questions, answers);
+    this.reviewText = reviewText(
+      this.textWithQuestions,
+      this.questions,
+      this.reviewItems
+    );
+    const count = (type: AnswerType) =>
+      answers.filter(({ value }) => value === type).length;
 
     const { userId } = this.authService.getUser();
 
     const ANSWER = new Answer({
       total: this.questions.length,
-      correct: correct,
-      incorrect: incorrect,
+      correct: count(AnswerType.CORRECT),
+      incorrect: count(AnswerType.INCORRECT),
       pointsPerQuestion: this.activity.scores.scorePerQuestion,
       activityId: this.activity.id,
       userId: userId,
-      answers: answers,
+      answers,
     });
 
     this.answerEvent.emit(ANSWER);
