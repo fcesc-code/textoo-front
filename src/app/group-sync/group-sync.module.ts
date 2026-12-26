@@ -9,6 +9,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { ActivitiesGlobalModule } from '../activities-global/activities-global.module';
 import { ActivitySelectTextModule } from '../activity-select-text/activity-select-text.module';
 import { ActivityBestOptionModule } from '../activity-best-option/activity-best-option.module';
+import { ActivityTransformAspectModule } from '../activity-transform-aspect/activity-transform-aspect.module';
 /* Material */
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatButtonModule } from '@angular/material/button';
@@ -61,6 +62,7 @@ import { AddLeadingZeroPipe } from './pipes/addLeadingZero';
     MatButtonModule,
     ActivitySelectTextModule,
     ActivityBestOptionModule,
+    ActivityTransformAspectModule,
   ],
   providers: [UserService],
   exports: [],

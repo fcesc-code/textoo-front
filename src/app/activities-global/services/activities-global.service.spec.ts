@@ -44,18 +44,18 @@ describe('activities-global > services > sharedService', () => {
   it(`${TITLE} 2 > getAllActivities method should return a list of activities`, () => {
     service.getAllActivities().subscribe((activities) => {
       expect(activities).not.toBeFalsy();
-      // One of the three has no screen to play it.
-      expect(activities).toEqual([
-        MOCK_ACTIVITY_BEST_OPTION,
-        MOCK_ACTIVITY_SELECT_TEXT,
-      ]);
+      // The other has no screen to play it.
+      expect(activities).toEqual(MOCK_ACTIVITIES);
     });
 
     const req = mockHttp.expectOne(`${API}/all`);
 
     expect(req.request.method).toBe('GET');
 
-    req.flush(MOCK_ACTIVITIES);
+    req.flush([
+      ...MOCK_ACTIVITIES,
+      { ...MOCK_ACTIVITY_BEST_OPTION, type: 'fill_gaps' },
+    ]);
   });
 
   it(`${TITLE} 3 > getAllActivitiesByUserId should return a list of activites from a given user`, () => {
@@ -65,7 +65,10 @@ describe('activities-global > services > sharedService', () => {
     );
     service.getAllActivitiesByUserId(MOCK_USER_ID).subscribe((activities) => {
       expect(activities).not.toBeFalsy();
-      expect(activities.map(({ type }: any) => type)).toEqual(['select_text']);
+      expect(activities.map(({ type }: any) => type)).toEqual([
+        'select_text',
+        'transform_aspect',
+      ]);
     });
 
     const req = mockHttp.expectOne(`${API}/byUser/${MOCK_USER_ID}`);

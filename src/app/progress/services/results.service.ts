@@ -15,6 +15,7 @@ export interface PlayedActivity {
   seconds: number;
   game: boolean;
   choices?: { question: string; option: number }[];
+  texts?: { question: string; text: string }[];
   selections?: { start: number; end: number }[];
 }
 
