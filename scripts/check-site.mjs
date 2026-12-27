@@ -62,6 +62,11 @@ async function problemsPublished() {
   if (!policy?.includes("script-src 'self';")) {
     found.push('The page comes without its policy');
   }
+  // A browser that kept an old page would ask for files that are not there.
+  for (const path of ['', 'index.html', 'home', 'activities/dashboard']) {
+    const kept = (await get(path)).headers.get('cache-control');
+    if (kept !== 'no-cache') found.push(`/${path} can be an old copy: ${kept}`);
+  }
   const { status } = await get('chunk-missing.js');
   if (status !== 404) found.push(`A missing file answers ${status}`);
   return found;
