@@ -1,5 +1,5 @@
 <div class="w-full flex flex-col justify-start items-center mb-6">
-  <h1 class="font-bold text-2xl py-4 text-center text-emerald-900">
+  <h1 class="page-title">
     Les meves activitats
   </h1>
   <app-page-intro for="teach">Crea activitats, canvia-les i tria si són per a tothom o només per a les teves classes.</app-page-intro>
@@ -21,11 +21,6 @@
       >Transformar frases</a
     >
   </nav>
-  <a
-    routerLink="/progress/students"
-    class="mt-4 font-semibold text-emerald-800 underline"
-    >Resultats de les classes</a
-  >
   @if (loadError) {
     <p class="py-6 px-4 text-center" role="alert">{{ loadError }}</p>
   }
@@ -41,79 +36,14 @@
     </p>
   }
   @if (activities?.length) {
-    <section class="mt-6 w-full max-w-4xl px-4">
-      <app-activity-filters
-        #filters="activityFilters"
+    <section class="mt-6 w-full max-w-6xl px-4">
+      <app-activity-list
+        mode="own"
         [activities]="activities!"
         [remember]="true"
-      ></app-activity-filters>
-      <ul class="w-full">
-        @for (activity of filters.shown; track activity._id) {
-          <li class="my-4 rounded-lg border-2 border-slate-100 bg-white px-6 py-4 shadow-lg shadow-gray-200 hover:border-emerald-100 hover:shadow-emerald-300/20">
-            <div
-              class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start"
-            >
-              <div>
-                <h2 class="my-3 text-2xl font-semibold text-black">
-                  <a
-                    class="hover:underline"
-                    [routerLink]="address(activity, 'play')"
-                    >{{ activity.title }}</a
-                  >
-                </h2>
-                <p>{{ activity.task }}</p>
-                @if (isForClasses(activity)) {
-                  <p class="font-semibold text-emerald-800">
-                    Només per a les teves classes
-                  </p>
-                }
-                @if (activity.font?.author) {
-                  <p>Basat en: {{ activity.font.author }}</p>
-                }
-              </div>
-              <div class="shrink-0 text-slate-600 sm:text-right">
-                <p class="text-slate-900">
-                  <a
-                    class="ml-3 inline-block hover:text-teal-600"
-                    title="resultats"
-                    [attr.aria-label]="'resultats de ' + activity.title"
-                    [routerLink]="['/progress/students', activity._id]"
-                    ><mat-icon class="align-middle">bar_chart</mat-icon></a
-                  >
-                  @if (canEdit(activity)) {
-                    <a
-                      class="ml-3 inline-block hover:text-teal-600"
-                      title="edita"
-                      [attr.aria-label]="'edita ' + activity.title"
-                      [routerLink]="address(activity, 'edit')"
-                      ><mat-icon class="align-middle">edit</mat-icon></a
-                    >
-                  }
-                  <button
-                    type="button"
-                    class="ml-3 hover:text-red-600"
-                    title="esborra"
-                    [attr.aria-label]="'esborra ' + activity.title"
-                    (click)="removeActivity(activity)"
-                  >
-                    <mat-icon class="align-middle">delete</mat-icon>
-                  </button>
-                </p>
-                <p>creada: {{ activity.timestamps.created | date: "d/M/y" }}</p>
-                <p>
-                  modificada: {{ activity.timestamps.modified | date: "d/M/y" }}
-                </p>
-              </div>
-            </div>
-            <app-activity-tags
-              [activity]="activity"
-              [filters]="filters"
-            ></app-activity-tags>
-          </li>
-        } @empty {
-          <li class="py-6">Cap activitat no coincideix amb el que busques.</li>
-        }
-      </ul>
+        (removed)="removeActivity($event)"
+        (published)="publish($event)"
+      ></app-activity-list>
     </section>
   }
 </div>

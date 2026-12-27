@@ -1,5 +1,5 @@
-<div class="mx-auto mb-6 w-full max-w-3xl px-4">
-  <h1 class="py-6 text-center text-3xl font-semibold tracking-wide text-emerald-800">
+<div class="mx-auto mb-6 w-full max-w-5xl px-4">
+  <h1 class="page-title">
     Les meves partides
   </h1>
   <app-page-intro for="teach">Prepara una partida perquè tot el grup faci la mateixa activitat alhora, i comparteix-ne el codi.</app-page-intro>
@@ -24,45 +24,27 @@
       </ol>
     </div>
   } @else {
-    <p class="pt-6 text-center" role="status">
-      @if (filtersApplied()) {
-        {{ filteredUserGames.length }} de {{ userGames.length }} partides.
-      } @else {
-        {{ userGames.length }}
-        {{ userGames.length === 1 ? "partida" : "partides" }}.
-      }
-    </p>
-    <div class="flex flex-wrap justify-center gap-2 py-2">
-      <button
-        type="button"
-        class="button py-1"
-        (click)="filterByNotClosed()"
-      >
-        Només les que no han començat
-      </button>
-      @if (filtersApplied()) {
-        <button
-          type="button"
-          class="button py-1"
-          (click)="removeFilters()"
-        >
-          Veure-les totes
-        </button>
-      }
-    </div>
-  }
+    <app-list-tools
+      #list="listTools"
+      class="mt-6 block"
+      [items]="userGames"
+      [texts]="texts"
+      [nouns]="['partida', 'partides']"
+      hint="Títol o activitat"
+      [facets]="facets"
+      [orders]="orders"
+      [remember]="true"
+    >
   <ul class="w-full">
-    @for (game of filteredUserGames; track game.id) {
+    @for (game of list.visible; track game.id) {
       <li
-        class="my-4 rounded-lg border-2 border-slate-100 bg-white px-6 py-4 shadow-lg shadow-gray-200 hover:border-emerald-100 hover:shadow-emerald-300/20"
+        class="panel my-4"
       >
         <div
           class="my-3 flex flex-col items-center justify-between sm:flex-row sm:items-start"
         >
           <h2 class="text-2xl font-semibold text-black">
-            <a class="hover:underline" [routerLink]="['/games/join', game.id]">{{
-              game.title
-            }}</a>
+            <a class="hover:underline" [routerLink]="['/games/join', game.id]"><app-highlight [text]="game.title" [words]="list.words"></app-highlight></a>
           </h2>
           <div class="flex whitespace-nowrap text-slate-600">
             <a
@@ -85,7 +67,7 @@
         </div>
         <div class="flex flex-col justify-between gap-4 sm:flex-row">
           <div class="text-center sm:text-left">
-            <p>Activitat: {{ game.info.activityTitle }}</p>
+            <p>Activitat: <app-highlight [text]="game.info.activityTitle" [words]="list.words"></app-highlight></p>
             <p>Comença: {{ game.status.start | date: "d/M/y, H:mm" }}</p>
             <p>
               Temps màxim:
@@ -101,32 +83,30 @@
           </div>
           <app-game-code [code]="game.id"></app-game-code>
         </div>
-        <div class="mt-3 flex flex-wrap justify-center sm:justify-start">
-          <button
-            type="button"
-            class="mx-1 my-1 rounded-md bg-green-200 hover:bg-green-300 px-4 py-1"
-            (click)="filterByLanguage(game.info.language)"
-          >
-            {{ game.info.language | getLanguage }}
-          </button>
-          <button
-            type="button"
-            class="mx-1 my-1 rounded-md bg-lime-100 hover:bg-lime-200 px-4 py-1"
-            (click)="filterByType(game.info.type)"
-          >
-            {{ game.info.type | typeName }}
-          </button>
-          @for (keyword of game.info.keywords ?? []; track keyword) {
-            <button
-              type="button"
-              class="mx-1 my-1 rounded-md bg-emerald-100 hover:bg-emerald-200 px-4 py-1"
-              (click)="filterByKeyword(keyword)"
-            >
-              {{ keyword }}
-            </button>
+        <ul class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+          @for (tag of tagsOf(game); track tag.kind + tag.value) {
+            <li>
+              <button
+                type="button"
+                class="underline-offset-4 hover:underline"
+                [attr.aria-label]="'Filtrar per ' + nameOf(tag.kind, tag.value)"
+                (click)="list.add(tag.kind, tag.value)"
+              >
+                <app-tag
+                  [kind]="tag.kind"
+                  [value]="tag.value"
+                  [words]="tag.kind === 'keyword' ? list.words : []"
+                ></app-tag>
+              </button>
+            </li>
           }
-        </div>
+          @if (game.gradable) {
+            <li><app-tag kind="plain" value="Puntuable"></app-tag></li>
+          }
+        </ul>
       </li>
     }
   </ul>
+    </app-list-tools>
+  }
 </div>

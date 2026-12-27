@@ -26,11 +26,11 @@ describe('activities-global > components > mosaic > mosaicComponent', () => {
 
   it('should link to each activity', () => {
     const { element } = page(of(ALL));
-    const links = Array.from(element.querySelectorAll('h2 a'), (link) =>
+    const links = Array.from(element.querySelectorAll('.activity-title a'), (link) =>
       link.getAttribute('href')
     );
-    expect(links).toEqual(
-      ALL.map(({ type, _id }) => `/activity/${type}/play/${_id}`)
+    expect(links.sort()).toEqual(
+      ALL.map(({ type, _id }) => `/activity/${type}/play/${_id}`).sort()
     );
   });
 
@@ -40,9 +40,10 @@ describe('activities-global > components > mosaic > mosaicComponent', () => {
       .querySelector<HTMLElement>('[aria-label="Filtrar per triar opció"]')!
       .click();
     fixture.detectChanges();
-    expect(element.querySelectorAll('h2').length).toBe(1);
-    const select = element.querySelector<HTMLSelectElement>('#filterType')!;
-    expect(select.value).toBe('best_option');
+    expect(element.querySelectorAll('.activity-title').length).toBe(1);
+    expect(element.querySelector('app-chips')!.textContent).toContain(
+      'Tipus: triar opció'
+    );
   });
 
   it('should say that it is loading, or why it cannot', () => {

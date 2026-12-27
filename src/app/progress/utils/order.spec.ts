@@ -1,7 +1,7 @@
 import { PlayedTotals } from '../models/progress.dto';
-import { inOrder } from './order';
+import { ORDERS } from './order';
 
-describe('progress > utils > inOrder', () => {
+describe('progress > utils > ORDERS', () => {
   const made = (
     title: string,
     accuracy: number,
@@ -22,7 +22,8 @@ describe('progress > utils > inOrder', () => {
     made('C', 10, 2, 2, ['accents']),
   ];
   const titles = (order: string) =>
-    inOrder(LIST, order)
+    [...LIST]
+      .sort(ORDERS.find(({ id }) => id === order)!.compare)
       .map(({ title }) => title)
       .join('');
 
@@ -32,6 +33,6 @@ describe('progress > utils > inOrder', () => {
     expect(titles('best')).toBe('ABC');
     expect(titles('times')).toBe('ACB');
     expect(titles('topic')).toBe('CBA');
-    expect(titles('unknown')).toBe('BCA');
+    expect(titles('title')).toBe('ABC');
   });
 });

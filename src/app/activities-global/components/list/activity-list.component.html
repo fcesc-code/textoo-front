@@ -1,0 +1,255 @@
+<app-list-tools
+  #list="listTools"
+  [items]="activities"
+  [texts]="texts"
+  [nouns]="nouns"
+  hint="Títol, tema o autor"
+  [facets]="facets"
+  [orders]="orders"
+  [views]="true"
+  [remember]="remember"
+>
+  @if (list.view === "cards") {
+    <ul
+      class="grid w-full grid-cols-1 gap-6"
+      [class.md:grid-cols-2]="mode !== 'pick'"
+    >
+      @for (activity of list.visible; track activity._id) {
+        <li
+          class="flex min-w-0 flex-col gap-3 rounded-lg border border-slate-200 bg-white p-5"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <div
+              role="heading"
+              [attr.aria-level]="mode === 'pick' ? 3 : 2"
+              class="activity-title min-w-0 break-words text-xl font-semibold"
+            >
+              <ng-container
+                *ngTemplateOutlet="title; context: { $implicit: activity }"
+              ></ng-container>
+            </div>
+            <app-favourite class="shrink-0" [activity]="activity"></app-favourite>
+          </div>
+          @if (mode === "own") {
+            <p class="flex flex-wrap items-center gap-3">
+              <app-tag kind="state" [value]="stateOf(activity)"></app-tag>
+              @if (activity.lastUse) {
+                <span class="text-sm text-slate-600">
+                  Últim ús: {{ activity.lastUse | date: "d/M/y" }}
+                </span>
+              }
+            </p>
+            @if (activity.archived) {
+              <p class="text-sm">
+                Fa més de 400 dies que no es fa servir i ningú més no la veu.
+              </p>
+            }
+          }
+          <p>
+            <app-highlight
+              [text]="activity.task"
+              [words]="list.words"
+            ></app-highlight>
+          </p>
+          @if (activity.font?.author) {
+            <p class="text-sm">
+              Basat en:
+              <app-highlight
+                [text]="activity.font?.author"
+                [words]="list.words"
+              ></app-highlight>
+            </p>
+          }
+          <app-activity-tags
+            [activity]="activity"
+            [list]="list"
+          ></app-activity-tags>
+          <div
+            class="mt-auto flex flex-wrap items-end justify-between gap-3 pt-1 text-sm text-slate-700"
+          >
+            <p>
+              @if (mode !== "own") {
+                <ng-container
+                  *ngTemplateOutlet="author; context: { $implicit: activity }"
+                ></ng-container>
+                ·
+              }
+              {{ activity.timestamps?.created | date: "d/M/y" }} ·
+              <ng-container
+                *ngTemplateOutlet="plays; context: { $implicit: activity }"
+              ></ng-container>
+            </p>
+            <ng-container
+              *ngTemplateOutlet="actions; context: { $implicit: activity }"
+            ></ng-container>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else if (list.visible.length) {
+    <div
+      class="overflow-x-auto rounded-lg border border-slate-200 bg-white p-4"
+      tabindex="0"
+      role="region"
+      aria-label="Taula d'activitats"
+    >
+      <table class="w-full text-left">
+        <thead>
+          <tr class="border-b border-slate-300">
+            <th scope="col" class="py-2 pr-4">Activitat</th>
+            <th scope="col" class="py-2 pr-4">Etiquetes</th>
+            @if (mode === "own") {
+              <th scope="col" class="py-2 pr-4">Estat</th>
+              <th scope="col" class="py-2 pr-4">Últim ús</th>
+            } @else {
+              <th scope="col" class="py-2 pr-4">Autor</th>
+            }
+            <th scope="col" class="py-2 pr-4 text-right">Vegades</th>
+            <th scope="col" class="py-2 pr-4">Preferida</th>
+            @if (mode !== "play") {
+              <th scope="col" class="py-2">Accions</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (activity of list.visible; track activity._id) {
+            <tr class="border-b border-slate-100 align-top">
+              <td class="activity-title min-w-[12rem] py-2 pr-4 font-semibold">
+                <ng-container
+                  *ngTemplateOutlet="title; context: { $implicit: activity }"
+                ></ng-container>
+              </td>
+              <td class="min-w-[14rem] py-2 pr-4">
+                <app-activity-tags
+                  [activity]="activity"
+                  [list]="list"
+                ></app-activity-tags>
+              </td>
+              @if (mode === "own") {
+                <td class="py-2 pr-4">
+                  <app-tag kind="state" [value]="stateOf(activity)"></app-tag>
+                </td>
+                <td class="py-2 pr-4 tabular-nums">
+                  {{ activity.lastUse ? (activity.lastUse | date: "d/M/y") : "–" }}
+                </td>
+              } @else {
+                <td class="py-2 pr-4">
+                  <ng-container
+                    *ngTemplateOutlet="author; context: { $implicit: activity }"
+                  ></ng-container>
+                </td>
+              }
+              <td class="py-2 pr-4 text-right tabular-nums">
+                {{ activity.plays ?? 0 }}
+              </td>
+              <td class="py-2 pr-4">
+                <app-favourite [activity]="activity"></app-favourite>
+              </td>
+              @if (mode !== "play") {
+                <td class="py-2">
+                  <ng-container
+                    *ngTemplateOutlet="actions; context: { $implicit: activity }"
+                  ></ng-container>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <ng-template #title let-activity>
+    @if (mode === "pick") {
+      <app-highlight
+        [text]="activity.title"
+        [words]="list.words"
+      ></app-highlight>
+    } @else {
+      <a class="hover:underline" [routerLink]="address(activity, 'play')"
+        ><app-highlight
+          [text]="activity.title"
+          [words]="list.words"
+        ></app-highlight
+      ></a>
+    }
+  </ng-template>
+
+  <ng-template #author let-activity>
+    @if (activity.authorName) {
+      <button
+        type="button"
+        class="font-semibold text-emerald-800 underline"
+        [attr.aria-label]="'Filtrar per ' + activity.authorName"
+        (click)="list.add('author', activity.authorName)"
+      >
+        <app-highlight
+          [text]="activity.authorName"
+          [words]="list.words"
+        ></app-highlight>
+      </button>
+    } @else {
+      Autor desconegut
+    }
+  </ng-template>
+
+  <ng-template #plays let-activity>
+    @if (activity.plays) {
+      jugada {{ activity.plays }}
+      {{ activity.plays === 1 ? "vegada" : "vegades" }}
+    } @else {
+      encara no s'ha jugat
+    }
+  </ng-template>
+
+  <ng-template #actions let-activity>
+    @if (mode === "pick") {
+      <button
+        type="button"
+        class="button"
+        [attr.aria-label]="'Triar ' + activity.title"
+        (click)="picked.emit(activity)"
+      >
+        Triar
+      </button>
+    } @else if (mode === "own") {
+      <span class="flex flex-wrap items-center gap-4 text-slate-900">
+        @if (activity.archived) {
+          <button
+            type="button"
+            class="button px-3 py-1"
+            [attr.aria-label]="'Tornar a publicar ' + activity.title"
+            (click)="published.emit(activity)"
+          >
+            Tornar a publicar
+          </button>
+        }
+        <a
+          class="hover:text-teal-700"
+          title="Resultats"
+          [attr.aria-label]="'Resultats de ' + activity.title"
+          [routerLink]="['/classes/teaching/results', activity._id]"
+          ><mat-icon class="align-middle">bar_chart</mat-icon></a
+        >
+        @if (canEdit(activity)) {
+          <a
+            class="hover:text-teal-700"
+            title="Editar"
+            [attr.aria-label]="'Editar ' + activity.title"
+            [routerLink]="address(activity, 'edit')"
+            ><mat-icon class="align-middle">edit</mat-icon></a
+          >
+        }
+        <button
+          type="button"
+          class="hover:text-red-700"
+          title="Esborrar"
+          [attr.aria-label]="'Esborrar ' + activity.title"
+          (click)="removed.emit(activity)"
+        >
+          <mat-icon class="align-middle">delete_outline</mat-icon>
+        </button>
+      </span>
+    }
+  </ng-template>
+</app-list-tools>

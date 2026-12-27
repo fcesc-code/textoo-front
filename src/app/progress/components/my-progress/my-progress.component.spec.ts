@@ -56,16 +56,20 @@ describe('progress > components > MyProgressComponent', () => {
   it('should show one language or all of them', () => {
     service.mine.and.returnValue(of(MOCK_PROGRESS));
     const element = page();
-    expect(service.mine.calls.mostRecent().args).toEqual(['']);
+    expect(service.mine.calls.mostRecent().args).toEqual([[]]);
     const navigate = spyOn(TestBed.inject(Router), 'navigate');
-    const select = element.querySelector<HTMLSelectElement>('#language')!;
-    expect(select.options[0].text).toBe('Tots els idiomes');
-    select.value = 'en';
-    select.dispatchEvent(new Event('change'));
-    expect(service.mine.calls.mostRecent().args).toEqual(['en']);
+    element
+      .querySelector<HTMLElement>('#language-options [value=en]')!
+      .click();
+    expect(service.mine.calls.mostRecent().args).toEqual([['en']]);
     expect(navigate.calls.first().args[1]!.queryParams).toEqual({
-      language: 'en',
+      language: ['en'],
     });
+    fixture.detectChanges();
+    element
+      .querySelector<HTMLElement>('[aria-label="Treure el filtre Idioma: Anglès"]')!
+      .click();
+    expect(service.mine.calls.mostRecent().args).toEqual([[]]);
   });
 
   it('should sort the activities and filter them by a tag', () => {
@@ -86,16 +90,16 @@ describe('progress > components > MyProgressComponent', () => {
         element.querySelectorAll('[aria-labelledby=activities] tbody a'),
         (link) => link.textContent!.trim()
       );
-    const choose = (id: string, value: string) => {
-      const select = element.querySelector<HTMLSelectElement>(id)!;
-      select.value = value;
-      select.dispatchEvent(new Event('change'));
-      fixture.detectChanges();
-    };
     expect(titles()).toEqual(['Els animals', 'Els verbs']);
-    choose('#order', 'best');
+    const order = element.querySelector<HTMLSelectElement>('#mineOrder')!;
+    order.value = 'best';
+    order.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
     expect(titles()).toEqual(['Els verbs', 'Els animals']);
-    choose('#keyword', 'natura');
+    element
+      .querySelector<HTMLElement>('#mine-keyword-options [value=natura]')!
+      .click();
+    fixture.detectChanges();
     expect(titles()).toEqual(['Els animals']);
   });
 

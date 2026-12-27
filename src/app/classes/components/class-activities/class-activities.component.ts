@@ -6,19 +6,15 @@ import {
   OnInit,
   Output,
 } from '@angular/core';
-import { FormControl } from '@angular/forms';
+import { ListedActivity } from 'src/app/activities-shared/models/Activity.dto';
+import {
+  ACTIVITY_ORDERS,
+  activityTexts,
+  PUBLIC_FACETS,
+} from 'src/app/activities-global/components/list/activity-facets';
 import { ActivitiesGlobalService } from 'src/app/activities-global/services/activities-global.service';
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { SharedService } from 'src/app/shared/services/shared.service';
-import { plain } from 'src/app/shared/utils/plain';
-
-interface Choice {
-  _id: string;
-  title: string;
-  type: string;
-  author?: string;
-  keywords?: string[];
-}
 
 /** To choose the activities of a class among all of them. */
 @Component({
@@ -33,9 +29,11 @@ export class ClassActivitiesComponent implements OnInit {
   @Input() error = '';
   @Output() chosenChange = new EventEmitter<string[]>();
   @Output() closed = new EventEmitter<void>();
-  readonly search = new FormControl('', { nonNullable: true });
+  readonly texts = activityTexts;
+  readonly facets = PUBLIC_FACETS;
+  orders = ACTIVITY_ORDERS;
   selected = new Set<string>();
-  activities: Choice[] = [];
+  activities: ListedActivity[] = [];
   me = '';
   loadError = '';
 
@@ -49,31 +47,29 @@ export class ClassActivitiesComponent implements OnInit {
     this.selected = new Set(this.chosen);
     this.me = this.authService.getUser().userId ?? '';
     // First those that are already in the class, and then the own ones.
-    const rank = ({ _id, author }: Choice) =>
+    const rank = ({ _id, author }: ListedActivity) =>
       this.chosen.includes(_id) ? 0 : author === this.me ? 1 : 2;
+    this.orders = [
+      {
+        id: 'own',
+        name: 'Primer les triades i les teves',
+        compare: (a, b) =>
+          rank(a) - rank(b) || a.title.localeCompare(b.title, 'ca'),
+      },
+      ...ACTIVITY_ORDERS,
+    ];
     this.activitiesService.getActivitiesToTeach(this.me).subscribe({
-      next: (activities: Choice[]) =>
-        (this.activities = [...activities].sort(
-          (a, b) => rank(a) - rank(b) || a.title.localeCompare(b.title, 'ca')
-        )),
+      next: (activities) => (this.activities = activities),
       error: (error) =>
         (this.loadError = this.sharedService.errorMessage(error)),
     });
-  }
-
-  get shown(): Choice[] {
-    const wanted = plain(this.search.value.trim());
-    return this.activities.filter(({ title, keywords = [] }) =>
-      plain([title, ...keywords].join(' ')).includes(wanted)
-    );
   }
 
   toggle(id: string): void {
     if (!this.selected.delete(id)) this.selected.add(id);
   }
 
-  submit(event: Event): void {
-    event.preventDefault();
+  save(): void {
     this.chosenChange.emit([...this.selected]);
   }
 }

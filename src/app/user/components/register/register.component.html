@@ -15,7 +15,7 @@
     (ngSubmit)="register()"
     aria-label="Registre"
     >
-    <h1 class="font-bold text-xl pb-2 text-center">Apunta't a Textoo</h1>
+    <h1 class="page-title">Apunta't a Textoo</h1>
     <p class="pb-6 text-center">
       Ja tens compte?
       <a
@@ -112,6 +112,11 @@
         <mat-error>Les dues claus han de ser iguals.</mat-error>
       }
     </mat-form-field>
+    <p class="mt-4 max-w-xs text-sm text-slate-700">
+      En registrar-te es guarden les teves dades i els teus resultats.
+      <a routerLink="/about/privacy" class="underline">Què es guarda i qui ho veu</a>.
+      Si tens menys de 14 anys, et cal el permís de la família.
+    </p>
     <button
       class="button-main my-4"
       type="submit"

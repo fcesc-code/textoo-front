@@ -46,7 +46,13 @@ export async function press(page, name, within = 'body') {
         [
           ...document.querySelectorAll(`${within} :is(button, a, mat-option)`),
         ].find((e) => {
-          const label = e.getAttribute('aria-label') ?? e.innerText;
+          // The icons are words that nobody reads.
+          const read = e.cloneNode(true);
+          read
+            .querySelectorAll('[aria-hidden=true]')
+            .forEach((i) => i.remove());
+          const text = read.textContent.replace(/\s+/g, ' ');
+          const label = e.getAttribute('aria-label') ?? text;
           return (
             label.trim().toLowerCase() === wanted.toLowerCase() &&
             !e.disabled &&

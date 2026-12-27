@@ -33,11 +33,15 @@ it('a teacher makes a class and chooses its activities', async () => {
   await until('the class opens', () => /[0-9a-f]{24}/.test(pathOf(page)));
   id = pathOf(page).split('/')[2];
   code = (await textOf(page, '#classCode')).trim();
+  await press(page, 'Activitats', 'app-tabs');
   await press(page, 'Triar activitats');
   const choice = 'app-class-activities input[type=checkbox]';
   await (await page.waitForSelector(choice)).click();
   await press(page, 'Desar', 'app-class-activities');
   await see(page, /Canvia les frases/, 'section[aria-labelledby=activities]');
+  const box = await page.waitForSelector('[aria-label^="Puntuable: "]');
+  await box.click();
+  await see(page, /ja compta per a la nota/, 'mat-snack-bar-container');
 });
 
 it('a student logs in from the link, comes in and plays', async () => {
@@ -116,6 +120,15 @@ it('the teacher sees how it went', async () => {
   await goTo(page, `/classes/${id}/results`);
   await see(page, /student/, 'section[aria-labelledby=students]');
   await see(page, /50\s?%/, 'section[aria-labelledby=students]');
+});
+
+it('the teacher keeps the marks', async () => {
+  await goTo(page, `/classes/${id}/results?tab=report`);
+  await see(page, /Canvia les frases Activitat/, '[aria-labelledby=counted]');
+  await see(page, /newcomer .* 0 \/ 1 0/, '[aria-labelledby=counted]');
+  await see(page, /Tots alhora Partida/, '[aria-labelledby=uncounted]');
+  await press(page, 'Descarregar el full de càlcul');
+  await see(page, /S'ha descarregat «informe-3r-B/, 'mat-snack-bar-container');
 });
 
 it('has no errors in the pages', () => assert.deepEqual(world.errors, []));

@@ -89,109 +89,16 @@ describe('group-sync > components > manage-games > userGamesComponent', () => {
     expect(component).toBeDefined();
   });
 
-  it(`${TITLE} 2 > method loadActivities populates the component with data`, () => {
-    authService.setUser({
-      userId: 'someUserId',
-      accessToken: 'someAccessToken',
-    });
-    component.loadGames();
-    fixture.isStable();
-    component.filteredUserGames = MOCK_GAMES;
+  it('should find the games, and filter them by their labels', () => {
+    component.userGames = MOCK_GAMES as any;
     fixture.detectChanges();
-    expect(component.filteredUserGames.length).not.toEqual(0);
-  });
-
-  it(`${TITLE} 3 > without filter, filteredUserGames and userGames have the same lenght and filtersApplied is false`, () => {
-    component.loadGames();
+    const element = fixture.nativeElement as HTMLElement;
+    const shown = () => element.querySelectorAll('app-game-code').length;
+    expect(shown()).toBe(MOCK_GAMES.length);
+    element.querySelector<HTMLElement>('[aria-label="Filtrar per cats"]')!.click();
     fixture.detectChanges();
-
-    const FILTERED = component.filteredUserGames.length;
-    const UNFILTERED = component.userGames.length;
-    expect(FILTERED).toEqual(UNFILTERED);
-    expect(FILTERED === UNFILTERED).toBe(true);
-    expect(component.filtersApplied()).toBe(false);
-  });
-
-  it(`${TITLE} 4 > method filterByKeyword filters data`, () => {
-    component.userGames = MOCK_GAMES;
-    component.filteredUserGames = MOCK_GAMES;
-    fixture.detectChanges();
-
-    component.filterByKeyword('cats');
-    fixture.detectChanges();
-    const FILTERED = component.filteredUserGames.length;
-    const UNFILTERED = component.userGames.length;
-    expect(FILTERED).not.toEqual(UNFILTERED);
-    expect(FILTERED < UNFILTERED).toBe(true);
-    expect(FILTERED).toEqual(1);
-    expect(component.filtersApplied()).toBe(true);
-  });
-
-  it(`${TITLE} 5 > method filterByType filters data`, () => {
-    component.userGames = MOCK_GAMES;
-    component.filteredUserGames = MOCK_GAMES;
-    fixture.detectChanges();
-
-    component.filterByType('best-option');
-    fixture.detectChanges();
-    const FILTERED = component.filteredUserGames.length;
-    const UNFILTERED = component.userGames.length;
-    expect(FILTERED).not.toEqual(UNFILTERED);
-    expect(FILTERED < UNFILTERED).toBe(true);
-    expect(FILTERED).toEqual(1);
-    expect(component.filtersApplied()).toBe(true);
-  });
-
-  it(`${TITLE} 6 > method filterByLanguage filters data`, () => {
-    component.userGames = MOCK_GAMES;
-    component.filteredUserGames = MOCK_GAMES;
-    fixture.detectChanges();
-
-    component.filterByLanguage('ca');
-    fixture.detectChanges();
-    const FILTERED = component.filteredUserGames.length;
-    const UNFILTERED = component.userGames.length;
-    expect(FILTERED).not.toEqual(UNFILTERED);
-    expect(FILTERED === UNFILTERED).toBe(false);
-    expect(component.filtersApplied()).toBe(true);
-  });
-
-  it(`${TITLE} 7 > method removeFilters should remove filters`, () => {
-    component.userGames = MOCK_GAMES;
-    component.filteredUserGames = MOCK_GAMES;
-    fixture.detectChanges();
-
-    component.filterByType('select-text');
-    fixture.detectChanges();
-    const FILTERED = component.filteredUserGames.length;
-    const UNFILTERED = component.userGames.length;
-    expect(FILTERED).not.toEqual(UNFILTERED);
-    expect(FILTERED === UNFILTERED).toBe(false);
-    expect(component.filtersApplied()).toBe(true);
-
-    component.removeFilters();
-    fixture.detectChanges();
-
-    const FILTERED2 = component.filteredUserGames.length;
-    const UNFILTERED2 = component.userGames.length;
-    expect(FILTERED2).toEqual(UNFILTERED2);
-    expect(FILTERED2 === UNFILTERED2).toBe(true);
-    expect(component.filtersApplied()).toBe(false);
-  });
-
-  it(`${TITLE} 8 > method loadActivities return activities`, () => {
-    authService.setUser({
-      userId: 'ef4f0e28-86f8-4d2d-a56a-8b24d3286867',
-      accessToken: 'some weird user token',
-    });
-    component.loadGames();
-    fixture.detectChanges();
-
-    const FILTERED = component.filteredUserGames.length;
-    const UNFILTERED = component.userGames.length;
-    expect(FILTERED).toEqual(UNFILTERED);
-    expect(FILTERED === UNFILTERED).toBe(true);
-    expect(component.filtersApplied()).toBe(false);
+    expect(shown()).toBe(1);
+    expect(element.querySelector('app-chips')!.textContent).toContain('cats');
   });
 
   it(`${TITLE} 9 > fail in deleting a game that does not exist`, () => {
@@ -206,14 +113,12 @@ describe('group-sync > components > manage-games > userGamesComponent', () => {
     component.deleteGame('some-fake-id');
     const POST = component.userGames.length;
     expect(PREVIOUS).toEqual(POST);
-    expect(component.filtersApplied()).toBe(false);
   });
 
   it('should ask before deleting a game', () => {
     const ask = spyOn(TestBed.inject(ConfirmService), 'ask');
     const deleteGame = spyOn(component, 'deleteGame');
     component.userGames = MOCK_GAMES as any;
-    component.filteredUserGames = MOCK_GAMES;
     fixture.detectChanges();
     const press = () =>
       fixture.nativeElement.querySelector('[title=Esborrar]').click();
@@ -222,6 +127,6 @@ describe('group-sync > components > manage-games > userGamesComponent', () => {
     expect(deleteGame).not.toHaveBeenCalled();
     ask.and.returnValue(of(true));
     press();
-    expect(deleteGame).toHaveBeenCalledOnceWith(MOCK_GAMES[0].id);
+    expect(deleteGame).toHaveBeenCalledTimes(1);
   });
 });

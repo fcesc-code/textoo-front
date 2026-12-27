@@ -6,7 +6,7 @@
     <p class="px-4 py-6 text-center" role="alert">{{ loadError }}</p>
   }
   @if (selected) {
-    <div class="my-4 rounded-lg border-2 border-slate-100 bg-white px-6 py-4 shadow-lg shadow-gray-200 hover:border-emerald-100 hover:shadow-emerald-300/20">
+    <div class="panel my-4">
       <h3 class="my-3 text-2xl font-semibold text-black">
         {{ selected.title }}
       </h3>
@@ -21,34 +21,10 @@
       </button>
     </div>
   } @else {
-    <app-activity-filters
-      #filters="activityFilters"
+    <app-activity-list
+      mode="pick"
       [activities]="activities"
-    ></app-activity-filters>
-    <ul class="w-full">
-      @for (activity of filters.shown; track activity._id) {
-        <li class="my-4 rounded-lg border-2 border-slate-100 bg-white px-6 py-4 shadow-lg shadow-gray-200 hover:border-emerald-100 hover:shadow-emerald-300/20">
-          <h3 class="my-3 text-2xl font-semibold text-black">
-            {{ activity.title }}
-          </h3>
-          <p>{{ activity.task }}</p>
-          @if (activity.font?.author) {
-            <p>Basat en: {{ activity.font.author }}</p>
-          }
-          <app-activity-tags
-            [activity]="activity"
-            [filters]="filters"
-          ></app-activity-tags>
-          <button
-            type="button"
-            class="button"
-            [attr.aria-label]="'Triar ' + activity.title"
-            (click)="pick(activity)"
-          >
-            Triar
-          </button>
-        </li>
-      }
-    </ul>
+      (picked)="pick($event)"
+    ></app-activity-list>
   }
 </div>

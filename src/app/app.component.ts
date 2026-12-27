@@ -7,7 +7,7 @@ import { LocalStorageService } from './shared/services/local-storage.service';
 import { ModeService } from './shared/services/mode.service';
 import { Store } from '@ngrx/store';
 import { AppState } from './app.reducer';
-import { MenuItem, menuFor } from './shared/constants/menu';
+import { MenuItem, menuFor, sectionOf } from './shared/constants/menu';
 import { HeaderMenus } from './shared/models/header-menus.dto';
 import { AUTH_ACTIONS } from './auth/actions/auth.actions';
 import { AuthService } from './auth/services/auth.service';
@@ -50,6 +50,10 @@ export class AppComponent implements OnDestroy, OnInit, AfterContentInit {
 
   get items(): MenuItem[] {
     return menuFor(this.showAuthSection, this.modeService.mode);
+  }
+
+  get section(): string {
+    return sectionOf(this.router.url);
   }
 
   ngOnInit(): void {

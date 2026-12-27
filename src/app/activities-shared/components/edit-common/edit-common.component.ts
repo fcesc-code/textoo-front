@@ -6,7 +6,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { SupportedLanguages } from 'src/app/shared/interfaces/global.interfaces';
-import { LANGUAGES } from 'src/app/shared/constants/globals';
+import { LANGUAGES, LEVELS, VARIETIES } from 'src/app/shared/constants/globals';
 import { CommonData } from 'src/app/activities-shared/models/Activity.dto';
 
 @Component({
@@ -21,6 +21,8 @@ export class EditCommonComponent implements OnInit {
     title: '',
     task: '',
     language: SupportedLanguages.CA,
+    level: '',
+    variety: '',
     scores: {
       scorePerQuestion: 0,
       timeToComplete: 0,
@@ -28,6 +30,9 @@ export class EditCommonComponent implements OnInit {
   };
 
   supportedLanguages = LANGUAGES;
+  readonly levels = LEVELS;
+  readonly level = new FormControl('', { nonNullable: true });
+  readonly variety = new FormControl('', { nonNullable: true });
 
   commonForm: FormGroup;
   title: FormControl;
@@ -65,6 +70,8 @@ export class EditCommonComponent implements OnInit {
       title: this.title,
       task: this.task,
       language: this.language,
+      level: this.level,
+      variety: this.variety,
       scorePerQuestion: this.scorePerQuestion,
       timeToComplete: this.timeToComplete,
     });
@@ -73,8 +80,14 @@ export class EditCommonComponent implements OnInit {
   @Input() questions: number = 0;
   @Output() commonResponse: EventEmitter<CommonData> = new EventEmitter();
 
+  get varieties() {
+    return VARIETIES[this.language.value] ?? [];
+  }
+
   ngOnInit(): void {
     this.setFormValues();
+    // Those of the other languages are not of this one.
+    this.language.valueChanges.subscribe(() => this.variety.setValue(''));
     this.commonForm.valueChanges.subscribe(() => this.emit());
   }
 
@@ -82,17 +95,28 @@ export class EditCommonComponent implements OnInit {
     this.title.setValue(this.common.title);
     this.task.setValue(this.common.task);
     this.language.setValue(this.common.language);
+    this.level.setValue(this.common.level);
+    this.variety.setValue(this.common.variety);
     this.scorePerQuestion.setValue(this.common.scores.scorePerQuestion);
     this.timeToComplete.setValue(this.common.scores.timeToComplete);
   }
 
   emit() {
-    const { title, task, language, scorePerQuestion, timeToComplete } =
-      this.commonForm.value;
+    const {
+      title,
+      task,
+      language,
+      level,
+      variety,
+      scorePerQuestion,
+      timeToComplete,
+    } = this.commonForm.value;
     this.commonResponse.emit({
       title,
       task,
       language,
+      level,
+      variety,
       scores: {
         scorePerQuestion: Number(scorePerQuestion),
         timeToComplete: Number(timeToComplete),

@@ -9,8 +9,9 @@ import {
   inject,
   NgModule,
   provideAppInitializer,
-  provideZoneChangeDetection,
-} from '@angular/core';
+  provideZoneChangeDetection, LOCALE_ID } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import ca from '@angular/common/locales/ca';
 import { BrowserModule } from '@angular/platform-browser';
 import { ReactiveFormsModule } from '@angular/forms';
 import { AppRoutingModule } from './app-routing.module';
@@ -50,6 +51,8 @@ import { SiteErrorHandler } from 'src/app/shared/services/site-error-handler';
 import { UpdateService } from 'src/app/shared/services/update.service';
 /* globals and indexes */
 
+registerLocaleData(ca);
+
 @NgModule({
   declarations: [AppComponent],
   imports: [
@@ -77,6 +80,7 @@ import { UpdateService } from 'src/app/shared/services/update.service';
     MatIconModule,
   ],
   providers: [
+    { provide: LOCALE_ID, useValue: 'ca' },
     provideZoneChangeDetection(),
     { provide: ErrorHandler, useClass: SiteErrorHandler },
     { provide: TitleStrategy, useExisting: PageTitleStrategy },

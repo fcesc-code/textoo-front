@@ -88,6 +88,8 @@ describe('activity-best-option > EditBestOptionComponent', () => {
       title,
       task,
       language,
+      level: '',
+      variety: '',
       scores,
       font,
       keywords,
@@ -307,6 +309,8 @@ describe('activity-best-option > EditBestOptionComponent', () => {
         title: 'A title for it',
         task: 'Choose the right option',
         language: 'ca',
+        level: '',
+        variety: '',
         scores: { scorePerQuestion: 1, timeToComplete: 0 },
         font: {
           display: false,

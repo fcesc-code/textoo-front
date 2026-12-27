@@ -2,8 +2,17 @@ import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SharedService } from 'src/app/shared/services/shared.service';
-import { ClassesList } from '../../models/class.dto';
+import {
+  Facet,
+  Order,
+} from 'src/app/shared/components/lists/list-tools.component';
+import { ClassesList, ClassInput } from '../../models/class.dto';
 import { ClassesService } from '../../services/classes.service';
+import { countryName, describeClass } from '../../utils/courses';
+import { TEACHING_TABS } from '../../utils/teaching-tabs';
+
+type Listed = Partial<ClassInput> & { name: string };
+const byName = (a: Listed, b: Listed) => a.name.localeCompare(b.name, 'ca');
 
 @Component({
   standalone: false,
@@ -20,7 +29,32 @@ export class ClassesListComponent implements OnInit {
   createError = '';
   busy = false;
   readonly code = new FormControl('', { nonNullable: true });
-  readonly name = new FormControl('', { nonNullable: true });
+  readonly tabs = TEACHING_TABS('classes');
+  readonly describe = describeClass;
+  readonly facets: Facet<Listed>[] = [
+    { name: 'course', label: 'Curs', values: ({ course }) => [course] },
+    { name: 'subject', label: 'Assignatura', values: ({ subject }) => [subject] },
+    {
+      name: 'country',
+      label: 'País',
+      values: ({ country }) => [countryName(country)],
+    },
+  ];
+  readonly orders: Order<Listed>[] = [
+    { id: 'name', name: 'Nom (A-Z)', compare: byName },
+    {
+      id: 'course',
+      name: 'Curs, primer el més recent',
+      compare: (a, b) =>
+        (b.course ?? '').localeCompare(a.course ?? '') || byName(a, b),
+    },
+  ];
+  readonly taughtTexts = (item: Listed) => [item.name, describeClass(item)];
+  readonly attendedTexts = (item: ClassesList['attending'][number]) => [
+    item.name,
+    describeClass(item),
+    item.teacher,
+  ];
 
   constructor(
     private classesService: ClassesService,
@@ -59,16 +93,10 @@ export class ClassesListComponent implements OnInit {
     });
   }
 
-  create(event: Event): void {
-    event.preventDefault();
+  create(input: ClassInput): void {
     this.createError = '';
-    const name = this.name.value.trim();
-    if (name.length < 2) {
-      this.createError = 'Posa-hi un nom de dues lletres com a mínim.';
-      return;
-    }
     this.busy = true;
-    this.classesService.create(name).subscribe({
+    this.classesService.create(input).subscribe({
       next: ({ _id }) => this.router.navigate(['/classes', _id, 'results']),
       error: (error) => {
         this.busy = false;

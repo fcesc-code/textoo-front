@@ -2,8 +2,6 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { sessionGuard } from '../auth/guards/session.guard';
 import { MyProgressComponent } from './components/my-progress/my-progress.component';
-import { StudentsActivityComponent } from './components/students-activity/students-activity.component';
-import { StudentsResultsComponent } from './components/students-results/students-results.component';
 
 export const PROGRESS_ROUTES: Routes = [
   {
@@ -12,18 +10,9 @@ export const PROGRESS_ROUTES: Routes = [
     component: MyProgressComponent,
     canActivate: [sessionGuard],
   },
-  {
-    path: 'students',
-    title: 'Resultats de les classes',
-    component: StudentsResultsComponent,
-    canActivate: [sessionGuard],
-  },
-  {
-    path: 'students/:id',
-    title: "Resultats de l'activitat",
-    component: StudentsActivityComponent,
-    canActivate: [sessionGuard],
-  },
+  // They are in the classes now, and there are links to the old address.
+  { path: 'students', redirectTo: '/classes/teaching/results' },
+  { path: 'students/:id', redirectTo: '/classes/teaching/results/:id' },
 ];
 
 @NgModule({

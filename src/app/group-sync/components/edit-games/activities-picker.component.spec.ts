@@ -15,8 +15,10 @@ describe('group-sync > components > edit-games > activitiesPickerComponent', () 
   const ALL = [MOCK_ACTIVITY_BEST_OPTION, MOCK_ACTIVITY_SELECT_TEXT];
   const titles = () => {
     fixture.detectChanges();
-    const all = fixture.nativeElement.querySelectorAll('h3');
-    return Array.from<Element, string>(all, (h) => h.textContent!.trim());
+    const all = fixture.nativeElement.querySelectorAll('h3, .activity-title');
+    return Array.from<Element, string>(all, (h) =>
+      h.textContent!.trim()
+    ).sort();
   };
 
   beforeEach(() => {
@@ -32,7 +34,7 @@ describe('group-sync > components > edit-games > activitiesPickerComponent', () 
   });
 
   it('should pick one of the activities', () => {
-    expect(titles()).toEqual(ALL.map(({ title }) => title));
+    expect(titles()).toEqual(ALL.map(({ title }) => title).sort());
     const { _id: id, title } = ALL[1];
     fixture.nativeElement
       .querySelector(`[aria-label="Triar ${title}"]`)

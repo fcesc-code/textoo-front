@@ -6,9 +6,25 @@ import { PageNotFoundComponent } from 'src/app/shared/components/PageNotFound/pa
 /* import activities-global module components */
 import { DashboardComponent } from 'src/app/activities-global/components/dashboard/dashboard.component';
 import { MosaicComponent } from 'src/app/activities-global/components/mosaic/mosaic.component';
+import {
+  AboutComponent,
+  AboutPart,
+} from './shared/components/about/about.component';
 import { LogoutComponent } from './shared/components/logout/logout.component';
 
+const about = (path: string, title: string, part: AboutPart) => ({
+  path,
+  title,
+  component: AboutComponent,
+  data: { part },
+});
+
 export const routes: Routes = [
+  about('about', 'Què és textoo', 'what'),
+  about('about/mission', 'La nostra missió', 'mission'),
+  about('about/method', 'Mètode didàctic', 'method'),
+  about('about/privacy', 'Privadesa', 'privacy'),
+  { path: 'privacy', redirectTo: 'about/privacy' },
   {
     path: 'home',
     title: 'Activitats',
@@ -79,7 +95,7 @@ export const routes: Routes = [
   },
   {
     path: '',
-    redirectTo: 'home',
+    redirectTo: 'about',
     pathMatch: 'full',
   },
   {

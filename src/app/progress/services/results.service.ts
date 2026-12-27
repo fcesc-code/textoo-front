@@ -31,9 +31,10 @@ export class ResultsService {
       .pipe(catchError(this.sharedService.handleError));
   }
 
-  /** Of one language, or of all of them. */
-  mine(language = ''): Observable<MyProgress> {
-    const filter = language ? `?language=${encodeURIComponent(language)}` : '';
+  /** Of some languages, or of all of them. */
+  mine(languages: string[] = []): Observable<MyProgress> {
+    const query = languages.map((l) => `language=${encodeURIComponent(l)}`);
+    const filter = query.length ? `?${query.join('&')}` : '';
     return this.get<MyProgress>(`me${filter}`);
   }
 

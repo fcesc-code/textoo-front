@@ -1,9 +1,20 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { ConfirmService } from 'src/app/shared/services/confirm.service';
+import {
+  Facet,
+  Order,
+} from 'src/app/shared/components/lists/list-tools.component';
+import { TagKind, tagName } from 'src/app/shared/constants/tags';
+import { NoticeService } from 'src/app/shared/services/notice.service';
 import { SharedService } from 'src/app/shared/services/shared.service';
 import { Game } from '../../interfaces/game.dto';
 import { GroupGameService } from '../../services/group-game.service';
+
+const stateOf = ({ status }: Game): string => {
+  if (status.closed) return 'Acabada';
+  return status.start.getTime() > Date.now() ? 'Per començar' : 'Començada';
+};
 
 @Component({
   standalone: false,
@@ -13,17 +24,58 @@ import { GroupGameService } from '../../services/group-game.service';
   styleUrls: ['./user-games.component.sass'],
 })
 export class UserGamesComponent {
-  filteredUserGames: Game[];
-  userGames: Game[];
+  userGames: Game[] = [];
+  readonly nameOf = tagName;
+  readonly texts = ({ title, info }: Game) => [
+    title,
+    info.activityTitle,
+    ...(info.keywords ?? []),
+  ];
+  readonly facets: Facet<Game>[] = [
+    {
+      name: 'state',
+      label: 'Estat',
+      values: (game) => [stateOf(game)],
+    },
+    {
+      name: 'language',
+      label: 'Idioma',
+      kind: 'language',
+      values: ({ info }) => [info.language],
+    },
+    {
+      name: 'type',
+      label: 'Tipus',
+      kind: 'type',
+      values: ({ info }) => [info.type],
+    },
+    {
+      name: 'keyword',
+      label: 'Paraula clau',
+      kind: 'keyword',
+      values: ({ info }) => info.keywords ?? [],
+    },
+  ];
+  readonly orders: Order<Game>[] = [
+    {
+      id: 'recent',
+      name: 'Més recents',
+      compare: (a, b) => b.status.start.getTime() - a.status.start.getTime(),
+    },
+    {
+      id: 'title',
+      name: 'Títol (A-Z)',
+      compare: (a, b) => a.title.localeCompare(b.title, 'ca'),
+    },
+  ];
 
   constructor(
     private authService: AuthService,
     private sharedService: SharedService,
     private db: GroupGameService,
-    private confirmService: ConfirmService
+    private confirmService: ConfirmService,
+    private notice: NoticeService
   ) {
-    this.filteredUserGames = [];
-    this.userGames = [];
     this.loadGames();
   }
 
@@ -34,8 +86,6 @@ export class UserGamesComponent {
     if (!userId) return;
     try {
       this.userGames = await this.db.getMyGames();
-      this.filteredUserGames = [...this.userGames];
-      this.filterByNotClosed();
       this.loadError = '';
     } catch (error) {
       this.sharedService.errorLog(error);
@@ -44,46 +94,15 @@ export class UserGamesComponent {
     }
   }
 
-  filterByKeyword(targetKeyword: string): void {
-    this.filteredUserGames = [...this.userGames].filter((game: Game) => {
-      return game.info.keywords.find(
-        (keyword: string) =>
-          keyword.toLowerCase().trim() === targetKeyword.toLowerCase().trim()
-      );
-    });
-  }
-
-  filterByType(targetType: string): void {
-    this.filteredUserGames = [...this.userGames].filter(
-      (game: Game) =>
-        game.info.type.toLowerCase().trim() === targetType.toLowerCase().trim()
-    );
-  }
-
-  filterByLanguage(targetLanguage: string): void {
-    this.filteredUserGames = [...this.userGames].filter(
-      (game: Game) =>
-        game.info.language.toLowerCase().trim() ===
-        targetLanguage.toLowerCase().trim()
-    );
-  }
-
-  filterByNotClosed(): void {
-    const NOW = new Date();
-    const CURRENT_TIME = NOW.getTime();
-    this.filteredUserGames = [...this.userGames].filter((game: Game) => {
-      return CURRENT_TIME < game.status.start.getTime();
-    });
-  }
-
-  removeFilters(): void {
-    this.filteredUserGames = [...this.userGames];
-  }
-
-  filtersApplied(): boolean {
-    return this.userGames && this.filteredUserGames && this.userGames.length > 0
-      ? this.filteredUserGames.length !== this.userGames.length
-      : false;
+  tagsOf({ info }: Game): { kind: TagKind; value: string }[] {
+    return [
+      { kind: 'language', value: info.language },
+      { kind: 'type', value: info.type },
+      ...[...new Set(info.keywords ?? [])].map((value) => ({
+        kind: 'keyword' as const,
+        value,
+      })),
+    ];
   }
 
   askAndDelete(game: Game): void {
@@ -102,6 +121,7 @@ export class UserGamesComponent {
   async deleteGame(gameId: string): Promise<void> {
     try {
       await this.db.deleteGame(gameId);
+      this.notice.say("S'ha esborrat la partida.");
       await this.loadGames();
     } catch (error) {
       this.sharedService.errorLog(error);

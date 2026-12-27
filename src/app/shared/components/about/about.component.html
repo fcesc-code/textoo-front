@@ -1,0 +1,246 @@
+<div class="mx-auto mb-10 w-full max-w-5xl px-4 pt-4">
+  <app-tabs label="Sobre textoo" [tabs]="tabs"></app-tabs>
+  @switch (part) {
+    @case ("what") {
+      <header class="mx-auto max-w-3xl py-6 text-center">
+        <h1 class="text-3xl font-bold text-emerald-900">
+          Aprendre llengües amb textos, sol o amb tota la classe
+        </h1>
+        <p class="mt-4 text-lg">
+          Textoo és una pàgina gratuïta d'activitats de llengua a partir de
+          textos. Cadascú pot practicar al seu ritme, i qui fa classe pot fer
+          jugar tot el grup alhora i tenir-ne els resultats.
+        </p>
+        <p class="mt-6 flex flex-wrap justify-center gap-4">
+          <a class="button-main" routerLink="/home">Veure les activitats</a>
+          <a class="button" routerLink="/games/join">Tinc el codi d'una partida</a>
+        </p>
+      </header>
+      <section class="panel" aria-labelledby="ways">
+        <h2 id="ways" class="panel-title">Dues maneres de fer una activitat</h2>
+        <div class="grid gap-6 md:grid-cols-2">
+          <div class="flex gap-3">
+            <mat-icon aria-hidden="true" class="shrink-0 text-teal-700">groups</mat-icon>
+            <p>
+              <strong class="block">Tots alhora</strong>
+              Una partida comença a la mateixa hora per a tothom i té un temps
+              màxim. En acabar, es veu com ha anat el grup.
+            </p>
+          </div>
+          <div class="flex gap-3">
+            <mat-icon aria-hidden="true" class="shrink-0 text-teal-700">schedule</mat-icon>
+            <p>
+              <strong class="block">Cadascú quan pot</strong>
+              Una activitat de la classe es fa a casa o a l'aula, i es pot
+              repetir per millorar el resultat.
+            </p>
+          </div>
+        </div>
+        <p class="mt-6">
+          Totes dues poden ser <strong>puntuables</strong>: el professor tria
+          quines compten per a la nota i en treu un informe.
+        </p>
+      </section>
+      <div class="mt-4 grid gap-4 md:grid-cols-2">
+        <section class="panel" aria-labelledby="learn">
+          <h2 id="learn" class="panel-title">Si aprens una llengua</h2>
+          <ul class="flex list-disc flex-col gap-2 pl-5">
+            <li>Practica amb totes les activitats, sense compte si vols.</li>
+            <li>Busca-les per idioma, varietat, nivell o tema.</li>
+            <li>Mira de seguida què has encertat i què no.</li>
+            <li>Entra a la classe amb un codi i fes el que t'hi han posat.</li>
+            <li>Segueix el teu progrés en cada idioma i repassa on t'encalles.</li>
+          </ul>
+          <p class="mt-4">
+            <a class="font-semibold text-emerald-800 underline" routerLink="/home">Començar a practicar</a>
+          </p>
+        </section>
+        <section class="panel" aria-labelledby="teach">
+          <h2 id="teach" class="panel-title">Si ensenyes una llengua</h2>
+          <ul class="flex list-disc flex-col gap-2 pl-5">
+            <li>Crea activitats amb els teus textos o fes servir les que hi ha.</li>
+            <li>Obre una classe per a cada assignatura i curs.</li>
+            <li>Convida-hi els alumnes amb un codi, fins a 50.</li>
+            <li>Posa activitats i partides, i tria quines són puntuables.</li>
+            <li>Descarrega l'informe amb les notes de cada alumne.</li>
+          </ul>
+          <p class="mt-4">
+            <a class="font-semibold text-emerald-800 underline" routerLink="/classes/teaching">Portar una classe</a>
+          </p>
+        </section>
+      </div>
+    }
+    @case ("mission") {
+      <article class="mx-auto max-w-prose leading-relaxed">
+        <h1 class="page-title">La nostra missió</h1>
+        <p>
+          Volem que aprendre una llengua sigui llegir-la, entendre-la i fer-la
+          servir, i que a qui ensenya no li costi més feina preparar-ho i
+          avaluar-ho.
+        </p>
+        <h2 class="mb-2 mt-6 text-lg font-semibold text-emerald-900">En què creiem</h2>
+        <ul class="flex list-disc flex-col gap-2 pl-6">
+          <li>
+            <strong>Primer, el text.</strong> Les paraules i la gramàtica
+            s'entenen millor on viuen: en un text sencer.
+          </li>
+          <li>
+            <strong>Totes les varietats compten.</strong> El català de València,
+            de les Balears o de la Franja és tan català com el de Barcelona. Les
+            activitats diuen de quina varietat són perquè es puguin trobar.
+          </li>
+          <li>
+            <strong>Oberta a tothom.</strong> Es pot practicar sense compte,
+            sense pagar i sense publicitat.
+          </li>
+          <li>
+            <strong>Al costat del professorat.</strong> Textoo corregeix i
+            compta. Què val i què no ho decideix qui fa la classe.
+          </li>
+        </ul>
+        <p class="mt-6">
+          Textoo és un projecte de Francesc Brugarolas que va néixer a la
+          Universitat Oberta de Catalunya.
+        </p>
+      </article>
+    }
+    @case ("method") {
+      <article class="mx-auto max-w-prose leading-relaxed">
+        <h1 class="page-title">Mètode didàctic</h1>
+        <p>
+          Cada activitat segueix el mateix camí: llegir un text, respondre-hi,
+          veure la correcció i tornar-hi.
+        </p>
+        <h2 class="mb-2 mt-6 text-lg font-semibold text-emerald-900">Què es treballa</h2>
+        <ul class="flex list-disc flex-col gap-2 pl-6">
+          <li>
+            <strong>Triar opció:</strong> escollir la paraula que encaixa en cada
+            lloc del text. Serveix per al vocabulari, l'ortografia i les formes.
+          </li>
+          <li>
+            <strong>Seleccionar text:</strong> trobar i marcar al text el que es
+            demana. Serveix per a la lectura i per reconèixer estructures.
+          </li>
+          <li>
+            <strong>Transformar frases:</strong> escriure la frase d'una altra
+            manera sense canviar-ne el sentit. Serveix per a la gramàtica i per
+            produir llengua.
+          </li>
+        </ul>
+        <h2 class="mb-2 mt-6 text-lg font-semibold text-emerald-900">Com s'aprèn</h2>
+        <ul class="flex list-disc flex-col gap-2 pl-6">
+          <li>
+            <strong>Correcció immediata.</strong> En acabar es veu cada resposta,
+            la bona i la que s'ha donat.
+          </li>
+          <li>
+            <strong>Repetir per millorar.</strong> Les activitats de classe es
+            poden repetir, i compta el millor resultat.
+          </li>
+          <li>
+            <strong>Repassar el que costa.</strong> La pàgina de progrés recull
+            les preguntes fallades l'última vegada.
+          </li>
+          <li>
+            <strong>Pensar abans de respondre.</strong> Els errors resten punts:
+            val més deixar una pregunta en blanc que provar sort.
+          </li>
+        </ul>
+        <h2 class="mb-2 mt-6 text-lg font-semibold text-emerald-900">Com s'avalua</h2>
+        <p>
+          El professor marca quines activitats i partides de la classe són
+          puntuables. L'informe en dona una nota de 0 a 10 per a cada alumne. El
+          que no s'ha fet compta com un 0, i el que no és puntuable surt a part.
+        </p>
+      </article>
+    }
+    @case ("privacy") {
+      <article class="mx-auto max-w-prose leading-relaxed">
+        <h1 class="page-title">Privadesa</h1>
+        <p>
+          Textoo és un projecte educatiu de Francesc Brugarolas, sense
+          publicitat. Aquí s'explica quines dades teves guarda, per a què
+          serveixen i com les pots esborrar.
+        </p>
+        <h2 class="mb-2 mt-6 text-lg font-semibold text-emerald-900">Què es guarda</h2>
+        <ul class="flex list-disc flex-col gap-2 pl-6">
+          <li>
+            <strong>Del compte:</strong> l'àlies, l'avatar, el correu, l'idioma i
+            la contrasenya. La contrasenya es guarda xifrada: ningú no la pot
+            llegir.
+          </li>
+          <li>
+            <strong>Del que fas:</strong> les activitats que acabes, amb la data,
+            el temps, els punts i les respostes; les que crees i les que marques
+            com a preferides, i les classes i les partides en què participes.
+          </li>
+          <li>
+            <strong>Per seguretat:</strong> es compten els intents seguits
+            d'entrar des d'una mateixa connexió. L'adreça no es guarda tal com
+            és, i el recompte s'esborra sol al cap de poc.
+          </li>
+          <li>
+            <strong>Quan alguna cosa falla:</strong> la pàgina avisa del tipus
+            d'error, sense dir qui ets. Aquests avisos es conserven 30 dies.
+          </li>
+        </ul>
+        <p class="mt-2">
+          Si jugues sense compte, els resultats no es desen. El navegador recorda
+          la sessió fins que en surts i com t'agrada veure les llistes. No hi ha
+          galetes de seguiment ni eines d'anàlisi de visites.
+        </p>
+        <h2 class="mb-2 mt-6 text-lg font-semibold text-emerald-900">Qui ho veu</h2>
+        <ul class="flex list-disc flex-col gap-2 pl-6">
+          <li>
+            <strong>Tothom</strong> veu l'àlies de qui ha creat cada activitat, i
+            quantes vegades s'ha jugat i quantes persones la tenen com a
+            preferida, sense dir qui són.
+          </li>
+          <li>
+            <strong>Qui porta una classe teva</strong> veu el teu àlies, des de
+            quan hi ets i els teus resultats en les activitats i les partides de
+            la classe. En pot descarregar un informe amb les notes.
+          </li>
+          <li>
+            <strong>Qui juga la mateixa partida</strong> veu el teu àlies i el teu
+            avatar mentre hi ets i, quan s'acaba, els punts.
+          </li>
+          <li>
+            <strong>Qui ha creat una activitat</strong> veu com va en conjunt,
+            sense noms.
+          </li>
+        </ul>
+        <p class="mt-2">
+          Les dades no es venen ni es cedeixen. Es guarden en una base de dades
+          MongoDB i als servidors de Google, que també allotja la pàgina.
+        </p>
+        <h2 class="mb-2 mt-6 text-lg font-semibold text-emerald-900">
+          Com ho pots canviar o esborrar
+        </h2>
+        <p>
+          Al teu perfil pots canviar les dades i esborrar el compte quan vulguis.
+          En esborrar-lo desapareixen les teves dades, els teus resultats i les
+          classes que portes. Es conserven, sense el teu nom, les activitats que
+          has creat. A les partides en què has jugat hi queda el teu àlies fins
+          que les esborra qui les va organitzar. Els informes que un professor ja
+          hagi descarregat són fora de textoo.
+        </p>
+        <p class="mt-2">
+          Tens dret a demanar una còpia de les teves dades, a corregir-les i a
+          oposar-te al seu ús. Per fer-ho o per preguntar qualsevol cosa,
+          contacta amb l'autor des del
+          <a class="text-emerald-800 underline" href="https://github.com/fcesc-code">seu perfil de GitHub</a>.
+          Si creus que no es respecten, pots reclamar a l'autoritat de protecció
+          de dades.
+        </p>
+        <h2 class="mb-2 mt-6 text-lg font-semibold text-emerald-900">Si ets menor d'edat</h2>
+        <p>
+          Si tens menys de 14 anys, et cal el permís de la família o de qui en
+          tingui la tutela per crear el compte. Si hi entres amb l'escola,
+          pregunta-ho al teu professorat. No cal que l'àlies sigui el teu nom:
+          val més que no ho sigui.
+        </p>
+      </article>
+    }
+  }
+</div>

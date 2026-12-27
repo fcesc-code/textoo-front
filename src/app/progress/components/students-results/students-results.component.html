@@ -1,31 +1,10 @@
 <div class="mx-auto mb-10 w-full max-w-5xl px-4">
-  <h1 class="py-4 text-center text-2xl font-bold text-emerald-900">
-    Resultats de les classes
+  <h1 class="page-title">
+    Les meves classes
   </h1>
-  <app-page-intro for="teach">Mira com va cada classe i on s'encallen més els alumnes en les teves activitats.</app-page-intro>
-  <section class="rounded-lg border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="classes">
-    <h2 id="classes" class="mb-4 text-xl font-semibold text-emerald-900">Classe per classe</h2>
-    @if (classesError) {
-      <p role="alert">{{ classesError }}</p>
-    }
-    <ul class="flex flex-wrap gap-3">
-      @for (item of classes; track item._id) {
-        <li>
-          <a class="button" [routerLink]="['/classes', item._id, 'results']"
-            >{{ item.name }} ({{ item.members }}
-            {{ item.members === 1 ? "alumne" : "alumnes" }})</a
-          >
-        </li>
-      }
-    </ul>
-    @if (classes && !classes.length) {
-      <p>
-        Encara no tens cap classe.
-        <a class="font-semibold text-emerald-800 underline" routerLink="/classes/teaching">Crea'n una</a>
-      </p>
-    }
-  </section>
-  <h2 class="pt-6 text-center text-xl font-bold text-emerald-900">
+  <app-tabs label="Les meves classes" [tabs]="tabs"></app-tabs>
+  <app-page-intro for="teach">Mira on s'encallen més els alumnes en les teves activitats. Els resultats d'una classe són a la seva pàgina.</app-page-intro>
+  <h2 class="text-center text-xl font-bold text-emerald-900">
     Totes les teves activitats
   </h2>
   <p class="py-2 text-center text-slate-600">
@@ -93,8 +72,17 @@
     <section class="mt-4 rounded-lg border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="activities">
       <h2 id="activities" class="mb-4 text-xl font-semibold text-emerald-900">Resultats de cada activitat</h2>
       <p class="mb-3 text-sm text-slate-600">
-        Primer les que costen més. Obre'n una per veure-hi cada pregunta.
+        Obre'n una per veure-hi cada pregunta.
       </p>
+      <app-list-tools
+        #list="listTools"
+        [items]="data.activities"
+        [texts]="texts"
+        [nouns]="['activitat', 'activitats']"
+        hint="Títol"
+        [facets]="facets"
+        [orders]="orders"
+      >
       <div class="overflow-x-auto">
         <table class="w-full text-left">
           <thead>
@@ -108,17 +96,17 @@
             </tr>
           </thead>
           <tbody>
-            @for (activity of data.activities; track activity.activity) {
+            @for (activity of list.visible; track activity.activity) {
               <tr class="border-b border-slate-100">
                 <td class="py-2 pr-4">
                   <a
                     class="text-emerald-800 underline"
-                    [routerLink]="['/progress/students', activity.activity]"
+                    [routerLink]="['/classes/teaching/results', activity.activity]"
                     [queryParams]="{ days: days }"
-                    >{{ activity.title }}</a
+                    ><app-highlight [text]="activity.title" [words]="list.words"></app-highlight></a
                   >
                 </td>
-                <td class="py-2 pr-4">{{ activity.type | typeName }}</td>
+                <td class="py-2 pr-4"><app-tag kind="type" [value]="activity.type"></app-tag></td>
                 <td class="py-2 pr-4 text-right tabular-nums">
                   {{ activity.people }}
                 </td>
@@ -136,6 +124,7 @@
           </tbody>
         </table>
       </div>
+      </app-list-tools>
     </section>
   }
 </div>

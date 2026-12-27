@@ -1,0 +1,160 @@
+@if (error) {
+  <p class="py-4 text-center text-red-800" role="alert">{{ error }}</p>
+} @else if (!report) {
+  <p class="py-6 text-center" role="status">Estan arribant les dades...</p>
+}
+@if (report) {
+  <section class="panel" aria-labelledby="report">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h2 id="report" class="panel-title">Informe de {{ report.name }}</h2>
+        <p>{{ describe(report) }}</p>
+        <p class="text-slate-600">
+          Professor: {{ report.teacher }} · {{ report.generated | date: "d/M/y, H:mm" }}
+        </p>
+      </div>
+      <p class="flex flex-wrap gap-3 print:hidden">
+        <button type="button" class="button-main" (click)="download()">
+          Descarregar el full de càlcul
+        </button>
+        <button type="button" class="button" (click)="print()">
+          Imprimir o desar en PDF
+        </button>
+      </p>
+    </div>
+    <p class="mt-4">
+      Nota mitjana de la classe:
+      <strong>{{ report.average === null ? "–" : (report.average | number: "1.0-2") }}</strong>
+      @if (report.average !== null) {
+        sobre 10
+      }
+    </p>
+    <p class="mt-2 text-sm text-slate-600">
+      Les notes van de 0 a 10. De cada activitat compta el millor resultat des
+      que es va assignar. Una puntuable sense fer és un 0. Les partides que
+      encara no han acabat no compten.
+    </p>
+  </section>
+
+  @for (gradable of [true, false]; track gradable) {
+    <section
+      class="panel mt-4"
+      [attr.aria-labelledby]="gradable ? 'counted' : 'uncounted'"
+    >
+      <h3
+        [id]="gradable ? 'counted' : 'uncounted'"
+        class="mb-1 text-lg font-semibold text-emerald-900"
+      >
+        {{ gradable ? "Puntuables" : "No puntuables" }}
+      </h3>
+      <p class="mb-3 text-slate-600">
+        {{
+          gradable
+            ? "Compten per a la nota."
+            : "Es mostren a part i no compten per a la nota."
+        }}
+      </p>
+      @if (items(gradable).length) {
+        <div class="overflow-x-auto" tabindex="0" role="region" [attr.aria-label]="gradable ? 'Activitats i partides puntuables' : 'Activitats i partides no puntuables'">
+          <table class="w-full text-left">
+            <thead>
+              <tr class="border-b border-slate-300">
+                <th scope="col" class="py-2 pr-4">Núm.</th>
+                <th scope="col" class="py-2 pr-4">Activitat o partida</th>
+                <th scope="col" class="py-2 pr-4">Assignada</th>
+                <th scope="col" class="py-2 pr-4">Última vegada</th>
+                <th scope="col" class="py-2 pr-4 text-right">Alumnes</th>
+                <th scope="col" class="py-2 text-right">Mitjana</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of items(gradable); track item.id) {
+                <tr class="border-b border-slate-100">
+                  <td class="py-2 pr-4 tabular-nums">{{ $index + 1 }}</td>
+                  <td class="py-2 pr-4">
+                    {{ item.title }}
+                    <span class="block text-sm text-slate-600">
+                      {{ kinds[item.kind] }}
+                      @if (item.pending) {
+                        · encara no ha acabat, no compta
+                      }
+                    </span>
+                  </td>
+                  <td class="py-2 pr-4 tabular-nums">
+                    {{ item.assigned ? (item.assigned | date: "d/M/y") : "–" }}
+                  </td>
+                  <td class="py-2 pr-4 tabular-nums">
+                    {{ item.lastPlayed ? (item.lastPlayed | date: "d/M/y") : "–" }}
+                  </td>
+                  <td class="py-2 pr-4 text-right tabular-nums">
+                    {{ item.done }} / {{ report.students.length }}
+                  </td>
+                  <td class="py-2 text-right tabular-nums">
+                    {{ item.average === null ? "–" : (item.average | number: "1.0-2") }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (report.students.length) {
+          <h4 class="mb-2 mt-6 font-semibold">Resultats de cada alumne</h4>
+          <div class="overflow-x-auto" tabindex="0" role="region" [attr.aria-label]="gradable ? 'Notes dels alumnes' : 'Resultats dels alumnes, sense nota'">
+            <table class="w-full text-left">
+              <thead>
+                <tr class="border-b border-slate-300">
+                  <th scope="col" class="py-2 pr-4">Alumne</th>
+                  @for (item of items(gradable); track item.id) {
+                    <th scope="col" class="px-2 py-2 text-right">
+                      <abbr class="no-underline" [title]="item.title">{{
+                        $index + 1
+                      }}</abbr>
+                    </th>
+                  }
+                  @if (gradable) {
+                    <th scope="col" class="py-2 pl-4 text-right">Fetes</th>
+                    <th scope="col" class="py-2 pl-4 text-right">Nota</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (student of report.students; track student.user) {
+                  <tr class="border-b border-slate-100">
+                    <th scope="row" class="py-2 pr-4 font-normal">
+                      {{ student.alias }}
+                      <span class="block text-sm text-slate-600"
+                        >des del {{ student.joined | date: "d/M/y" }}</span
+                      >
+                    </th>
+                    @for (item of items(gradable); track item.id) {
+                      <td class="px-2 py-2 text-right tabular-nums">
+                        @let grade = gradeOf(item.results, student.user);
+                        {{ grade === null ? "–" : (grade | number: "1.0-2") }}
+                      </td>
+                    }
+                    @if (gradable) {
+                      <td class="py-2 pl-4 text-right tabular-nums">
+                        {{ student.done }} / {{ report.counted }}
+                      </td>
+                      <td class="py-2 pl-4 text-right font-semibold tabular-nums">
+                        {{ student.grade === null ? "–" : (student.grade | number: "1.0-2") }}
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      } @else {
+        <p>
+          {{
+            gradable
+              ? "No n'hi ha cap. A les pestanyes «Activitats» i «Partides» pots marcar les que compten."
+              : "No n'hi ha cap."
+          }}
+        </p>
+      }
+    </section>
+  }
+}

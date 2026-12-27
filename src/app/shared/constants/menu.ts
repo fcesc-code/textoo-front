@@ -49,12 +49,6 @@ const TEACH: MenuItem[] = [
     short: 'Classes',
     icon: 'groups',
   },
-  {
-    path: '/progress/students',
-    name: 'Resultats de les classes',
-    short: 'Resultats classes',
-    icon: 'school',
-  },
 ];
 
 const PROFILE: MenuItem = {
@@ -79,8 +73,24 @@ export const menuFor = (user: boolean, mode: Mode = 'learn'): MenuItem[] => {
   return [...items, PROFILE];
 };
 
+/** The pages that are inside of others, for the menu to say where we are. */
+const INSIDE: [RegExp, string][] = [
+  [/^\/(activities\/mosaic|activity\/[^/]+\/play)/, '/home'],
+  [/^\/activity\/[^/]+\/edit/, '/activities/dashboard'],
+  [/^\/games\/(create|edit)/, '/games/dashboard'],
+  [/^\/games\/(join|play)/, '/games/join'],
+  [/^\/classes\/(teaching|[^/]+\/results)/, '/classes/teaching'],
+  [/^\/classes/, '/classes'],
+];
+
+/** The path of the menu where a page is. */
+export function sectionOf(url: string): string {
+  const path = url.split(/[?#]/)[0];
+  return INSIDE.find(([pages]) => pages.test(path))?.[1] ?? path;
+}
+
 const TEACHING =
-  /^\/(activities\/dashboard|games\/(dashboard|create|edit)|classes\/teaching|classes\/[^/]+\/results|progress\/students|activity\/[^/]+\/edit)(\/|$)/;
+  /^\/(activities\/dashboard|games\/(dashboard|create|edit)|classes\/teaching|classes\/[^/]+\/results|activity\/[^/]+\/edit)(\/|$)/;
 const LEARNING =
   /^\/(home|activities\/mosaic|games\/join|classes(\/[^/]+)?|progress)$/;
 

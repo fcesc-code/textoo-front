@@ -174,8 +174,11 @@ export async function startWorld() {
       page.on('dialog', (dialog) => dialog.accept());
       page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
       page.on('console', (message) => {
-        // The browser says each answer that is not a success.
-        const known = /^Failed to load resource/.test(message.text());
+        // The browser says each answer that is not a success. And Firestore
+        // looks for an image of Google when it connects again: it is blocked.
+        const known = /^Failed to load resource|\/cleardot\.gif/.test(
+          message.text(),
+        );
         if (message.type() === 'error' && !known)
           errors.push(`${name}: ${message.text()}`);
       });

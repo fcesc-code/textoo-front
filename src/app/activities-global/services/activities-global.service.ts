@@ -33,10 +33,26 @@ export class ActivitiesGlobalService {
       this.getAllActivities(),
     ]).pipe(
       map(([own, all]) => [
-        ...own.filter(({ visibility }) => visibility === Visibility.CLASSES),
+        ...own.filter(
+          ({ visibility, archived }) =>
+            visibility === Visibility.CLASSES && !archived
+        ),
         ...all,
       ])
     );
+  }
+
+  setFavourite(id: string, favourite: boolean): Observable<void> {
+    return this.http
+      .request<void>(favourite ? 'PUT' : 'DELETE', `${this.API}/${id}/favourite`)
+      .pipe(catchError(this.sharedService.handleError));
+  }
+
+  /** The archived ones are seen again. */
+  publish(id: string): Observable<void> {
+    return this.http
+      .put<void>(`${this.API}/${id}/publish`, {})
+      .pipe(catchError(this.sharedService.handleError));
   }
 
   getAllActivitiesByUserId(id: string): Observable<ListedActivity[]> {

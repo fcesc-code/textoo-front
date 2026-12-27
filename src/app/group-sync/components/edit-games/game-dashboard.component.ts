@@ -34,6 +34,7 @@ export class GameDashboardComponent implements OnInit {
   id: string;
   /** Whose students are invited. */
   classId = '';
+  gradable = false;
   feedback = '';
 
   constructor(
@@ -113,6 +114,7 @@ export class GameDashboardComponent implements OnInit {
       this.maxTime.setValue(game.status.maxTime);
       this.start.setValue(toInputDate(game.status.start));
       this.classId = game.classId || '';
+      this.gradable = !!game.gradable;
       this.activityIdStart = game.info.activityId;
     } catch (error) {
       this.failure("No s'ha pogut carregar la partida.", error);
@@ -142,7 +144,9 @@ export class GameDashboardComponent implements OnInit {
       activityId: this.activityId.value,
       start: new Date(this.start.value).toISOString(),
       maxTime: Number(this.maxTime.value) || 0,
-      ...(this.classId ? { classId: this.classId } : {}),
+      ...(this.classId
+        ? { classId: this.classId, gradable: this.gradable }
+        : {}),
     };
   }
 

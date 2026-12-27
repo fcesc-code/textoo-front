@@ -8,6 +8,9 @@ import { QuestionTableComponent } from './components/charts/question-table.compo
 import { StatTileComponent } from './components/charts/stat-tile.component';
 import { TypeTotalsComponent } from './components/charts/type-totals.component';
 import { WeekChartComponent } from './components/charts/week-chart.component';
+import { PeriodComponent } from './components/period/period.component';
+import { StudentsActivityComponent } from './components/students-activity/students-activity.component';
+import { StudentsResultsComponent } from './components/students-results/students-results.component';
 import { DurationPipe } from './pipes/duration.pipe';
 
 const CHARTS = [
@@ -18,6 +21,9 @@ const CHARTS = [
   TypeTotalsComponent,
   WeekChartComponent,
   DurationPipe,
+  PeriodComponent,
+  StudentsActivityComponent,
+  StudentsResultsComponent,
 ];
 
 /** What the pages with results have in common. */
