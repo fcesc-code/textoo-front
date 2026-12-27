@@ -1,11 +1,10 @@
 <div style="margin-left: auto; margin-right: auto">
-  <p id="profileFeedback" role="alert"></p>
 </div>
 <div class="mx-auto mb-10 w-full max-w-6xl px-4">
   <h1 class="page-title">
     El meu perfil
   </h1>
-  <app-page-intro for="all">Canvia les teves dades, la teva imatge o la clau.</app-page-intro>
+  <app-page-intro for="all">Canvia les teves dades, la teva imatge o la contrasenya.</app-page-intro>
   <div class="grid gap-4 lg:grid-cols-3">
     <form
       class="grid gap-4 md:grid-cols-2 lg:col-span-2"
@@ -13,10 +12,10 @@
       (ngSubmit)="updateUser()"
       aria-label="Dades del perfil"
       >
-      <section class="rounded-lg border border-slate-200 bg-white p-4 sm:p-6">
-        <h2 class="mb-4 text-xl font-semibold text-emerald-900">Les meves dades</h2>
+      <section class="panel">
+        <h2 class="panel-title">Les meves dades</h2>
         <div class="flex flex-col gap-2">
-          <mat-form-field class="w-full" appearance="fill">
+          <mat-form-field class="w-full">
             <mat-label>Nom d'usuari (àlies)</mat-label>
             <input
               matInput
@@ -34,7 +33,7 @@
               <mat-error>No pot passar de 25 caràcters.</mat-error>
             }
           </mat-form-field>
-          <mat-form-field class="w-full" appearance="fill">
+          <mat-form-field class="w-full">
             <mat-label>Correu electrònic</mat-label>
             <input
               matInput
@@ -50,7 +49,7 @@
               <mat-error>Aquest correu no està ben escrit.</mat-error>
             }
           </mat-form-field>
-          <mat-form-field class="w-full" appearance="fill">
+          <mat-form-field class="w-full">
             <mat-label>Idioma</mat-label>
             <mat-select
               required
@@ -70,8 +69,8 @@
           </mat-form-field>
         </div>
       </section>
-      <section class="rounded-lg border border-slate-200 bg-white p-4 sm:p-6 flex flex-col">
-        <h2 class="mb-4 text-xl font-semibold text-emerald-900">La meva imatge</h2>
+      <section class="panel flex flex-col">
+        <h2 class="panel-title">La meva imatge</h2>
         <div class="mb-4 flex flex-col items-center gap-2">
           <app-avatar
             [avatar]="avatar.value"

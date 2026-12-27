@@ -35,7 +35,7 @@ export const CLASSES_ROUTES: Routes = [
       // Before those of a class: «teaching» would be its id.
       {
         path: 'teaching/results',
-        title: 'Resultats de les meves activitats',
+        title: 'Resultats de les classes',
         component: StudentsResultsComponent,
       },
       {
@@ -50,7 +50,7 @@ export const CLASSES_ROUTES: Routes = [
       },
       {
         path: ':id/results',
-        title: 'Resultats de la classe',
+        title: 'La classe',
         component: TaughtClassComponent,
       },
       {

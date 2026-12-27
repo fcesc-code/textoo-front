@@ -15,6 +15,7 @@ import { AuthService } from 'src/app/auth/services/auth.service';
 import { SharedService } from 'src/app/shared/services/shared.service';
 import { Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
+import { NoticeService } from 'src/app/shared/services/notice.service';
 
 @Component({
   standalone: false,
@@ -42,6 +43,7 @@ export class LoginComponent implements OnDestroy {
   constructor(
     private formBuilder: FormBuilder,
     private sharedService: SharedService,
+    private notice: NoticeService,
     private headerMenusService: HeaderMenusService,
     private authService: AuthService,
     private router: Router,
@@ -90,18 +92,14 @@ export class LoginComponent implements OnDestroy {
               accessToken: accessToken,
             } as AuthToken);
             this.headerMenusService.authorize();
-            await this.sharedService.managementToast('loginFeedback', loaded);
+            this.notice.say('Hola de nou!');
             this.router.navigateByUrl(this.returnUrl || 'home');
           }
           if (error) {
             this.failed = error.status === 401;
             this.headerMenusService.unauthorize();
             this.sharedService.errorLog(error);
-            await this.sharedService.managementToast(
-              'loginFeedback',
-              loaded,
-              error
-            );
+            this.notice.fail(this.sharedService.errorMessage(error));
           }
         },
       });

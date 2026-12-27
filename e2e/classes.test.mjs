@@ -64,6 +64,8 @@ it('a student logs in from the link, comes in and plays', async () => {
     const mine = await world.must('GET', '/results/me', { as: student });
     return mine.totals.played === 1;
   });
+  await press(other, 'Tornar a la classe');
+  await see(other, /Has fet 1 de 1 activitat/, 'app-attended-class');
 
   await goTo(other, `/classes/${id}/results`);
   await other.waitForSelector('[role=alert]');

@@ -39,17 +39,17 @@
       ></app-stat-tile>
     </div>
     <div class="grid gap-4 md:grid-cols-2">
-      <section class="rounded-lg border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="evolution">
-        <h2 id="evolution" class="mb-4 text-xl font-semibold text-emerald-900">Evolució</h2>
+      <section class="panel" aria-labelledby="evolution">
+        <h2 id="evolution" class="panel-title">Evolució</h2>
         <app-week-chart [weeks]="data.weeks"></app-week-chart>
       </section>
-      <section class="rounded-lg border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="answers">
-        <h2 id="answers" class="mb-4 text-xl font-semibold text-emerald-900">Totes les respostes</h2>
+      <section class="panel" aria-labelledby="answers">
+        <h2 id="answers" class="panel-title">Totes les respostes</h2>
         <app-answers-bar [totals]="data.totals"></app-answers-bar>
       </section>
     </div>
-    <section class="mt-4 rounded-lg border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="questions">
-      <h2 id="questions" class="mb-4 text-xl font-semibold text-emerald-900">Pregunta per pregunta</h2>
+    <section class="mt-4 panel" aria-labelledby="questions">
+      <h2 id="questions" class="panel-title">Pregunta per pregunta</h2>
       <app-question-table [questions]="data.questions"></app-question-table>
     </section>
   }

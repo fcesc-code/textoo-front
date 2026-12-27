@@ -1,6 +1,11 @@
 @if (openingError) {
   <p class="py-10 px-4 text-center text-lg" role="alert">{{ openingError }}</p>
 } @else {
+@if (!multiplayer) {
+  <p class="mx-auto max-w-[90%] pt-4">
+    <a class="text-emerald-800 underline" [routerLink]="way.path">← {{ way.name }}</a>
+  </p>
+}
 <article
   class="mx-auto my-6 px-4 sm:px-2 md:px-0 py-6 max-w-[90%] flex flex-col justify-start items-center overflow-hidden shadow-lg bg-white"
   >
@@ -102,8 +107,8 @@
           <app-button
             class="my-2 mx-3"
             id="moreActivities"
-            [routerLink]="['/home']"
-            text="Més activitats"
+            [routerLink]="way.path"
+            [text]="way.text"
           ></app-button>
         }
       </section>

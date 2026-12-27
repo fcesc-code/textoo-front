@@ -1,4 +1,5 @@
 import { NgModule } from '@angular/core';
+import { sessionGuard } from 'src/app/auth/guards/session.guard';
 import { RouterModule, Routes } from '@angular/router';
 /* import group-sync module components */
 import { askBeforeLosingAnswers } from '../activities-shared/components/play-activity/activity-player';
@@ -11,6 +12,7 @@ export const routes: Routes = [
     path: 'edit/:id',
     title: "Editar l'activitat",
     component: EditSelectTextComponent,
+    canActivate: [sessionGuard],
     canDeactivate: [askBeforeLeaving],
   },
   {

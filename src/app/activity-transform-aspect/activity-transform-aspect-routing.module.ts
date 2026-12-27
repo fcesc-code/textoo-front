@@ -1,4 +1,5 @@
 import { NgModule } from '@angular/core';
+import { sessionGuard } from 'src/app/auth/guards/session.guard';
 import { RouterModule, Routes } from '@angular/router';
 import { askBeforeLosingAnswers } from '../activities-shared/components/play-activity/activity-player';
 import { askBeforeLeaving } from '../activities-shared/components/edit-activity/activity-editor';
@@ -10,6 +11,7 @@ export const routes: Routes = [
     path: 'edit/:id',
     title: "Editar l'activitat",
     component: EditTransformAspectComponent,
+    canActivate: [sessionGuard],
     canDeactivate: [askBeforeLeaving],
   },
   {

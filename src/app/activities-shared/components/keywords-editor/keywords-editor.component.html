@@ -40,9 +40,9 @@
       >
       @for (keyword of keywords; track keyword) {
         <li
-          class="px-2 py-1 mr-2 rounded-md drop-shadow-lg bg-emerald-200 leading-6 flex flex-row justify-center items-center"
+          class="mr-2 my-1 rounded-md border border-slate-300 px-2 py-1 leading-6 flex flex-row justify-center items-center"
           >
-          <span>{{ keyword }}</span>
+          <span><span aria-hidden="true"># </span>{{ keyword }}</span>
           <button
         type="button"
         class="pl-3 leading-6 hover:text-red-600"
@@ -50,7 +50,7 @@
         [attr.aria-label]="'esborrar ' + keyword"
         (click)="removeKeyword(keyword)"
       >
-        <mat-icon class="align-middle">delete</mat-icon>
+        <mat-icon class="align-middle">delete_outline</mat-icon>
       </button>
           </li>
         }

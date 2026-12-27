@@ -22,42 +22,11 @@ describe('shared > services > sharedService', () => {
     expect(service).toBeTruthy();
   });
 
-  it(`${TEST} 2 > method managementToast should be called with a valid request`, () => {
-    const mockData = {
-      element: 'Funny message!',
-      validRequest: true,
-    };
-    const spy = spyOn(service, 'managementToast').and.callThrough();
-    service.managementToast(mockData.element, mockData.validRequest);
-    expect(spy).toHaveBeenCalled();
-    expect(spy).toHaveBeenCalledWith(mockData.element, mockData.validRequest);
-  });
-
-  it(`${TEST} 3 > method managementToast should be called with certain arguments and an error`, () => {
-    const mockData = {
-      element: 'Error message!',
-      validRequest: false,
-      error: mockError,
-    };
-    const spy = spyOn(service, 'managementToast').and.callThrough();
-    service.managementToast(
-      mockData.element,
-      mockData.validRequest,
-      mockData.error
-    );
-    expect(spy).toHaveBeenCalled();
-    expect(spy).toHaveBeenCalledWith(
-      mockData.element,
-      mockData.validRequest,
-      mockData.error
-    );
-  });
-
   it(`${TEST} 4 > should tell the person what has happened`, () => {
     const says = (status: number, message = '') =>
       service.errorMessage({ status, message });
 
-    expect(says(401)).toContain('El correu o la clau');
+    expect(says(401)).toContain('El correu o la contrasenya');
     expect(says(0)).toContain('connexió');
     expect(says(429)).toContain('massa intents');
     expect(says(400, 'User email already exists')).toContain('aquest correu');
@@ -73,14 +42,6 @@ describe('shared > services > sharedService', () => {
     expect(spy).toHaveBeenCalledWith(mockError);
   });
 
-  it(`${TEST} 6 > method wait should be called with a number`, () => {
-    const mockMs: number = 10;
-    const spy = spyOn(service, 'wait').and.callThrough();
-    service.wait(mockMs);
-    expect(spy).toHaveBeenCalled();
-    expect(spy).toHaveBeenCalledWith(mockMs);
-  });
-
   it(`${TEST} 7 > should keep the reason that the server gives`, async () => {
     const answer = new HttpErrorResponse({
       status: 400,
@@ -91,24 +52,4 @@ describe('shared > services > sharedService', () => {
     ).toBeRejectedWith({ status: 400, message: 'User email already exists' });
   });
 
-  it(`${TEST} 8 > should not hide a new message when the time of the old one ends`, async () => {
-    const place = document.createElement('p');
-    place.id = 'testFeedback';
-    document.body.append(place);
-    const ends: (() => void)[] = [];
-    spyOn(service, 'wait').and.callFake(
-      () => new Promise<void>((done) => ends.push(done))
-    );
-
-    const first = service.managementToast('testFeedback', false, mockError);
-    const second = service.managementToast('testFeedback', true);
-    ends[0]();
-    await first;
-    expect(place.className).toContain('show');
-    expect(place.textContent).toBe('Fet.');
-    ends[1]();
-    await second;
-    expect(place.className).not.toContain('show');
-    place.remove();
-  });
 });

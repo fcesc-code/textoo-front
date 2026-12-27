@@ -21,6 +21,7 @@ import { USER_ACTIONS } from '../../actions/user.actions';
 import { NewUserDto } from '../../models/user.dto';
 import { PasswordConfirmationValidator } from './../../validators/confirm-password.validator';
 import { newPassword } from '../../validators/new-password.validator';
+import { NoticeService } from 'src/app/shared/services/notice.service';
 
 @Component({
   standalone: false,
@@ -65,6 +66,7 @@ export class RegisterComponent {
     formBuilder: FormBuilder,
     route: ActivatedRoute,
     private sharedService: SharedService,
+    private notice: NoticeService,
     private authService: AuthService,
     private headerMenusService: HeaderMenusService,
     private router: Router,
@@ -109,7 +111,7 @@ export class RegisterComponent {
     if (!loaded) {
       this.busy = false;
       this.sharedService.errorLog(error);
-      this.sharedService.managementToast('registerFeedback', loaded, error);
+      this.notice.fail(this.sharedService.errorMessage(error));
       return;
     }
     await this.comeIn(user);
@@ -125,6 +127,7 @@ export class RegisterComponent {
         )
       );
       this.headerMenusService.authorize();
+      this.notice.say('Compte creat. Ja hi ets.');
       await this.router.navigateByUrl(this.returnUrl || '/home');
     } catch (error) {
       // There is already an account: logging in can be tried again there.

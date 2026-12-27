@@ -1,5 +1,4 @@
 <div style="margin-left: auto; margin-right: auto">
-  <p id="registerFeedback" role="alert"></p>
 </div>
 <section
   class="mt-6 w-full flex flex-col justify-start items-center sm:flex-row sm:justify-center sm:items-start"
@@ -25,7 +24,7 @@
         >Connecta't</a
       >
     </p>
-    <mat-form-field appearance="fill" subscriptSizing="dynamic">
+    <mat-form-field subscriptSizing="dynamic">
       <mat-label>Nom d'usuari (àlies)</mat-label>
       <input
         matInput
@@ -49,7 +48,7 @@
       [control]="avatar"
       [alias]="alias.value"
     ></app-avatar-picker>
-    <mat-form-field appearance="fill">
+    <mat-form-field>
       <mat-label>Correu electrònic</mat-label>
       <input
         matInput
@@ -65,8 +64,8 @@
         <mat-error>Aquest correu no està ben escrit.</mat-error>
       }
     </mat-form-field>
-    <mat-form-field appearance="fill">
-      <mat-label>Clau</mat-label>
+    <mat-form-field>
+      <mat-label>Contrasenya</mat-label>
       <input
         matInput
         [type]="hide ? 'password' : 'text'"
@@ -80,12 +79,12 @@
         matSuffix
         (click)="hide = !hide"
         type="button"
-        [attr.aria-label]="hide ? 'Mostrar la clau' : 'Amagar la clau'"
+        [attr.aria-label]="hide ? 'Mostrar la contrasenya' : 'Amagar la contrasenya'"
         >
         <mat-icon>{{ hide ? "visibility_off" : "visibility" }}</mat-icon>
       </button>
       @if (password.hasError('required')) {
-        <mat-error>Escriu una clau.</mat-error>
+        <mat-error>Escriu una contrasenya.</mat-error>
       } @else if (password.hasError('weak')) {
         <mat-error>Hi falta alguna cosa: mira la llista.</mat-error>
       } @else if (password.hasError('maxlength')) {
@@ -96,8 +95,8 @@
       class="w-[min(20rem,80vw)]"
       [value]="password.value"
     ></app-password-rules>
-    <mat-form-field appearance="fill">
-      <mat-label>Repeteix la clau</mat-label>
+    <mat-form-field>
+      <mat-label>Repeteix la contrasenya</mat-label>
       <input
         matInput
         [type]="hide ? 'password' : 'text'"
@@ -107,9 +106,9 @@
         id="registerForm-confirmation"
         />
       @if (passwordConfirmation.hasError('required')) {
-        <mat-error>Torna a escriure la clau.</mat-error>
+        <mat-error>Torna a escriure la contrasenya.</mat-error>
       } @else if (passwordConfirmation.hasError('passwords_mismatch')) {
-        <mat-error>Les dues claus han de ser iguals.</mat-error>
+        <mat-error>Les dues contrasenyes han de ser iguals.</mat-error>
       }
     </mat-form-field>
     <p class="mt-4 max-w-xs text-sm text-slate-700">

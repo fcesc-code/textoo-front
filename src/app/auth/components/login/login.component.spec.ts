@@ -7,7 +7,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { AuthService } from 'src/app/auth/services/auth.service';
-import { SharedService } from 'src/app/shared/services/shared.service';
 import { LoginComponent } from './login.component';
 
 describe('Auth module > Components > Login', () => {
@@ -51,7 +50,6 @@ describe('Auth module > Components > Login', () => {
   it(`${TITLE} 4 > should go back to the page that needed a session`, async () => {
     const router = TestBed.inject(Router);
     const navigate = spyOn(router, 'navigateByUrl').and.resolveTo(true);
-    spyOn(TestBed.inject(SharedService), 'managementToast').and.resolveTo();
     mockAuthStore.select = () =>
       of({ auth: { userId: 'u', accessToken: 't' }, loaded: true, error: null });
     component.returnUrl = '/games/play/1';

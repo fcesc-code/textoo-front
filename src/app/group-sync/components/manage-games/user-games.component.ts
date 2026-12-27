@@ -125,7 +125,7 @@ export class UserGamesComponent {
       await this.loadGames();
     } catch (error) {
       this.sharedService.errorLog(error);
-      this.loadError = "No s'ha pogut esborrar la partida. Torna-ho a provar.";
+      this.notice.fail("No s'ha pogut esborrar la partida. Torna-ho a provar.");
     }
   }
 }

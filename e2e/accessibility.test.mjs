@@ -65,6 +65,25 @@ it('for a visitor', async () => {
   }
 });
 
+it('asks to log in, in the pages of an account', async () => {
+  const visitor = await world.open('/home');
+  for (const path of [
+    '/activities/dashboard',
+    '/games/dashboard',
+    '/games/create',
+    '/classes/teaching',
+    '/progress',
+    '/activity/best_option/edit/new',
+  ]) {
+    await goTo(visitor, path);
+    await visitor.waitForSelector('app-login');
+    assert.equal(
+      pathOf(visitor),
+      `/login?returnUrl=${encodeURIComponent(path)}`,
+    );
+  }
+});
+
 it('for who has an account', { timeout: 90_000 }, async () => {
   const types = Object.entries(ids);
   for (const path of [

@@ -1,12 +1,6 @@
-<div style="margin-left: auto; margin-right: auto">
-  <p
-    id="gameDashboardFeedback"
-    class="text-center text-red-700"
-    aria-live="polite"
-  >
-    {{ feedback }}
-  </p>
-</div>
+<p class="mx-auto w-full max-w-screen-lg px-4 pt-4">
+  <a class="text-emerald-800 underline" routerLink="/games/dashboard">← Les meves partides</a>
+</p>
 <div class="my-4">
   <div
     class="mx-8 flex flex-col justify-start sm:flex-row sm:justify-between items-center"
@@ -32,13 +26,20 @@
       {{ newGame ? "Crear la partida" : "Desar" }}
     </button>
   </div>
+  <p
+    id="gameDashboardFeedback"
+    class="px-4 pb-2 text-center text-red-700"
+    role="alert"
+  >
+    {{ feedback }}
+  </p>
   <app-page-intro for="teach">Tria l'activitat, l'hora d'inici i a qui hi convides. Tothom hi jugarà alhora.</app-page-intro>
   <div
     class="mx-2 flex flex-col justify-start items-center md:flex-row md:justify-between md:items-start"
     >
     <section class="mx-4">
       <h2
-        class="mx-4 px-6 font-light text-2xl pt-6 pb-2 text-center text-emerald-800 tracking-wide"
+        class="panel-title pt-6 text-center"
         >
         Planificació
       </h2>
