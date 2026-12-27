@@ -1,4 +1,5 @@
 import { NgModule } from '@angular/core';
+import { sessionGuard } from 'src/app/auth/guards/session.guard';
 import { RouterModule, Routes } from '@angular/router';
 /* import shared module components */
 import { LoginComponent } from 'src/app/auth/components/login/login.component';
@@ -44,6 +45,7 @@ export const routes: Routes = [
     path: 'activities/dashboard',
     title: 'Les meves activitats',
     component: DashboardComponent,
+    canActivate: [sessionGuard],
   },
   {
     path: 'activities/mosaic',

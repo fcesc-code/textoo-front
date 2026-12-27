@@ -3,7 +3,7 @@
     class="panel mb-6 lg:max-w-screen-lg mx-auto"
     >
     <h2
-      class="font-semibold text-lg pb-3 text-center sm:text-left text-emerald-900"
+      class="panel-title text-center sm:text-left"
       >
       Frases
     </h2>
@@ -24,7 +24,7 @@
                 [attr.aria-label]="'eliminar la frase ' + ($index + 1)"
                 (click)="remove(row.key)"
                 >
-                <mat-icon class="align-middle">delete</mat-icon>
+                <mat-icon class="align-middle">delete_outline</mat-icon>
               </button>
             </div>
             <label class="block mt-2" [attr.for]="'sentenceText-' + $index"

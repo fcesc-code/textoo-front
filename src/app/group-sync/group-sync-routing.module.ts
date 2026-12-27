@@ -1,4 +1,5 @@
 import { NgModule } from '@angular/core';
+import { sessionGuard } from 'src/app/auth/guards/session.guard';
 import { RouterModule, Routes } from '@angular/router';
 /* import group-sync module components */
 import { ConnectComponent } from './components/connect/connect.component';
@@ -11,11 +12,13 @@ export const routes: Routes = [
     path: 'edit/:id',
     title: 'Editar la partida',
     component: GameDashboardComponent,
+    canActivate: [sessionGuard],
   },
   {
     path: 'create',
     title: 'Nova partida',
     component: GameDashboardComponent,
+    canActivate: [sessionGuard],
   },
   {
     path: 'join/:id',
@@ -31,6 +34,7 @@ export const routes: Routes = [
     path: 'dashboard',
     title: 'Les meves partides',
     component: UserGamesComponent,
+    canActivate: [sessionGuard],
   },
   {
     path: 'play/:id',

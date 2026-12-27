@@ -81,7 +81,7 @@ describe('user > components > DeleteAccountComponent', () => {
   it('should ask for the password first', () => {
     send('');
     expect(ask).not.toHaveBeenCalled();
-    expect(page()).toContain('Escriu la teva clau');
+    expect(page()).toContain('Escriu la teva contrasenya');
   });
 
   it('should keep the session when the password is wrong', () => {
@@ -91,7 +91,7 @@ describe('user > components > DeleteAccountComponent', () => {
       { status: 403, statusText: 'Forbidden' }
     );
     fixture.detectChanges();
-    expect(page()).toContain('La clau actual no és correcta');
+    expect(page()).toContain('La contrasenya actual no és correcta');
     expect(component.busy).toBeFalse();
     expect(authService.getToken()).toBe('token');
     expect(navigate).not.toHaveBeenCalled();

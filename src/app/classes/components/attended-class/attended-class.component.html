@@ -18,8 +18,8 @@
       {{ data.activities.length }}
       {{ data.activities.length === 1 ? "activitat" : "activitats" }}.
     </p>
-    <section class="mt-4 rounded-lg border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="todo">
-      <h2 id="todo" class="mb-4 text-xl font-semibold text-emerald-900">Activitats de la classe</h2>
+    <section class="mt-4 panel" aria-labelledby="todo">
+      <h2 id="todo" class="panel-title">Activitats de la classe</h2>
       <app-list-tools
         #list="listTools"
         [items]="data.activities"
@@ -60,6 +60,7 @@
               [routerLink]="
                 '/activity/' + activity.type + '/play/' + activity.activity
               "
+              [queryParams]="{ class: id }"
               [attr.aria-label]="
                 (activity.played ? 'Repetir ' : 'Fer ') + activity.title
               "

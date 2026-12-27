@@ -1,5 +1,4 @@
 <div style="margin-left: auto; margin-right: auto">
-  <p id="loginFeedback" role="alert"></p>
 </div>
 <section
   class="mt-12 w-full flex flex-col justify-start items-center sm:flex-row sm:justify-center sm:items-start"
@@ -21,7 +20,7 @@
         Per veure aquesta pàgina, connecta't o crea un compte.
       </p>
     }
-    <mat-form-field appearance="fill">
+    <mat-form-field>
       <mat-label>Correu electrònic</mat-label>
       <input
         matInput
@@ -45,14 +44,14 @@
         </mat-error>
       }
     </mat-form-field>
-    <mat-form-field appearance="fill">
-      <mat-label>Clau</mat-label>
+    <mat-form-field>
+      <mat-label>Contrasenya</mat-label>
       <input
         matInput
         [type]="hide ? 'password' : 'text'"
         [formControl]="password"
         aria-required="true"
-        placeholder="La teva clau..."
+        placeholder="La teva contrasenya..."
         autocomplete="current-password"
         />
       <button
@@ -66,7 +65,7 @@
       </button>
       @if (password.dirty && password.hasError('required')) {
         <mat-error>
-          Cal proporcionar una clau d'accés.
+          Cal proporcionar una contrasenya d'accés.
         </mat-error>
       }
     </mat-form-field>

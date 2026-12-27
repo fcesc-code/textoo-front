@@ -15,8 +15,8 @@
   }
   <div class="mx-auto" [class]="teaching ? 'max-w-5xl' : 'max-w-3xl'">
     @if (!teaching) {
-    <section class="rounded-lg border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="attending">
-      <h2 id="attending" class="mb-4 text-xl font-semibold text-emerald-900">Les classes on estic apuntat</h2>
+    <section class="panel" aria-labelledby="attending">
+      <h2 id="attending" class="panel-title">Les classes on estic apuntat</h2>
       <form (submit)="join($event)">
         <label for="classCode" class="mb-1 block font-semibold"
           >Codi de la classe</label

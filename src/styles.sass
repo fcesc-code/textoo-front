@@ -60,6 +60,26 @@ html
   .panel-title
     @apply mb-4 text-xl font-semibold text-emerald-900
 
+// What is written looks like what will be read.
+.ql-container.ql-snow, .ql-container.ql-snow .ql-editor
+  font-family: inherit
+  font-size: 1rem
+  line-height: 1.6
+
+// What has just happened: it has to be seen, also from the top of the page.
+.notice
+  --mdc-snackbar-container-color: #064e3b
+  --mat-snack-bar-container-color: #064e3b
+  --mdc-snackbar-supporting-text-color: #fff
+  --mat-snack-bar-supporting-text-color: #fff
+  --mdc-snackbar-supporting-text-size: 1rem
+  --mat-snack-bar-supporting-text-size: 1rem
+  --mat-snack-bar-button-color: #fff
+  margin-bottom: 1.5rem !important
+
+  .mdc-button__label
+    text-decoration: underline
+
 .notice-error
   --mdc-snackbar-container-color: #991b1b
   --mat-snack-bar-container-color: #991b1b

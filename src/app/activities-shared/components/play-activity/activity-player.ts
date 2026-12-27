@@ -7,7 +7,7 @@ import {
   Output,
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { CanDeactivateFn } from '@angular/router';
+import { ActivatedRoute, CanDeactivateFn } from '@angular/router';
 import { finalize, Observable, of } from 'rxjs';
 import { PlayedActivity } from 'src/app/progress/services/results.service';
 import { ConfirmService } from 'src/app/shared/services/confirm.service';
@@ -15,6 +15,13 @@ import { SharedService } from 'src/app/shared/services/shared.service';
 import { pageTitle } from 'src/app/shared/services/page-title.strategy';
 import { ActivityConstructor } from '../../models/Activity.dto';
 import { ActivitiesSharedService } from '../../services/activities-shared.service';
+
+/** Where to go from an activity: to the class it was opened from, if any. */
+export function wayBack(room?: string | null) {
+  return room
+    ? { path: ['/classes', room], name: 'La classe', text: 'Tornar a la classe' }
+    : { path: ['/home'], name: 'Activitats', text: 'Més activitats' };
+}
 
 /** What is the same for all the types: not losing what was answered. */
 @Directive()
@@ -27,6 +34,11 @@ export abstract class ActivityPlayer<T = ActivityConstructor> {
   checkError = '';
   /** What was answered. */
   played!: PlayedActivity;
+  readonly way = wayBack(
+    inject(ActivatedRoute, { optional: true })?.snapshot?.queryParamMap?.get(
+      'class'
+    )
+  );
   protected startedAt = Date.now();
   private activities = inject(ActivitiesSharedService);
   private shared = inject(SharedService);

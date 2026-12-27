@@ -2,6 +2,9 @@
   <p class="py-10 px-4 text-center text-lg" role="alert">{{ editor.openingError }}</p>
 } @else {
 <article>
+  <p class="mx-auto w-full max-w-screen-lg px-4 pt-4">
+    <a class="text-emerald-800 underline" routerLink="/activities/dashboard">← Les meves activitats</a>
+  </p>
   <h1 class="page-title">
     {{ editor.isNew ? 'Nova activitat' : "Editor de l'activitat" }}
   </h1>
@@ -10,7 +13,7 @@
     class="panel mb-6 lg:max-w-screen-lg mx-auto"
     >
     <h2
-      class="font-semibold text-lg pb-3 text-center sm:text-left text-emerald-900"
+      class="panel-title text-center sm:text-left"
       >
       Dades principals
     </h2>
@@ -28,7 +31,7 @@
     class="panel mb-6 lg:max-w-screen-lg mx-auto"
     >
     <h2
-      class="font-semibold text-lg pb-3 text-center sm:text-left text-emerald-900"
+      class="panel-title text-center sm:text-left"
       >
       Paraules clau
     </h2>

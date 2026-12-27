@@ -51,6 +51,7 @@ describe('activities-global > components > ActivityListComponent', () => {
   };
 
   beforeEach(() => localStorage.clear());
+  afterAll(() => localStorage.clear());
 
   it('should say how each activity is', () => {
     const { text } = start([

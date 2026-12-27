@@ -8,7 +8,7 @@ import { PASSWORD_RULES } from '../../validators/new-password.validator';
   selector: 'app-password-rules',
   template: `
     <div class="mb-4 text-left text-sm">
-      <p>La clau ha de tenir:</p>
+      <p>La contrasenya ha de tenir:</p>
       <ul>
         @for (rule of rules; track rule.text) {
           @let done = rule.passes.test(value ?? '');

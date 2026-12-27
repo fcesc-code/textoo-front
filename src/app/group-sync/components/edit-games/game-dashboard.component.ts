@@ -11,6 +11,7 @@ import { Game, GameInput } from '../../interfaces/game.dto';
 import { toInputDate } from '../../utils/game.utils';
 import { GroupGameService } from '../../services/group-game.service';
 import { DatePickValidator } from '../../validators/greater-than-today.validator';
+import { NoticeService } from 'src/app/shared/services/notice.service';
 
 @Component({
   standalone: false,
@@ -42,6 +43,7 @@ export class GameDashboardComponent implements OnInit {
     private activatedRoute: ActivatedRoute,
     private router: Router,
     private sharedService: SharedService,
+    private notice: NoticeService,
     private db: GroupGameService
   ) {
     this.newGame = true;
@@ -168,6 +170,11 @@ export class GameDashboardComponent implements OnInit {
       this.newGame
         ? await this.db.createGame(game)
         : await this.db.updateGame(this.id, game);
+      this.notice.say(
+        this.newGame
+          ? "S'ha creat la partida. Ja en pots compartir el codi."
+          : "S'han desat els canvis de la partida."
+      );
       this.router.navigateByUrl('/games/dashboard');
     } catch (error) {
       this.failure(

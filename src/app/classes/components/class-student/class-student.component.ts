@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { ActivityTotals } from 'src/app/progress/models/progress.dto';
+import { RESULT_ORDERS, TYPE_FACET } from 'src/app/progress/utils/order';
 import { trendText } from 'src/app/progress/utils/trend';
 import { SharedService } from 'src/app/shared/services/shared.service';
 import { StudentProgress } from '../../models/class.dto';
@@ -16,6 +18,9 @@ export class ClassStudentComponent implements OnInit {
   id = '';
   trend = '';
   error = '';
+  readonly facets = [TYPE_FACET];
+  readonly orders = RESULT_ORDERS;
+  readonly texts = ({ title }: ActivityTotals) => [title];
 
   constructor(
     private classesService: ClassesService,

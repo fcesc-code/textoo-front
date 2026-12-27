@@ -18,13 +18,14 @@ import { SharedService } from 'src/app/shared/services/shared.service';
 import { UserDto } from '../../models/user.dto';
 import { SupportedLanguages } from 'src/app/shared/interfaces/global.interfaces';
 
+import { NoticeService } from 'src/app/shared/services/notice.service';
+
 describe('user > components > profile > profileComponent', () => {
   const TITLE = 'test';
   let component: ProfileComponent;
   let fixture: ComponentFixture<ProfileComponent>;
   let authService: AuthService;
   let store: MockStore<AppState>;
-  let sharedService: SharedService;
 
   const MOCK_USER = MOCK_USERS[0];
   const mockAuthToken: AuthToken = {
@@ -65,7 +66,6 @@ describe('user > components > profile > profileComponent', () => {
     localStorage.clear();
     store = TestBed.inject(MockStore);
     authService = TestBed.inject(AuthService);
-    sharedService = TestBed.inject(SharedService);
     fixture = TestBed.createComponent(ProfileComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -107,23 +107,18 @@ describe('user > components > profile > profileComponent', () => {
     );
   });
 
-  it(`${TITLE} 6 > updateUser should call sharedService if a user exists`, async () => {
-    const spy = spyOn(sharedService, 'managementToast');
+  it(`${TITLE} 6 > updateUser should say that it is saved`, async () => {
+    const spy = spyOn(TestBed.inject(NoticeService), 'say');
 
     authService.setUser(mockAuthToken);
     component.ngOnInit();
     await fixture.whenStable();
     expect(component.profileForm.valid).toBe(true);
     component.updateUser();
-    expect(spy).toHaveBeenCalled();
-    expect(spy).toHaveBeenCalledWith(
-      'profileFeedback',
-      initialState.user.loaded,
-      initialState.user.error
-    );
+    expect(spy).toHaveBeenCalledOnceWith(jasmine.stringMatching('desat els canvis'));
   });
 
-  it(`${TITLE} 7 > updateUser should call sharedService if a error exists`, async () => {
+  it(`${TITLE} 7 > updateUser should say what went wrong`, async () => {
     const newState: AppState = {
       user: {
         user: MOCK_USER as Partial<UserDto>,
@@ -141,7 +136,7 @@ describe('user > components > profile > profileComponent', () => {
         error: null,
       },
     };
-    const spy = spyOn(sharedService, 'managementToast');
+    const spy = spyOn(TestBed.inject(NoticeService), 'fail');
     authService.setUser(mockAuthToken);
     component.ngOnInit();
     await fixture.whenStable();
@@ -149,16 +144,11 @@ describe('user > components > profile > profileComponent', () => {
     store.setState({ ...newState });
     store.refreshState();
     component.updateUser();
-    expect(spy).toHaveBeenCalled();
-    expect(spy).toHaveBeenCalledWith(
-      'profileFeedback',
-      newState.user.loaded,
-      newState.user.error
-    );
+    expect(spy).toHaveBeenCalledOnceWith(jasmine.stringMatching('no és correcta'));
   });
 
   it(`${TITLE} 8 > updateUser should do nothing if profileForm is invalid`, async () => {
-    const spy = spyOn(sharedService, 'managementToast');
+    const spy = spyOn(TestBed.inject(NoticeService), 'say');
 
     authService.setUser(mockAuthToken);
     component.ngOnInit();
@@ -171,7 +161,6 @@ describe('user > components > profile > profileComponent', () => {
   });
 
   it(`${TITLE} 9 > updateUser should send what is in the form`, async () => {
-    spyOn(sharedService, 'managementToast');
     authService.setUser(mockAuthToken);
     component.ngOnInit();
     await fixture.whenStable();

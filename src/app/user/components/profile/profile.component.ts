@@ -17,6 +17,7 @@ import {
 } from 'src/app/shared/interfaces/global.interfaces';
 import { filter, take } from 'rxjs/operators';
 import { LANGUAGES } from 'src/app/shared/constants/globals';
+import { NoticeService } from 'src/app/shared/services/notice.service';
 
 @Component({
   standalone: false,
@@ -41,6 +42,7 @@ export class ProfileComponent implements OnInit, AfterContentInit {
   constructor(
     private formBuilder: FormBuilder,
     private sharedService: SharedService,
+    private notice: NoticeService,
     private authService: AuthService,
     private store: Store<AppState>
   ) {
@@ -146,12 +148,12 @@ export class ProfileComponent implements OnInit, AfterContentInit {
         take(1)
       )
       .subscribe(({ loaded, error }) => {
-        if (error) this.sharedService.errorLog(error);
-        this.sharedService.managementToast(
-          'profileFeedback',
-          loaded,
-          error
-        );
+        if (loaded) {
+          this.notice.say("S'han desat els canvis.");
+          return;
+        }
+        this.sharedService.errorLog(error);
+        this.notice.fail(this.sharedService.errorMessage(error));
       });
   }
 

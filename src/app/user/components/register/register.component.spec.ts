@@ -6,7 +6,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { of, throwError } from 'rxjs';
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { AVATARS } from 'src/app/shared/constants/avatars';
-import { SharedService } from 'src/app/shared/services/shared.service';
+import { NoticeService } from 'src/app/shared/services/notice.service';
 import { USER_ACTIONS } from '../../actions/user.actions';
 import { UserModule } from '../../user.module';
 import { RegisterComponent } from './register.component';
@@ -91,10 +91,10 @@ describe('user > components > RegisterComponent', () => {
   it('should say why there is no account', async () => {
     const error = { status: 400, message: 'some error' };
     const { component, fill } = page({ loaded: false, error });
-    const toast = spyOn(TestBed.inject(SharedService), 'managementToast');
+    const toast = spyOn(TestBed.inject(NoticeService), 'fail');
     fill();
     await component.register();
-    expect(toast).toHaveBeenCalledOnceWith('registerFeedback', false, error);
+    expect(toast).toHaveBeenCalledOnceWith(jasmine.stringMatching('no és correcta'));
     expect(auth.login).not.toHaveBeenCalled();
     expect(component.busy).toBeFalse();
   });

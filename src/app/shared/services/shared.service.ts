@@ -9,16 +9,10 @@ export interface Failure {
   message: string;
 }
 
-const DONE: Record<string, string> = {
-  loginFeedback: 'Hola de nou!',
-  registerFeedback: 'Compte creat.',
-  profileFeedback: 'Canvis desats.',
-};
-
 const BY_STATUS: Record<number, string> = {
   0: "No s'ha pogut connectar amb el servidor. Comprova la connexió i torna-ho a provar.",
   400: 'Hi ha alguna dada que no és correcta. Revisa-les i torna-ho a provar.',
-  401: 'El correu o la clau no són correctes.',
+  401: 'El correu o la contrasenya no són correctes.',
   403: 'No tens permís per fer això.',
   404: 'No hem trobat el que buscaves.',
   429: "Has fet massa intents. Espera't una estona i torna-ho a provar.",
@@ -28,29 +22,6 @@ const BY_STATUS: Record<number, string> = {
   providedIn: 'root',
 })
 export class SharedService {
-  private lastToast = 0;
-
-  async managementToast(
-    element: string,
-    validRequest: boolean,
-    failure?: Failure | null
-  ): Promise<void> {
-    const toastMsg = document.getElementById(element);
-    if (!toastMsg) return;
-
-    const toast = ++this.lastToast;
-    toastMsg.className = `show ${validRequest ? 'requestOk' : 'requestKo'}`;
-    toastMsg.textContent = validRequest
-      ? DONE[element] || 'Fet.'
-      : this.errorMessage(failure);
-
-    await this.wait(validRequest ? 1500 : 6000);
-    // A newer message has its own time.
-    if (toast === this.lastToast) {
-      toastMsg.className = toastMsg.className.replace('show', '');
-    }
-  }
-
   /** What to tell a person about a request that failed. */
   errorMessage(failure?: Partial<Failure> | null): string {
     const { status = -1, message = '' } = failure || {};
@@ -61,10 +32,10 @@ export class SharedService {
       return 'Aquest àlies ja el fa servir una altra persona.';
     }
     if (/current password is not correct/i.test(message)) {
-      return 'La clau actual no és correcta.';
+      return 'La contrasenya actual no és correcta.';
     }
     if (/new password is the current one/i.test(message)) {
-      return "La clau nova és la mateixa que l'actual.";
+      return "La contrasenya nova és la mateixa que l'actual.";
     }
     if (/class not found/i.test(message)) {
       return "No hem trobat la classe. Si tens un codi, comprova que sigui aquest.";
@@ -100,12 +71,6 @@ export class SharedService {
 
   errorLog(error: unknown): void {
     console.error(error);
-  }
-
-  async wait(ms: number) {
-    return new Promise((resolve) => {
-      setTimeout(resolve, ms);
-    });
   }
 
   /** Keeps the reason that the server gives, if there is one. */

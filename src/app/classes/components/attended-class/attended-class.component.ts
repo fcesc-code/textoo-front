@@ -51,7 +51,7 @@ export class AttendedClassComponent implements OnInit {
       compare: (a, b) => a.title.localeCompare(b.title, 'ca'),
     },
   ];
-  private id = '';
+  id = '';
 
   constructor(
     private classesService: ClassesService,

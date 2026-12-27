@@ -60,7 +60,7 @@ describe('user > components > ChangePasswordComponent', () => {
     sent.flush({ userId: '1', accessToken: 'after' });
     fixture.detectChanges();
     expect(authService.getToken()).toBe('after');
-    expect(page()).toContain('Clau canviada');
+    expect(page()).toContain('Contrasenya canviada');
     expect(component.password.value).toBeFalsy();
     // The empty form is not a mistake.
     expect(fixture.nativeElement.querySelector('mat-error')).toBeNull();
@@ -73,7 +73,7 @@ describe('user > components > ChangePasswordComponent', () => {
       { status: 403, statusText: 'Forbidden' }
     );
     fixture.detectChanges();
-    expect(page()).toContain('La clau actual no és correcta');
+    expect(page()).toContain('La contrasenya actual no és correcta');
     expect(authService.getToken()).toBe('before');
     expect(component.password.value).toBe(NEW);
     expect(component.saving).toBeFalse();
@@ -81,7 +81,7 @@ describe('user > components > ChangePasswordComponent', () => {
 
   it('should not send what is not right', () => {
     send('', NEW);
-    expect(page()).toContain('Escriu la clau que fas servir ara');
+    expect(page()).toContain('Escriu la contrasenya que fas servir ara');
     send('my old one', 'short');
     expect(page()).toContain('Hi falta alguna cosa');
     send('my old one', NEW, 'my new two');

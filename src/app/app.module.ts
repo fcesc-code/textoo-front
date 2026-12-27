@@ -12,6 +12,7 @@ import {
   provideZoneChangeDetection, LOCALE_ID } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import ca from '@angular/common/locales/ca';
+import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 import { BrowserModule } from '@angular/platform-browser';
 import { ReactiveFormsModule } from '@angular/forms';
 import { AppRoutingModule } from './app-routing.module';
@@ -81,6 +82,10 @@ registerLocaleData(ca);
   ],
   providers: [
     { provide: LOCALE_ID, useValue: 'ca' },
+    {
+      provide: MAT_FORM_FIELD_DEFAULT_OPTIONS,
+      useValue: { appearance: 'outline' },
+    },
     provideZoneChangeDetection(),
     { provide: ErrorHandler, useClass: SiteErrorHandler },
     { provide: TitleStrategy, useExisting: PageTitleStrategy },

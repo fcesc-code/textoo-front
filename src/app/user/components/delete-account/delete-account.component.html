@@ -12,8 +12,8 @@
     (ngSubmit)="deleteAccount()"
     aria-label="esborrar el compte"
     >
-    <mat-form-field class="w-72" appearance="fill" subscriptSizing="dynamic">
-      <mat-label>Clau actual</mat-label>
+    <mat-form-field class="w-72" subscriptSizing="dynamic">
+      <mat-label>Contrasenya actual</mat-label>
       <input
         matInput
         type="password"
@@ -23,7 +23,7 @@
         id="deleteForm-current"
         />
       @if (currentPassword.hasError('required')) {
-        <mat-error>Escriu la teva clau per confirmar que ets tu.</mat-error>
+        <mat-error>Escriu la teva contrasenya per confirmar que ets tu.</mat-error>
       }
     </mat-form-field>
     <button

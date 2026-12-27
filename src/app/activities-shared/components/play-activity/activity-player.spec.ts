@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { ConfirmService } from 'src/app/shared/services/confirm.service';
 import { ActivitiesSharedService } from '../../services/activities-shared.service';
-import { ActivityPlayer } from './activity-player';
+import { ActivityPlayer, wayBack } from './activity-player';
 
 @Component({ standalone: true, template: '' })
 class PlayerComponent extends ActivityPlayer {
@@ -69,5 +69,10 @@ describe('activities-shared > components > ActivityPlayer', () => {
     player.answered = true;
     player.finish();
     expect(player.completed).toBeTrue();
+  });
+
+  it('should go back to the class, if it comes from one', () => {
+    expect(wayBack('1').path).toEqual(['/classes', '1']);
+    expect(wayBack(null).path).toEqual(['/home']);
   });
 });
