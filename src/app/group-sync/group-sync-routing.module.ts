@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { sessionGuard } from 'src/app/auth/guards/session.guard';
 import { RouterModule, Routes } from '@angular/router';
+import { askBeforeLosingChanges } from 'src/app/shared/utils/keeps-changes';
 /* import group-sync module components */
 import { ConnectComponent } from './components/connect/connect.component';
 import { GameComponent } from './components/game/game.component';
@@ -13,12 +14,14 @@ export const routes: Routes = [
     title: 'Editar la partida',
     component: GameDashboardComponent,
     canActivate: [sessionGuard],
+    canDeactivate: [askBeforeLosingChanges],
   },
   {
     path: 'create',
     title: 'Nova partida',
     component: GameDashboardComponent,
     canActivate: [sessionGuard],
+    canDeactivate: [askBeforeLosingChanges],
   },
   {
     path: 'join/:id',

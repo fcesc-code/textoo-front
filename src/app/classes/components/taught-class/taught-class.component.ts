@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { filter, Observable, Subscription, switchMap } from 'rxjs';
 import { TYPE_FACET } from 'src/app/progress/utils/order';
@@ -10,9 +16,11 @@ import { Tab } from 'src/app/shared/components/tabs/tabs.component';
 import { ConfirmService } from 'src/app/shared/services/confirm.service';
 import { NoticeService } from 'src/app/shared/services/notice.service';
 import { SharedService } from 'src/app/shared/services/shared.service';
+import { KeepsChanges } from 'src/app/shared/utils/keeps-changes';
 import { ClassInput, Student, TaughtClass } from '../../models/class.dto';
 import { ClassesService } from '../../services/classes.service';
 import { describeClass } from '../../utils/courses';
+import { ClassFormComponent } from '../class-form/class-form.component';
 
 type Given = TaughtClass['activities'][number];
 
@@ -31,7 +39,10 @@ const TABS: Record<string, { name: string; icon: string }> = {
   selector: 'app-taught-class',
   templateUrl: './taught-class.component.html',
 })
-export class TaughtClassComponent implements OnDestroy, OnInit {
+export class TaughtClassComponent
+  extends KeepsChanges
+  implements OnDestroy, OnInit {
+  @ViewChild(ClassFormComponent) private settings?: ClassFormComponent;
   data: TaughtClass | null = null;
   error = '';
   activitiesError = '';
@@ -89,6 +100,7 @@ export class TaughtClassComponent implements OnDestroy, OnInit {
   ];
   private id = '';
   private address?: Subscription;
+  private deleted = false;
 
   constructor(
     private classesService: ClassesService,
@@ -97,7 +109,13 @@ export class TaughtClassComponent implements OnDestroy, OnInit {
     private notice: NoticeService,
     private route: ActivatedRoute,
     private router: Router
-  ) {}
+  ) {
+    super();
+  }
+
+  get changed(): boolean {
+    return !this.deleted && !!this.settings?.changed;
+  }
 
   ngOnInit(): void {
     this.id = this.route.snapshot.paramMap.get('id') ?? '';
@@ -217,6 +235,7 @@ export class TaughtClassComponent implements OnDestroy, OnInit {
       this.classesService.delete(this.id)
     ).subscribe({
       next: () => {
+        this.deleted = true;
         this.notice.say("S'ha esborrat la classe.");
         this.router.navigate(['/classes/teaching']);
       },

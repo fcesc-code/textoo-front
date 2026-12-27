@@ -43,14 +43,14 @@ describe('shared > components > header > HeaderComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it(`${TITLE} 3 > should remove data from local storage when logout is called`, () => {
+  it(`${TITLE} 3 > should remove data from local storage when logout is called`, async () => {
     authService.setUser({
       userId: 'someId',
       accessToken: '1qwe0234asdf1234df',
     });
     service.set('lang', 'en');
 
-    component.logout();
+    await component.logout();
     fixture.detectChanges();
     const { userId, accessToken } = authService.getUser();
     const lang = service.get('lang');
@@ -58,5 +58,13 @@ describe('shared > components > header > HeaderComponent', () => {
     expect(userId).toBe('');
     expect(accessToken).toBe('');
     expect(lang).toBeNull();
+  });
+
+  it(`${TITLE} 4 > should not log out when the page is not left`, async () => {
+    authService.setUser({ userId: 'someId', accessToken: 'a token' });
+    spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(false);
+    await component.logout();
+    expect(authService.getUser().userId).toBe('someId');
+    authService.removeUser();
   });
 });

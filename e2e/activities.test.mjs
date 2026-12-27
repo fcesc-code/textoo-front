@@ -9,6 +9,7 @@ import {
   press,
   see,
   selectWords,
+  settled,
   textOf,
   write,
 } from './pages.mjs';
@@ -153,6 +154,61 @@ it('finds them, and puts a star', async () => {
   await see(page, /Afegida a les teves preferides/, 'mat-snack-bar-container');
   await goTo(page, '/home?favourite=yes');
   await see(page, /^1 activitat/, 'app-list-tools [role=status]');
+});
+
+it('asks too in a game, in a class and in the profile', async () => {
+  const { _id } = await world.must('POST', '/classes', {
+    as: teacher,
+    body: { name: 'Una classe' },
+  });
+  const settings = `/classes/${_id}/results?tab=settings`;
+  for (const [path, field] of [
+    ['/games/create', '#gameForm-title'],
+    ['/user/profile', '#profileForm-alias'],
+    [settings, '#className'],
+  ]) {
+    await goTo(page, path);
+    await settled(page);
+    await click(page, 'header a[href="/about"]');
+    await until('nothing to lose', () => pathOf(page) === '/about');
+    await goTo(page, path);
+    await settled(page);
+    await write(page, field, 'nou');
+    await click(page, 'header a[href="/about"]');
+    await press(page, 'Continuar editant', 'mat-dialog-container');
+    assert.equal(pathOf(page), path);
+  }
+  // Another part of the class is not leaving it.
+  await until(
+    'it is closed',
+    async () => !(await page.$('mat-dialog-container')),
+  );
+  await press(page, 'Alumnes', 'main');
+  await press(page, 'Configuració', 'main');
+  assert.match(await page.$eval('#className', (e) => e.value), /nou/);
+  // Staying keeps the session, too.
+  await press(page, 'Sortir', 'app-header');
+  await press(page, 'Continuar editant', 'mat-dialog-container');
+  await press(page, 'Desar', 'main');
+  await see(page, /S'ha desat la configuració/, 'mat-snack-bar-container');
+  await click(page, 'header a[href="/about"]');
+  await until('it is saved', () => pathOf(page) === '/about');
+});
+
+it('does not edit the activity of somebody else', async () => {
+  const other = await world.person('other');
+  const { path, body } = ACTIVITIES.best_option;
+  const { activity } = await world.must('POST', `/activities/${path}`, {
+    as: other,
+    body,
+  });
+  await goTo(page, `/activity/best_option/edit/${activity._id}`);
+  await see(page, /no és teva i no la pots canviar/, '[role=alert]');
+  assert.equal(await page.$('#saveActivity'), null);
+  await press(page, 'Jugar-la', 'main');
+  await until('it can be played', () =>
+    pathOf(page).startsWith(`/activity/best_option/play/${activity._id}`),
+  );
 });
 
 it('has no errors in the pages', () => assert.deepEqual(world.errors, []));

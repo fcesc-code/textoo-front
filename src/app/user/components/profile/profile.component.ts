@@ -17,6 +17,7 @@ import {
 } from 'src/app/shared/interfaces/global.interfaces';
 import { filter, take } from 'rxjs/operators';
 import { LANGUAGES } from 'src/app/shared/constants/globals';
+import { KeepsChanges } from 'src/app/shared/utils/keeps-changes';
 import { NoticeService } from 'src/app/shared/services/notice.service';
 
 @Component({
@@ -26,7 +27,9 @@ import { NoticeService } from 'src/app/shared/services/notice.service';
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.sass'],
 })
-export class ProfileComponent implements OnInit, AfterContentInit {
+export class ProfileComponent
+  extends KeepsChanges
+  implements OnInit, AfterContentInit {
   supportedLanguages = LANGUAGES;
   profileUser: UserDto;
 
@@ -38,6 +41,7 @@ export class ProfileComponent implements OnInit, AfterContentInit {
 
   profileForm: FormGroup;
   isValidForm: boolean | null;
+  private lastSaved = '';
 
   constructor(
     private formBuilder: FormBuilder,
@@ -46,6 +50,7 @@ export class ProfileComponent implements OnInit, AfterContentInit {
     private authService: AuthService,
     private store: Store<AppState>
   ) {
+    super();
     this.profileUser = new UserDto({
       _id: '',
       avatar: '',
@@ -81,7 +86,17 @@ export class ProfileComponent implements OnInit, AfterContentInit {
       language: this.language,
       avatar: this.avatar,
     });
+    this.lastSaved = this.content();
   }
+
+  get changed(): boolean {
+    return this.content() !== this.lastSaved;
+  }
+
+  private content(): string {
+    return JSON.stringify(this.profileForm.getRawValue());
+  }
+
   ngOnInit(): void {
     const { userId } = this.authService.getUser();
 
@@ -101,6 +116,7 @@ export class ProfileComponent implements OnInit, AfterContentInit {
             this.email.setValue(email);
             this.language.setValue(preferences?.language);
             this.likedActivities = likedActivities as string[];
+            this.lastSaved = this.content();
           }
           if (error) {
             this.sharedService.errorLog(error);

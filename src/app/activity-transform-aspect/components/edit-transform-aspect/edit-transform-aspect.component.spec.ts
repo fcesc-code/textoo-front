@@ -1,3 +1,4 @@
+import { AuthService } from 'src/app/auth/services/auth.service';
 import {
   HttpClientTestingModule,
   HttpTestingController,
@@ -43,6 +44,10 @@ describe('EditTransformAspectComponent', () => {
     fixture = TestBed.createComponent(EditTransformAspectComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    spyOn(TestBed.inject(AuthService), 'getUser').and.returnValue({
+      userId: MOCK_ACTIVITY_TRANSFORM_ASPECT.author,
+      accessToken: 'a token',
+    });
     http = TestBed.inject(HttpTestingController);
     http
       .expectOne(({ url }) => url.endsWith(`${ID}/solutions`))

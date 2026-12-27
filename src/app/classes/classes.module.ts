@@ -5,6 +5,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { sessionGuard } from '../auth/guards/session.guard';
 import { ProgressChartsModule } from '../progress/progress-charts.module';
 import { SharedModule } from '../shared/shared.module';
+import { askBeforeLosingChanges } from 'src/app/shared/utils/keeps-changes';
 import { AttendedClassComponent } from './components/attended-class/attended-class.component';
 import { ClassActivitiesComponent } from './components/class-activities/class-activities.component';
 import { ClassFormComponent } from './components/class-form/class-form.component';
@@ -52,6 +53,7 @@ export const CLASSES_ROUTES: Routes = [
         path: ':id/results',
         title: 'La classe',
         component: TaughtClassComponent,
+        canDeactivate: [askBeforeLosingChanges],
       },
       {
         path: ':id/results/:student',

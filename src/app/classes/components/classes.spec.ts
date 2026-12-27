@@ -311,6 +311,28 @@ describe('classes > components', () => {
     expect(service.delete).toHaveBeenCalledOnceWith('c1');
   });
 
+  it('should keep what is written in the settings until it is saved', () => {
+    const { element, fixture, text } = page(TaughtClassComponent);
+    const instance = fixture.componentInstance as TaughtClassComponent;
+    const input = element.querySelector<HTMLInputElement>('#className')!;
+    expect(instance.changed).toBe(false);
+    input.value = '3r C';
+    input.dispatchEvent(new Event('input'));
+    expect(instance.changed).toBe(true);
+    // Another tab, and the class arrives again.
+    tab('students');
+    instance.data = { ...instance.data! };
+    text();
+    expect(input.value).toBe('3r C');
+    tab('settings');
+    text();
+    element
+      .querySelector('app-class-form form')!
+      .dispatchEvent(new Event('submit'));
+    text();
+    expect(instance.changed).toBe(false);
+  });
+
   it('should choose what counts for the mark', () => {
     const { element, text } = page(TaughtClassComponent);
     tab('activities');

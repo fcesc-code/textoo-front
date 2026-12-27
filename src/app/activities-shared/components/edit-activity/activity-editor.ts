@@ -56,6 +56,8 @@ export abstract class ActivityEditor<T extends ActivityConstructor = ActivityCon
   visibility = Visibility.PUBLIC;
 
   openingError = '';
+  /** Where to play it, when it is of somebody else. */
+  play = '';
   saveError = '';
   saved = false;
   saving = false;
@@ -129,6 +131,7 @@ export abstract class ActivityEditor<T extends ActivityConstructor = ActivityCon
   private open(
     activity: Opened<T> & {
       keywords?: string[];
+      author?: string;
       visibility?: Visibility;
       level?: string;
       variety?: string;
@@ -137,6 +140,13 @@ export abstract class ActivityEditor<T extends ActivityConstructor = ActivityCon
     // The address can have the id of an activity of another type.
     if (activity.type !== this.type) {
       this.openingError = 'Aquesta activitat no es pot editar.';
+      return;
+    }
+    // The server would not let save it.
+    if (activity._id && activity.author !== this.authService.getUser().userId) {
+      this.openingError =
+        'Aquesta activitat no és teva i no la pots canviar.';
+      this.play = `/activity/${this.type}/play/${activity._id}`;
       return;
     }
     const { title, task, language, scores, font, keywords } = activity;

@@ -3,6 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 /* import group-sync module components */
 import { RegisterComponent } from './components/register/register.component';
 import { sessionGuard } from '../auth/guards/session.guard';
+import { askBeforeLosingChanges } from 'src/app/shared/utils/keeps-changes';
 import { ProfileComponent } from './components/profile/profile.component';
 
 export const routes: Routes = [
@@ -16,6 +17,7 @@ export const routes: Routes = [
     title: 'El meu perfil',
     component: ProfileComponent,
     canActivate: [sessionGuard],
+    canDeactivate: [askBeforeLosingChanges],
   },
 ];
 

@@ -28,7 +28,14 @@ export function reportCsv(report: ClassReport): string {
   const section = (title: string, list: ReportItem[], final: boolean) => {
     if (!list.length) return;
     rows.push([], [title]);
-    rows.push(['Què', 'Títol', 'Assignada', 'Última vegada', 'Fetes', 'Mitjana']);
+    rows.push([
+      'Què',
+      'Títol',
+      'Assignada',
+      'Última vegada',
+      'Fetes',
+      'Mitjana de qui l’ha fet',
+    ]);
     for (const item of list) {
       rows.push([
         KINDS[item.kind],

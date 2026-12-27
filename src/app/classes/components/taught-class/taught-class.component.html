@@ -240,8 +240,13 @@
   @case ("report") {
     <app-class-report [classId]="data._id"></app-class-report>
   }
-  @case ("settings") {
-    <section class="panel" aria-labelledby="settings">
+  }
+  <!-- Always there: what is written stays when looking at another tab. -->
+    <section
+      class="panel"
+      aria-labelledby="settings"
+      [hidden]="tab !== 'settings'"
+    >
       <h2 id="settings" class="panel-title">Configuració</h2>
       @if (data.created) {
         <p class="mb-4 text-slate-600">
@@ -259,7 +264,5 @@
         Esborrar la classe
       </button>
     </section>
-  }
-  }
   }
 </div>

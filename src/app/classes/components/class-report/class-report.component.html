@@ -34,6 +34,10 @@
       que es va assignar. Una puntuable sense fer és un 0. Les partides que
       encara no han acabat no compten.
     </p>
+    <p class="mt-2 text-sm text-slate-600">
+      La mitjana de cada activitat o partida és només de qui l'ha fet. En la
+      nota de cada alumne i en la de la classe també compten els zeros.
+    </p>
   </section>
 
   @for (gradable of [true, false]; track gradable) {
@@ -64,7 +68,9 @@
                 <th scope="col" class="py-2 pr-4">Assignada</th>
                 <th scope="col" class="py-2 pr-4">Última vegada</th>
                 <th scope="col" class="py-2 pr-4 text-right">Alumnes</th>
-                <th scope="col" class="py-2 text-right">Mitjana</th>
+                <th scope="col" class="py-2 text-right">
+                  Mitjana de qui l'ha fet
+                </th>
               </tr>
             </thead>
             <tbody>

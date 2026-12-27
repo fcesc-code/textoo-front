@@ -1,5 +1,13 @@
 @if (editor.openingError) {
-  <p class="py-10 px-4 text-center text-lg" role="alert">{{ editor.openingError }}</p>
+  <div class="py-10 px-4 text-center">
+    <p class="mb-6 text-lg" role="alert">{{ editor.openingError }}</p>
+    @if (editor.play) {
+      <p class="flex flex-wrap justify-center gap-3">
+        <a class="button-main" [routerLink]="editor.play">Jugar-la</a>
+        <a class="button" routerLink="/activities/dashboard">Les meves activitats</a>
+      </p>
+    }
+  </div>
 } @else {
 <article>
   <p class="mx-auto w-full max-w-screen-lg px-4 pt-4">

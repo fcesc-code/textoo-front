@@ -105,16 +105,36 @@ export class ClassFormComponent implements OnChanges {
   ngOnChanges(): void {
     // What is being written stays while it is saved.
     if (!this.value || this.value === this.shown) return;
+    const writing = this.changed;
     this.shown = this.value;
     const { name = '', subject = '', course = '', country = '' } = this.value;
     this.courses = courses(course);
+    // The class can arrive again, and it has not been asked to forget them.
+    if (writing && this.changed) return;
     this.form.setValue({ name, subject, course, country });
+  }
+
+  /** If a class has something that is not saved. */
+  get changed(): boolean {
+    if (!this.shown) return false;
+    const { name = '', subject = '', course = '', country = '' } = this.shown;
+    const now = this.input();
+    return (
+      now.name !== name ||
+      now.subject !== subject ||
+      now.course !== course ||
+      now.country !== country
+    );
+  }
+
+  private input(): ClassInput {
+    const { name, subject, ...rest } = this.form.getRawValue();
+    return { name: name.trim(), subject: subject.trim(), ...rest };
   }
 
   submit(event: Event): void {
     event.preventDefault();
-    const { name, subject, ...rest } = this.form.getRawValue();
-    const input = { name: name.trim(), subject: subject.trim(), ...rest };
+    const input = this.input();
     this.problem =
       input.name.length < 2
         ? 'Posa-hi un nom de dues lletres com a mínim.'

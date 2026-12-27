@@ -71,6 +71,10 @@ describe('activity-best-option > EditBestOptionComponent', () => {
         },
       ],
     }).compileComponents();
+    spyOn(TestBed.inject(AuthService), 'getUser').and.returnValue({
+      userId: MOCK_ACTIVITY_BEST_OPTION.author,
+      accessToken: 'a token',
+    });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(EditBestOptionComponent);
     component = fixture.componentInstance;
@@ -350,6 +354,14 @@ describe('activity-best-option > EditBestOptionComponent', () => {
       await loadText();
       expect(component.changed).toBeTrue();
     });
+  });
+
+  it('should not open the activity of somebody else', async () => {
+    await open({ ...ACTIVITY, author: 'somebody else' });
+    fixture.detectChanges();
+    expect(page()).toContain('no és teva');
+    expect(page()).toContain('Jugar-la');
+    expect(component.activity).toBeUndefined();
   });
 
   it('should not open an activity of another type', async () => {
