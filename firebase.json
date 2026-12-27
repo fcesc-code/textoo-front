@@ -39,7 +39,16 @@
         ]
       },
       {
-        "source": "/@(ngsw-worker.js|ngsw.json)",
+        "regex": "^/[^.]*$",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/@(ngsw-worker.js|ngsw.json|index.html)",
         "headers": [
           {
             "key": "Cache-Control",
