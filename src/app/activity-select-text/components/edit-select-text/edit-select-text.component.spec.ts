@@ -84,6 +84,10 @@ describe('activity-select-text > EditSelectTextComponent', () => {
       imports: [ActivitySelectTextModule, HttpClientTestingModule],
       providers: [{ provide: ActivatedRoute, useValue: {} }],
     }).compileComponents();
+    spyOn(TestBed.inject(AuthService), 'getUser').and.returnValue({
+      userId: MOCK_ACTIVITY_SELECT_TEXT.author,
+      accessToken: 'a token',
+    });
     http = TestBed.inject(HttpTestingController);
   });
 

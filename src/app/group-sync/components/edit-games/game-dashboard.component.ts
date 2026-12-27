@@ -11,6 +11,7 @@ import { Game, GameInput } from '../../interfaces/game.dto';
 import { toInputDate } from '../../utils/game.utils';
 import { GroupGameService } from '../../services/group-game.service';
 import { DatePickValidator } from '../../validators/greater-than-today.validator';
+import { KeepsChanges } from 'src/app/shared/utils/keeps-changes';
 import { NoticeService } from 'src/app/shared/services/notice.service';
 
 @Component({
@@ -20,7 +21,7 @@ import { NoticeService } from 'src/app/shared/services/notice.service';
   templateUrl: './game-dashboard.component.html',
   styleUrls: ['./game-dashboard.component.sass'],
 })
-export class GameDashboardComponent implements OnInit {
+export class GameDashboardComponent extends KeepsChanges implements OnInit {
   activityIdStart: string;
   defaultConstants: Partial<Game>;
 
@@ -37,6 +38,7 @@ export class GameDashboardComponent implements OnInit {
   classId = '';
   gradable = false;
   feedback = '';
+  private lastSaved = '';
 
   constructor(
     private formBuilder: FormBuilder,
@@ -46,6 +48,7 @@ export class GameDashboardComponent implements OnInit {
     private notice: NoticeService,
     private db: GroupGameService
   ) {
+    super();
     this.newGame = true;
     this.id = '';
     this.activityIdStart = '';
@@ -99,6 +102,7 @@ export class GameDashboardComponent implements OnInit {
     this.id = this.getId();
     this.classId =
       this.activatedRoute.snapshot.queryParamMap.get('class') || '';
+    this.lastSaved = this.content();
     this.loadGame();
   }
 
@@ -118,6 +122,7 @@ export class GameDashboardComponent implements OnInit {
       this.classId = game.classId || '';
       this.gradable = !!game.gradable;
       this.activityIdStart = game.info.activityId;
+      this.lastSaved = this.content();
     } catch (error) {
       this.failure("No s'ha pogut carregar la partida.", error);
     }
@@ -138,6 +143,22 @@ export class GameDashboardComponent implements OnInit {
   pickedActivity(eventData: { id: string; title: string }): void {
     this.activityId.setValue(eventData.id);
     this.activityTitle.setValue(eventData.title);
+  }
+
+  get changed(): boolean {
+    return this.content() !== this.lastSaved;
+  }
+
+  private content(): string {
+    const { title, activityId, start, maxTime, classId, gradable } = this;
+    return JSON.stringify([
+      title.value,
+      activityId.value,
+      start.value,
+      maxTime.value,
+      classId,
+      gradable,
+    ]);
   }
 
   buildGame(): GameInput {
@@ -170,6 +191,7 @@ export class GameDashboardComponent implements OnInit {
       this.newGame
         ? await this.db.createGame(game)
         : await this.db.updateGame(this.id, game);
+      this.lastSaved = this.content();
       this.notice.say(
         this.newGame
           ? "S'ha creat la partida. Ja en pots compartir el codi."

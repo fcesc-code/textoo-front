@@ -54,7 +54,9 @@ export class HeaderComponent implements OnInit {
     );
   }
 
-  logout(): void {
+  async logout(): Promise<void> {
+    // The page can ask before losing something, and the answer can be to stay.
+    if ((await this.router.navigateByUrl('/logout')) === false) return;
     this.authService.removeUser();
     this.localStorageService.remove('lang');
 
@@ -66,7 +68,5 @@ export class HeaderComponent implements OnInit {
     this.headerMenusService.headerManagement.next(headerInfo);
 
     this.store.dispatch(AUTH_ACTIONS.logout());
-
-    this.router.navigateByUrl('logout');
   }
 }

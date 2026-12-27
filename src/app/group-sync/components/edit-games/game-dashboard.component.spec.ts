@@ -88,6 +88,20 @@ describe('group-sync > components > edit-games > GameDashboardComponent', () => 
     expect(router.navigateByUrl).toHaveBeenCalledWith('/games/dashboard');
   });
 
+  it('should know if there is something to lose', async () => {
+    classId = 'c1';
+    await create(null);
+    expect(component.changed).toBe(false);
+    component.title.setValue('A valid title');
+    expect(component.changed).toBe(true);
+    const closing = new Event('beforeunload', { cancelable: true });
+    component.askBeforeClosing(closing);
+    expect(closing.defaultPrevented).toBe(true);
+    fill();
+    await component.createOrUpdate();
+    expect(component.changed).toBe(false);
+  });
+
   it('should create a game for the class it comes from', async () => {
     classId = 'c1';
     await create(null);
